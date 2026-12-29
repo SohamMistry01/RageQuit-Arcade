@@ -69,10 +69,10 @@
       touch-action: none;
     }
 
-    .mute-btn {
+    .mute-btn,
+    .home-btn {
       position: absolute;
       top: max(12px, env(safe-area-inset-top));
-      right: 12px;
       width: 40px;
       height: 40px;
       border-radius: 12px;
@@ -85,19 +85,31 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      text-decoration: none;
       transition: transform 0.12s ease, background-color 0.15s ease;
       z-index: 10;
     }
 
-    .mute-btn:hover {
+    .mute-btn {
+      right: 12px;
+    }
+
+    .home-btn {
+      left: 12px;
+    }
+
+    .mute-btn:hover,
+    .home-btn:hover {
       background: rgba(15, 32, 48, 0.62);
     }
 
-    .mute-btn:active {
+    .mute-btn:active,
+    .home-btn:active {
       transform: scale(0.92);
     }
 
-    .mute-btn svg {
+    .mute-btn svg,
+    .home-btn svg {
       width: 20px;
       height: 20px;
       display: block;
@@ -347,6 +359,20 @@
   <div class="stage">
     <div class="game-shell" id="gameShell">
       <canvas id="gameCanvas" aria-label="Flappy Bird Game"></canvas>
+
+      <a
+        id="homeBtn"
+        class="home-btn"
+        href="../index.html"
+        aria-label="Back to arcade home"
+        title="Back to arcade"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5"></path>
+          <path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"></path>
+          <path d="M9.5 21v-6h5v6"></path>
+        </svg>
+      </a>
 
       <button
         id="muteBtn"
@@ -1106,6 +1132,16 @@
         },
         { passive: false }
       );
+
+      const homeBtn = document.getElementById("homeBtn");
+      if (homeBtn) {
+        homeBtn.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+        });
+        homeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+        });
+      }
 
       muteBtn.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
