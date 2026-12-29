@@ -2,6 +2,9 @@
 
 A collection of fast, lightweight, single-file browser mini games built with **HTML5 Canvas** and **vanilla JavaScript**. Zero installs, zero ads, works on both mobile and desktop, and hosted under one GitHub Pages hub.
 
+**Play live:** https://sohammistry01.github.io/RageQuit-Arcade/
+- **Flappy Bird:** https://sohammistry01.github.io/RageQuit-Arcade/flappy_bird/
+
 ---
 
 ## 🎮 Games
@@ -97,8 +100,8 @@ No build step required:
 ## 🌍 GitHub Pages Deployment
 GitHub Pages hosts **one site per repository**, with every game served from its own subfolder:
 
-- **Arcade Hub:** `https://<username>.github.io/<repo>/`
-- **Flappy Bird:** `https://<username>.github.io/<repo>/flappy_bird/`
+- **Arcade Hub:** https://sohammistry01.github.io/RageQuit-Arcade/
+- **Flappy Bird:** https://sohammistry01.github.io/RageQuit-Arcade/flappy_bird/
 
 ### Steps
 1. Push this folder to a **public** GitHub repository (GitHub Free requires public repos for Pages).
