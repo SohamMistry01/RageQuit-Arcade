@@ -1,0 +1,4794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Cricket Sapiens</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23d62828' stroke='%23590d0d' stroke-width='4'/%3E%3Cpath d='M16 14 Q32 32 16 50 M48 14 Q32 32 48 50' fill='none' stroke='%23fff8e7' stroke-width='3' stroke-dasharray='5 4' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <style>
+    :root {
+      --bg-deep: #152538;
+      --ink: #132030;
+      --panel: rgba(15, 29, 46, 0.82);
+      --panel-strong: rgba(15, 29, 46, 0.94);
+      --border: rgba(255, 248, 225, 0.3);
+      --cream: #fff8e7;
+      --gold: #ffd43b;
+      --gold-dark: #d98d00;
+      --mint: #38e2b5;
+      --coral: #ff5c5c;
+      --sky: #74c0fc;
+      --muted: #b8cae0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a3a52;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--cream);
+      touch-action: none;
+    }
+
+    .game-shell {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #4da6e8;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    /* ============================================================
+       TOP HUD (Desktop inline bar, Mobile 2-tier broadcast header)
+       ============================================================ */
+    .hud-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        6px
+        max(12px, env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    .hud-left-rail,
+    .hud-actions,
+    .hud-scoreboard {
+      pointer-events: auto;
+    }
+
+    .hud-left-rail {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-scoreboard {
+      display: flex;
+      align-items: center;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      box-shadow: 0 4px 14px rgba(8, 20, 34, 0.28);
+      overflow: hidden;
+    }
+
+    .hud-score-grid {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 11px;
+      border-right: 1px solid rgba(255, 248, 225, 0.14);
+      white-space: nowrap;
+    }
+
+    .stat-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--cream);
+      line-height: 1;
+    }
+
+    .stat-pill.score .stat-value {
+      color: var(--gold);
+    }
+
+    .stat-pill.best .stat-value {
+      color: var(--mint);
+    }
+
+    .wicket-pips {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .wicket-pip {
+      width: 9px;
+      height: 18px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #ffe08a 0%, #e09f3e 100%);
+      border: 1.5px solid #4d2e08;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+      transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .wicket-pip.lost {
+      background: rgba(255, 92, 92, 0.22);
+      border-color: rgba(255, 92, 92, 0.55);
+      opacity: 0.45;
+      transform: scale(0.8) rotate(-18deg);
+    }
+
+    .bowler-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 11px;
+      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .over-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .over-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .over-dot.done {
+      background: var(--mint);
+      border-color: #10634e;
+    }
+
+    .bowler-name {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--sky);
+    }
+
+    /* Action buttons in HUD */
+    .hud-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: var(--cream);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(8, 20, 34, 0.25);
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .hud-btn:hover {
+      background: rgba(25, 48, 74, 0.92);
+      border-color: rgba(255, 248, 225, 0.6);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hud-btn.active {
+      background: rgba(56, 226, 181, 0.22);
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+
+    .hud-btn.restart-btn {
+      background: linear-gradient(180deg, #ffd84d 0%, #f0a500 100%);
+      border-color: #6b4300;
+      color: #1f1400;
+    }
+
+    .hud-btn.restart-btn:hover {
+      filter: brightness(1.06);
+      background: linear-gradient(180deg, #ffe066 0%, #f5b000 100%);
+    }
+
+    .hud-btn.icon-only {
+      width: 36px;
+      padding: 0;
+    }
+
+    .hud-btn.hidden {
+      display: none;
+    }
+
+    a.hud-btn {
+      text-decoration: none;
+    }
+
+    .hud-btn svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
+
+    .pause-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .secondary-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 248, 225, 0.34);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 248, 225, 0.62);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ============================================================
+       MODALS (START & GAME OVER)
+       ============================================================ */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      padding-top: max(68px, env(safe-area-inset-top));
+      padding-bottom: max(18px, env(safe-area-inset-bottom));
+      background: rgba(11, 24, 38, 0.34);
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--panel-strong);
+      border: 2.5px solid rgba(255, 248, 225, 0.45);
+      border-radius: 22px;
+      padding: 24px 24px 22px;
+      text-align: center;
+      box-shadow: 0 22px 60px rgba(4, 12, 22, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.35);
+      animation: cardPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardPop {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .title-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 226, 181, 0.16);
+      border: 1px solid rgba(56, 226, 181, 0.45);
+      color: var(--mint);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: clamp(1.75rem, 5vw, 2.35rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--gold);
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+      margin-bottom: 8px;
+    }
+
+    .modal-subtitle {
+      font-size: 14px;
+      line-height: 1.45;
+      color: #d6e4f2;
+      margin-bottom: 16px;
+    }
+
+    .avatar-section-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .avatar-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .avatar-choice {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--cream);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .avatar-choice:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .avatar-choice.selected {
+      border-color: var(--gold);
+      background: rgba(255, 212, 59, 0.18);
+      box-shadow: 0 0 0 2px rgba(255, 212, 59, 0.24);
+    }
+
+    .avatar-choice svg {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .rules-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .rule-chip {
+      padding: 7px 6px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      font-weight: 700;
+      color: #dbe8f5;
+      line-height: 1.25;
+    }
+
+    .rule-chip strong {
+      display: block;
+      font-size: 13px;
+      color: var(--gold);
+      margin-bottom: 1px;
+    }
+
+    .timing-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 18px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #c7d9ec;
+    }
+
+    .timing-legend span {
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .primary-btn {
+      appearance: none;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: 2.5px solid #593500;
+      background: linear-gradient(180deg, #ffe066 0%, #f59f00 100%);
+      color: #1f1400;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #9e6200, 0 10px 20px rgba(0, 0, 0, 0.32);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.05);
+    }
+
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #9e6200, 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .hint-line {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Game Over summary grid */
+    .new-best-badge {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe066 0%, #f59f00 100%);
+      color: #211500;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .new-best-badge.hidden {
+      display: none;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin: 14px 0 12px;
+    }
+
+    .summary-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .summary-box .label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .summary-box .val {
+      font-size: 24px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--cream);
+      line-height: 1.05;
+    }
+
+    .summary-box.highlight .val {
+      color: var(--gold);
+    }
+
+    .summary-box.mint .val {
+      color: var(--mint);
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #d6e4f2;
+    }
+
+    .breakdown-row span {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .go-avatar-row {
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .hud-bar {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-areas:
+          "home actions"
+          "board board";
+        align-items: center;
+        gap: 7px 6px;
+        padding:
+          max(8px, env(safe-area-inset-top))
+          max(10px, env(safe-area-inset-right))
+          4px
+          max(10px, env(safe-area-inset-left));
+      }
+
+      .hud-left-rail {
+        display: contents;
+      }
+
+      #homeBtn {
+        grid-area: home;
+        justify-self: start;
+      }
+
+      .hud-actions {
+        grid-area: actions;
+        justify-self: end;
+        gap: 5px;
+      }
+
+      .hud-scoreboard {
+        grid-area: board;
+        width: 100%;
+        max-width: 460px;
+        justify-self: center;
+        flex-direction: column;
+        border-radius: 13px;
+      }
+
+      .hud-score-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.05fr 0.85fr 1fr;
+        width: 100%;
+      }
+
+      .stat-pill {
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        height: auto;
+        padding: 6px 4px 5px;
+        border-right: 1px solid rgba(255, 248, 225, 0.12);
+      }
+
+      .stat-pill:last-child {
+        border-right: none;
+      }
+
+      .stat-label {
+        font-size: 8.5px;
+        letter-spacing: 0.09em;
+      }
+
+      .stat-value {
+        font-size: 16.5px;
+      }
+
+      .wicket-pip {
+        width: 7.5px;
+        height: 15px;
+      }
+
+      .bowler-pill {
+        width: 100%;
+        height: 25px;
+        padding: 0 10px;
+        border-top: 1px solid rgba(255, 248, 225, 0.12);
+        background: rgba(255, 255, 255, 0.06);
+        gap: 8px;
+      }
+
+      .bowler-name {
+        font-size: 10px;
+        letter-spacing: 0.06em;
+      }
+
+      .hud-btn {
+        height: 33px;
+        padding: 0 9px;
+        border-radius: 9px;
+        font-size: 10px;
+      }
+
+      .hud-btn.icon-only {
+        width: 33px;
+        padding: 0;
+      }
+
+      .hud-btn.restart-btn {
+        padding: 0 10px;
+      }
+
+      .modal-card {
+        padding: 20px 18px 18px;
+        border-radius: 18px;
+        max-height: calc(100dvh - 36px);
+        overflow-y: auto;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .hud-btn {
+        padding: 0 7px;
+        font-size: 9.5px;
+      }
+
+      .hud-btn.icon-only {
+        width: 30px;
+      }
+
+      .hud-actions {
+        gap: 4px;
+      }
+
+      .stat-value {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell" id="gameShell">
+    <canvas id="gameCanvas" aria-label="Cricket Sapiens game canvas"></canvas>
+
+    <!-- Persistent HUD -->
+    <header class="hud-bar" id="hudBar">
+      <div class="hud-left-rail">
+        <a class="hud-btn icon-only" id="homeBtn" href="../index.html" title="Back to RAGEQUIT ARCADE" aria-label="Back to arcade home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5.5 9.5V20a1 1 0 0 0 1 1h4.2v-5.5a1 1 0 0 1 1-1h.6a1 1 0 0 1 1 1V21h4.2a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+        </a>
+
+        <div class="hud-scoreboard" id="hudScoreboard">
+          <div class="hud-score-grid">
+            <div class="stat-pill score" aria-live="polite">
+              <span class="stat-label">Score</span>
+              <span class="stat-value" id="scoreVal">0</span>
+            </div>
+
+            <div class="stat-pill" id="wicketsPill" aria-label="3 wickets remaining">
+              <span class="stat-label">Wkts</span>
+              <span class="wicket-pips" id="wicketPips">
+                <span class="wicket-pip"></span>
+                <span class="wicket-pip"></span>
+                <span class="wicket-pip"></span>
+              </span>
+            </div>
+
+            <div class="stat-pill">
+              <span class="stat-label">Balls</span>
+              <span class="stat-value" id="ballsVal">0</span>
+            </div>
+
+            <div class="stat-pill best">
+              <span class="stat-label">Best</span>
+              <span class="stat-value" id="bestVal">0</span>
+            </div>
+          </div>
+
+          <div class="bowler-pill" id="bowlerPill">
+            <span class="stat-label" id="overLabel">Ov 1</span>
+            <span class="over-dots" id="overDots">
+              <span class="over-dot"></span>
+              <span class="over-dot"></span>
+              <span class="over-dot"></span>
+              <span class="over-dot"></span>
+              <span class="over-dot"></span>
+              <span class="over-dot"></span>
+            </span>
+            <span class="bowler-name" id="bowlerName">GLOOP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="hud-btn" id="hudAvatarBtn" title="Switch Batter Avatar">
+          <span id="hudAvatarLabel">Boy</span>
+        </button>
+        <button type="button" class="hud-btn" id="debugBtn" title="Toggle Debug Hitting Point (D)">
+          <span>D: Off</span>
+        </button>
+        <button type="button" class="hud-btn icon-only" id="muteBtn" title="Toggle Sound" aria-label="Toggle sound">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"></path>
+          </svg>
+          <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button type="button" class="hud-btn icon-only hidden" id="pauseBtn" title="Pause Game (P)" aria-label="Pause game">
+          <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="4" width="4.5" height="16" rx="1.5"></rect>
+            <rect x="13.5" y="4" width="4.5" height="16" rx="1.5"></rect>
+          </svg>
+          <svg id="resumeIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display: none;">
+            <path d="M6.5 4.5v15l13-7.5-13-7.5Z"></path>
+          </svg>
+        </button>
+        <button type="button" class="hud-btn restart-btn" id="hudRestartBtn" title="Restart Game">
+          <span>Restart</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Start Overlay -->
+    <section class="overlay" id="startOverlay" aria-label="Start Cricket Sapiens">
+      <div class="modal-card">
+        <div class="title-eyebrow">Human vs Alien Bowling</div>
+        <h1 class="modal-title">Cricket Sapiens</h1>
+        <p class="modal-subtitle">
+          Face a brand-new creature every over. Time your single swing as the ball meets the bat!
+        </p>
+
+        <div class="avatar-section-label">Choose Your Batter</div>
+        <div class="avatar-picker" id="startAvatarPicker">
+          <button type="button" class="avatar-choice selected" data-avatar="boy">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="20" cy="22" r="11" fill="#f1c29b" stroke="#231812" stroke-width="2" />
+              <path d="M9 19 C9 10, 31 10, 31 19 C28 15, 12 15, 9 19 Z" fill="#2d201a" />
+              <path d="M8 17 C8 8, 32 8, 32 17 Z" fill="#1d4ed8" stroke="#132559" stroke-width="1.6" />
+              <path d="M19 15 L36 16 L34 19 L19 18 Z" fill="#1d4ed8" stroke="#132559" stroke-width="1.4" />
+              <circle cx="16.5" cy="22" r="1.5" fill="#1f1713" />
+              <circle cx="24" cy="22" r="1.5" fill="#1f1713" />
+              <path d="M16.5 27 Q20.5 30 24.5 27" fill="none" stroke="#6c3a23" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span>Boy</span>
+          </button>
+
+          <button type="button" class="avatar-choice" data-avatar="girl">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M11 20 Q4 20 4 29 Q7 27 10 31 Q12 27 13 22 Z" fill="#3a231c" stroke="#20120e" stroke-width="1.5" />
+              <circle cx="9.5" cy="19.5" r="2.6" fill="#ff5c8a" />
+              <circle cx="20" cy="22" r="11" fill="#f1c29b" stroke="#231812" stroke-width="2" />
+              <path d="M9 19 C9 10, 31 10, 31 19 C28 15, 12 15, 9 19 Z" fill="#3a231c" />
+              <path d="M8.5 17 C9 8.5, 31 8.5, 31.5 17 Z" fill="#d6336c" stroke="#6d1736" stroke-width="1.6" />
+              <path d="M19 15 L36 16 L34 19 L19 18 Z" fill="#d6336c" stroke="#6d1736" stroke-width="1.4" />
+              <circle cx="16.5" cy="22" r="1.5" fill="#1f1713" />
+              <circle cx="24" cy="22" r="1.5" fill="#1f1713" />
+              <path d="M16.5 27 Q20.5 30 24.5 27" fill="none" stroke="#6c3a23" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span>Girl</span>
+          </button>
+        </div>
+
+        <div class="rules-strip">
+          <div class="rule-chip"><strong>Tap / Space</strong>Swing once per ball</div>
+          <div class="rule-chip"><strong>3 Wickets</strong>Miss &amp; stumps shatter</div>
+          <div class="rule-chip"><strong>30+ Runs</strong>Pace &amp; bounce vary</div>
+        </div>
+
+        <div class="timing-legend" aria-label="Scoring timing windows">
+          <span>0–20ms = <b>6</b></span>
+          <span>21–40ms = <b>4</b></span>
+          <span>41–60ms = <b>3</b></span>
+          <span>61–85ms = <b>2</b></span>
+          <span>86–115ms = <b>1</b></span>
+        </div>
+
+        <button type="button" class="primary-btn" id="playBtn">Play Match</button>
+        <div class="hint-line">Press <strong>D</strong> anytime to show the exact hitting point</div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section class="overlay hidden" id="gameOverOverlay" aria-label="Game over summary">
+      <div class="modal-card">
+        <div class="new-best-badge hidden" id="newBestBadge">New High Score!</div>
+        <h2 class="modal-title" id="gameOverTitle">All Out!</h2>
+        <p class="modal-subtitle" id="gameOverSubtitle">
+          The creatures took all 3 wickets. Ready for another knock?
+        </p>
+
+        <div class="summary-grid">
+          <div class="summary-box highlight">
+            <div class="label">Score</div>
+            <div class="val" id="goScore">0</div>
+          </div>
+          <div class="summary-box mint">
+            <div class="label">High Score</div>
+            <div class="val" id="goBest">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="label">Balls Faced</div>
+            <div class="val" id="goBalls">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="label">Overs</div>
+            <div class="val" id="goOvers">0.0</div>
+          </div>
+        </div>
+
+        <div class="breakdown-row" id="goBreakdown">
+          <span>6s: 0</span>
+          <span>4s: 0</span>
+          <span>Dots: 0</span>
+          <span>Best timing: —</span>
+        </div>
+
+        <div class="avatar-picker go-avatar-row" id="goAvatarPicker">
+          <button type="button" class="avatar-choice selected" data-avatar="boy">
+            <span>Boy</span>
+          </button>
+          <button type="button" class="avatar-choice" data-avatar="girl">
+            <span>Girl</span>
+          </button>
+        </div>
+
+        <button type="button" class="primary-btn" id="playAgainBtn">Play Again</button>
+        <a class="secondary-btn" href="../index.html" style="margin-top: 9px;">Back to Arcade</a>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section class="overlay hidden" id="pauseOverlay" aria-label="Game paused">
+      <div class="modal-card">
+        <div class="title-eyebrow">Match Paused</div>
+        <h2 class="modal-title">Paused</h2>
+        <p class="modal-subtitle">Catch your breath — the bowler is waiting at the crease.</p>
+
+        <div class="summary-grid">
+          <div class="summary-box highlight">
+            <div class="label">Score</div>
+            <div class="val" id="pauseScore">0</div>
+          </div>
+          <div class="summary-box mint">
+            <div class="label">Wkts Left</div>
+            <div class="val" id="pauseWkts">3</div>
+          </div>
+          <div class="summary-box">
+            <div class="label">Balls</div>
+            <div class="val" id="pauseBalls">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="label">Over</div>
+            <div class="val" id="pauseOver">1</div>
+          </div>
+        </div>
+
+        <div class="pause-actions">
+          <button type="button" class="primary-btn" id="resumeBtn">Resume Match</button>
+          <button type="button" class="secondary-btn" id="pauseRestartBtn">Restart Match</button>
+          <a class="secondary-btn" href="../index.html">Arcade Home</a>
+        </div>
+        <div class="hint-line">Press <strong>P</strong> or <strong>Esc</strong> to resume</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ============================================================
+      // 1. GAME CONSTANTS (TIMING WINDOWS, SPEEDS, GRAVITY, WORLD)
+      // ============================================================
+
+      // Logical world dimensions (16:9 side view)
+      const WORLD_WIDTH = 960;
+      const WORLD_HEIGHT = 540;
+      const GROUND_Y = 434;
+
+      // Ball & pitch physics
+      const FIXED_DT = 1 / 120;              // 120 Hz fixed simulation step (8.333 ms)
+      const MAX_FRAME_DT = 0.05;             // clamp frame dt to avoid tab-switch jumps
+      const GRAVITY = 760;                   // px/s^2 downward acceleration
+      const BALL_RADIUS = 9;
+      const BALL_GROUND_Y = GROUND_Y - BALL_RADIUS;
+      const BOUNCE_RESTITUTION = 0.56;       // base vertical restitution on pitch bounce
+      const GOOD_LENGTH_BOUNCE_X = 400;      // deterministic bounce spot before 30 runs
+
+      // Horizontal & vertical pitch geometry
+      const STUMPS_X = 132;
+      const STUMPS_HEIGHT = 92;
+      const STUMPS_TOP_Y = GROUND_Y - STUMPS_HEIGHT;
+      const BATTER_X = 186;
+      const HIT_POINT_X = 244;               // exact x-plane where the bat meets the ball
+      const NOMINAL_HIT_Y = 374;             // default waist-height sweet spot
+      const POPPING_CREASE_LEFT_X = 212;
+      const POPPING_CREASE_RIGHT_X = 738;
+      const BOWLER_BASE_X = 812;
+      const BOWLER_RUNUP_START_X = 900;
+      const RELEASE_X = 780;
+      const RELEASE_Y = 252;
+
+      // Bat swing & timing windows (ms)
+      const BAT_TRAVEL_TIME = 0.085;         // 85 ms from swing start to hitting point
+      const TIMING_WINDOWS = [
+        { maxMs: 20, runs: 6, label: "SIX!", color: "#ffd43b", accent: "#fff3bf" },
+        { maxMs: 40, runs: 4, label: "FOUR!", color: "#4dabf7", accent: "#d0ebff" },
+        { maxMs: 60, runs: 3, label: "3 RUNS", color: "#38e2b5", accent: "#c3fae8" },
+        { maxMs: 85, runs: 2, label: "2 RUNS", color: "#74c0fc", accent: "#e7f5ff" },
+        { maxMs: 115, runs: 1, label: "1 RUN", color: "#ffa94d", accent: "#ffe8cc" },
+      ];
+      const MAX_HIT_WINDOW_MS = TIMING_WINDOWS[TIMING_WINDOWS.length - 1].maxMs; // 115 ms
+
+      // Difficulty & post-30 variation constants
+      const BASE_BALL_SPEED = 455;           // px/s at score 0
+      const SPEED_GAIN_PER_RUN = 4.4;        // gradual speed increase per run
+      const MAX_BASE_BALL_SPEED = 695;       // pre-variation playable cap
+      const VARIATION_UNLOCK_SCORE = 30;     // random pace & bounce begin at score >= 30
+      const PACE_VARIATION_MIN = -0.11;      // -11% change-up pace
+      const PACE_VARIATION_MAX = 0.13;       // +13% express pace
+      const MIN_PLAYABLE_SPEED = 415;        // hard floor after variation
+      const HARD_MAX_BALL_SPEED = 760;       // hard playable ceiling after variation
+
+      // Delivery length profiles used after VARIATION_UNLOCK_SCORE
+      const LENGTH_PROFILES = [
+        { name: "yorker", weight: 0.25, bounceMinX: 295, bounceMaxX: 345, restMin: 0.45, restMax: 0.54 },
+        { name: "good",   weight: 0.50, bounceMinX: 365, bounceMaxX: 435, restMin: 0.52, restMax: 0.61 },
+        { name: "short",  weight: 0.25, bounceMinX: 472, bounceMaxX: 540, restMin: 0.66, restMax: 0.76 },
+      ];
+
+      // Hit flight physics (ball travels farther for better timing)
+      const HIT_FLIGHT_PROFILES = {
+        6: { vx: 690, vy: -515, gravity: 615, bounceRest: 0.52, groundDrag: 0.992, settleTime: 1.48 },
+        4: { vx: 735, vy: -245, gravity: 685, bounceRest: 0.44, groundDrag: 0.994, settleTime: 1.28 },
+        3: { vx: 520, vy: -275, gravity: 760, bounceRest: 0.42, groundDrag: 0.962, settleTime: 1.18 },
+        2: { vx: 398, vy: -215, gravity: 760, bounceRest: 0.38, groundDrag: 0.946, settleTime: 1.05 },
+        1: { vx: 268, vy: -145, gravity: 760, bounceRest: 0.32, groundDrag: 0.922, settleTime: 0.94 },
+      };
+
+      // Game rules & pacing
+      const MAX_WICKETS = 3;
+      const BALLS_PER_OVER = 6;
+      const MILESTONE_STEP = 50;             // celebrate at 50, 100, 150, 200, ...
+      const CENTURY_STEP = 100;              // grand extra-confetti celebration on centuries
+      const RUNUP_DURATION = 0.72;
+      const WINDUP_DURATION = 0.30;
+      const BETWEEN_BALLS_WAIT = 0.48;
+      const OVER_BANNER_DURATION = 1.65;
+      const DOT_SETTLE_TIME = 0.72;
+      const BOWLED_SETTLE_TIME = 1.42;
+
+      // Persistence keys (unique to Cricket Sapiens)
+      const STORAGE_HIGH_SCORE_KEY = "cricket_sapiens_high_score_v1";
+      const STORAGE_AVATAR_KEY = "cricket_sapiens_avatar_v1";
+      const STORAGE_MUTED_KEY = "cricket_sapiens_muted_v1";
+
+      // ============================================================
+      // 2. CREATURES CATALOG (ONE NEW BOWLER PER OVER)
+      // ============================================================
+      const CREATURES = [
+        {
+          id: "blob",
+          name: "GLOOP",
+          species: "One-Eyed Blob",
+          color: "#69db7c",
+          accent: "#2b8a3e",
+          introLine: "JELLY BOUNCE!",
+        },
+        {
+          id: "alien",
+          name: "ZORBLAX",
+          species: "Tentacled Alien",
+          color: "#ae3ec9",
+          accent: "#38d9a9",
+          introLine: "COSMIC SLING!",
+        },
+        {
+          id: "goblin",
+          name: "GRITCH",
+          species: "Three-Legged Goblin",
+          color: "#74b816",
+          accent: "#e67700",
+          introLine: "TRIPOD DASH!",
+        },
+        {
+          id: "golem",
+          name: "KRAG",
+          species: "Crystal Rock Golem",
+          color: "#6c7a89",
+          accent: "#ff922b",
+          introLine: "STONE CATAPULT!",
+        },
+        {
+          id: "spore",
+          name: "SPOREX",
+          species: "Bouncing Shroom-Bot",
+          color: "#ff6b6b",
+          accent: "#fff3bf",
+          introLine: "SPORE WHIP!",
+        },
+      ];
+
+      // ============================================================
+      // 3. FIXED-TIMESTEP PHYSICS & EXACT ARRIVAL-TIME SOLVER
+      // ============================================================
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const randRange = (lo, hi) => lo + Math.random() * (hi - lo);
+
+      /**
+       * Advance a bowled ball by exactly one fixed timestep `dt`.
+       * Shared between the real simulation AND the arrival-time predictor
+       * so the calculated hitting moment matches the physics tick-for-tick.
+       */
+      function advanceBowledBallStep(b, dt) {
+        const prevX = b.x;
+        const prevY = b.y;
+        const prevVy = b.vy;
+        const prevTime = b.time;
+
+        b.x += b.vx * dt;
+        b.vy += b.gravity * dt;
+        b.y += b.vy * dt;
+        b.time += dt;
+
+        let bouncedThisStep = false;
+        let bounceX = b.x;
+
+        // Exact sub-step resolution for the single pitch bounce
+        if (b.bounces < 1 && b.y >= BALL_GROUND_Y) {
+          const dy = b.y - prevY;
+          const frac = dy > 1e-6 ? clamp((BALL_GROUND_Y - prevY) / dy, 0, 1) : 1;
+          const impactTime = frac * dt;
+          const impactVy = prevVy + b.gravity * impactTime;
+          const postBounceVy = -Math.abs(impactVy) * b.restitution;
+          const remDt = dt - impactTime;
+
+          bounceX = prevX + b.vx * impactTime;
+          b.y = BALL_GROUND_Y + postBounceVy * remDt + 0.5 * b.gravity * remDt * remDt;
+          b.vy = postBounceVy + b.gravity * remDt;
+          if (b.y > BALL_GROUND_Y) {
+            b.y = BALL_GROUND_Y;
+          }
+          b.bounces = 1;
+          bouncedThisStep = true;
+        } else if (b.bounces >= 1 && b.y >= BALL_GROUND_Y) {
+          // Guard against ultra-slow rare secondary touch before reaching stumps
+          b.y = BALL_GROUND_Y;
+          if (b.vy > 0) b.vy = -b.vy * 0.25;
+        }
+
+        return { prevX, prevY, prevTime, bouncedThisStep, bounceX };
+      }
+
+      /**
+       * Build delivery parameters for the upcoming ball based on current score.
+       * Before score 30: deterministic good-length bounce, smooth speed ramp.
+       * At/after score 30: random variation in pace and bounce length/restitution.
+       */
+      function createDeliveryParams(currentScore) {
+        const rampedSpeed = clamp(
+          BASE_BALL_SPEED + currentScore * SPEED_GAIN_PER_RUN,
+          BASE_BALL_SPEED,
+          MAX_BASE_BALL_SPEED
+        );
+
+        const variationActive = currentScore >= VARIATION_UNLOCK_SCORE;
+        let speed = rampedSpeed;
+        let bounceTargetX = GOOD_LENGTH_BOUNCE_X;
+        let restitution = BOUNCE_RESTITUTION;
+        let lengthName = "good";
+
+        if (variationActive) {
+          const paceFactor = 1 + randRange(PACE_VARIATION_MIN, PACE_VARIATION_MAX);
+          speed = clamp(rampedSpeed * paceFactor, MIN_PLAYABLE_SPEED, HARD_MAX_BALL_SPEED);
+
+          let r = Math.random();
+          let profile = LENGTH_PROFILES[1];
+          for (let i = 0; i < LENGTH_PROFILES.length; i++) {
+            r -= LENGTH_PROFILES[i].weight;
+            if (r <= 0) {
+              profile = LENGTH_PROFILES[i];
+              break;
+            }
+          }
+          lengthName = profile.name;
+          bounceTargetX = randRange(profile.bounceMinX, profile.bounceMaxX);
+          restitution = randRange(profile.restMin, profile.restMax);
+        }
+
+        // Solve initial vertical velocity vy0 so the ball pitches at bounceTargetX
+        const vx = -speed;
+        const tBounce = (RELEASE_X - bounceTargetX) / speed;
+        const dy = BALL_GROUND_Y - RELEASE_Y;
+        const vy0 = (dy - 0.5 * GRAVITY * tBounce * tBounce) / tBounce;
+
+        return {
+          x: RELEASE_X,
+          y: RELEASE_Y,
+          vx,
+          vy: vy0,
+          speed,
+          gravity: GRAVITY,
+          restitution,
+          targetBounceX: bounceTargetX,
+          lengthName,
+          variationActive,
+        };
+      }
+
+      /**
+       * Simulate the exact fixed-timestep trajectory of a delivery to compute:
+       *  - exact arrival time at HIT_POINT_X (linearly interpolated on the crossing tick)
+       *  - exact ball height (y) at HIT_POINT_X
+       *  - exact pitch bounce point
+       *  - exact stump crossing height and whether it hits the stumps
+       *  - sampled trajectory points for debug overlay
+       */
+      function solveDeliveryTrajectory(params) {
+        const sim = {
+          x: params.x,
+          y: params.y,
+          vx: params.vx,
+          vy: params.vy,
+          gravity: params.gravity,
+          restitution: params.restitution,
+          bounces: 0,
+          time: 0,
+        };
+
+        let exactArrivalTime = null;
+        let hitY = NOMINAL_HIT_Y;
+        let exactStumpsTime = null;
+        let stumpsY = BALL_GROUND_Y;
+        let actualBounceX = params.targetBounceX;
+        let bounceTime = null;
+        const points = [{ x: sim.x, y: sim.y }];
+
+        const maxSteps = Math.ceil(4 / FIXED_DT);
+        for (let i = 0; i < maxSteps; i++) {
+          const step = advanceBowledBallStep(sim, FIXED_DT);
+
+          if (step.bouncedThisStep && bounceTime === null) {
+            actualBounceX = step.bounceX;
+            bounceTime = sim.time;
+            points.push({ x: step.bounceX, y: BALL_GROUND_Y });
+          }
+
+          if (exactArrivalTime === null && step.prevX > HIT_POINT_X && sim.x <= HIT_POINT_X) {
+            const frac = (step.prevX - HIT_POINT_X) / (step.prevX - sim.x);
+            exactArrivalTime = lerp(step.prevTime, sim.time, frac);
+            hitY = lerp(step.prevY, sim.y, frac);
+          }
+
+          if (exactStumpsTime === null && step.prevX > STUMPS_X && sim.x <= STUMPS_X) {
+            const frac = (step.prevX - STUMPS_X) / (step.prevX - sim.x);
+            exactStumpsTime = lerp(step.prevTime, sim.time, frac);
+            stumpsY = lerp(step.prevY, sim.y, frac);
+          }
+
+          if (i % 3 === 0 || exactStumpsTime !== null) {
+            points.push({ x: sim.x, y: sim.y });
+          }
+
+          if (sim.x <= STUMPS_X - 18) {
+            break;
+          }
+        }
+
+        // Ball hits stumps if its lower edge reaches the top of the bails (with 2px bail margin)
+        const willHitStumps = stumpsY + BALL_RADIUS >= STUMPS_TOP_Y - 1 && stumpsY - BALL_RADIUS <= GROUND_Y;
+
+        return {
+          exactArrivalTime: exactArrivalTime !== null ? exactArrivalTime : 1,
+          hitY,
+          exactStumpsTime: exactStumpsTime !== null ? exactStumpsTime : 1.25,
+          stumpsY,
+          willHitStumps,
+          bounceX: actualBounceX,
+          bounceTime: bounceTime !== null ? bounceTime : 0.6,
+          points,
+        };
+      }
+
+      /**
+       * Classify absolute timing error (rounded integer ms) into runs.
+       */
+      function scoreTimingMs(signedDeltaMs) {
+        const absRoundedMs = Math.round(Math.abs(signedDeltaMs));
+        for (let i = 0; i < TIMING_WINDOWS.length; i++) {
+          const w = TIMING_WINDOWS[i];
+          if (absRoundedMs <= w.maxMs) {
+            return {
+              isHit: true,
+              runs: w.runs,
+              label: w.label,
+              color: w.color,
+              accent: w.accent,
+              absMs: absRoundedMs,
+              signedMs: signedDeltaMs,
+              direction: absRoundedMs === 0 ? "PERFECT" : signedDeltaMs < 0 ? "Early" : "Late",
+            };
+          }
+        }
+        return {
+          isHit: false,
+          runs: 0,
+          label: "MISS",
+          color: "#ff6b6b",
+          accent: "#ffe3e3",
+          absMs: absRoundedMs,
+          signedMs: signedDeltaMs,
+          direction: signedDeltaMs < 0 ? "Early" : "Late",
+        };
+      }
+
+      // ============================================================
+      // 4. PROCEDURAL WEB AUDIO (NO EXTERNAL FILES)
+      // ============================================================
+      const AudioFX = (() => {
+        let ac = null;
+        let muted = false;
+
+        function ensureContext() {
+          if (muted) return null;
+          try {
+            if (!ac) {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (!Ctx) return null;
+              ac = new Ctx();
+            }
+            if (ac.state === "suspended") {
+              ac.resume().catch(() => {});
+            }
+            return ac;
+          } catch {
+            return null;
+          }
+        }
+
+        function setMuted(val) {
+          muted = Boolean(val);
+        }
+
+        function isMuted() {
+          return muted;
+        }
+
+        function tone(type, startFreq, endFreq, duration, volume, delay = 0) {
+          const c = ensureContext();
+          if (!c) return;
+          try {
+            const t0 = c.currentTime + delay;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(startFreq, t0);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), t0 + duration);
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.linearRampToValueAtTime(volume, t0 + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t0);
+            osc.stop(t0 + duration + 0.02);
+          } catch {
+            // ignore audio failures
+          }
+        }
+
+        function noiseBurst(duration, volume, filterFreq, delay = 0) {
+          const c = ensureContext();
+          if (!c) return;
+          try {
+            const t0 = c.currentTime + delay;
+            const bufferSize = Math.max(1, Math.floor(c.sampleRate * duration));
+            const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+            }
+            const src = c.createBufferSource();
+            src.buffer = buffer;
+            const filter = c.createBiquadFilter();
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(filterFreq, t0);
+            filter.Q.setValueAtTime(1.4, t0);
+            const gain = c.createGain();
+            gain.gain.setValueAtTime(volume, t0);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(c.destination);
+            src.start(t0);
+            src.stop(t0 + duration + 0.02);
+          } catch {
+            // ignore
+          }
+        }
+
+        return {
+          unlock: ensureContext,
+          setMuted,
+          isMuted,
+          swing() {
+            noiseBurst(0.11, 0.12, 650);
+            tone("sine", 240, 120, 0.09, 0.05);
+          },
+          bounce() {
+            tone("triangle", 170, 72, 0.075, 0.12);
+            noiseBurst(0.04, 0.06, 900);
+          },
+          hit(runs) {
+            // Crisp wooden bat knock scaled by timing quality
+            const power = runs === 6 ? 1 : runs === 4 ? 0.88 : runs >= 2 ? 0.68 : 0.45;
+            tone("triangle", 420 + runs * 45, 130, 0.09, 0.22 * power);
+            noiseBurst(0.07, 0.22 * power, 1600 + runs * 180);
+            if (runs === 6) {
+              tone("triangle", 523.25, 523.25, 0.14, 0.12, 0.06);
+              tone("triangle", 659.25, 659.25, 0.16, 0.12, 0.13);
+              tone("triangle", 783.99, 783.99, 0.22, 0.14, 0.20);
+              tone("triangle", 1046.5, 1046.5, 0.32, 0.13, 0.28);
+            } else if (runs === 4) {
+              tone("triangle", 440, 440, 0.12, 0.1, 0.06);
+              tone("triangle", 659.25, 659.25, 0.22, 0.12, 0.13);
+            } else if (runs >= 2) {
+              tone("sine", 392, 523.25, 0.12, 0.07, 0.04);
+            }
+          },
+          bowled() {
+            // Rattling timber stumps
+            tone("square", 260, 110, 0.08, 0.13);
+            tone("square", 310, 130, 0.09, 0.12, 0.05);
+            tone("sawtooth", 190, 68, 0.28, 0.14, 0.08);
+            noiseBurst(0.18, 0.18, 1200, 0.02);
+          },
+          dot() {
+            tone("sine", 210, 150, 0.12, 0.06);
+          },
+          newOver() {
+            tone("sine", 330, 495, 0.12, 0.09, 0.02);
+            tone("sine", 495, 660, 0.18, 0.09, 0.12);
+          },
+          milestone(isCentury) {
+            // Uplifting stadium horn / chime fanfare (richer for centuries!)
+            if (isCentury) {
+              const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1318.51];
+              const times = [0, 0.09, 0.18, 0.28, 0.42, 0.54];
+              const durs  = [0.16, 0.16, 0.16, 0.24, 0.16, 0.52];
+              for (let i = 0; i < notes.length; i++) {
+                tone("triangle", notes[i], notes[i], durs[i], 0.14, times[i]);
+              }
+              tone("sine", 261.63, 261.63, 0.65, 0.11, 0.28);
+              noiseBurst(0.28, 0.08, 1800, 0.04);
+              noiseBurst(0.32, 0.07, 2200, 0.42);
+            } else {
+              const notes = [440, 554.37, 659.25, 880];
+              for (let i = 0; i < notes.length; i++) {
+                tone("triangle", notes[i], notes[i], i === 3 ? 0.36 : 0.14, 0.11, i * 0.085);
+              }
+              noiseBurst(0.18, 0.055, 1600, 0.06);
+            }
+          },
+          click() {
+            tone("sine", 540, 660, 0.06, 0.07);
+          },
+        };
+      })();
+
+      // ============================================================
+      // 5. DOM REFERENCES & PERSISTENCE
+      // ============================================================
+      const shell = document.getElementById("gameShell");
+      const hudBar = document.getElementById("hudBar");
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const scoreVal = document.getElementById("scoreVal");
+      const ballsVal = document.getElementById("ballsVal");
+      const bestVal = document.getElementById("bestVal");
+      const wicketsPill = document.getElementById("wicketsPill");
+      const wicketPips = Array.from(document.querySelectorAll("#wicketPips .wicket-pip"));
+      const overLabel = document.getElementById("overLabel");
+      const overDots = Array.from(document.querySelectorAll("#overDots .over-dot"));
+      const bowlerName = document.getElementById("bowlerName");
+
+      const hudAvatarBtn = document.getElementById("hudAvatarBtn");
+      const hudAvatarLabel = document.getElementById("hudAvatarLabel");
+      const debugBtn = document.getElementById("debugBtn");
+      const muteBtn = document.getElementById("muteBtn");
+      const soundOnIcon = document.getElementById("soundOnIcon");
+      const soundOffIcon = document.getElementById("soundOffIcon");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const pauseIcon = document.getElementById("pauseIcon");
+      const resumeIcon = document.getElementById("resumeIcon");
+      const hudRestartBtn = document.getElementById("hudRestartBtn");
+
+      const pauseOverlay = document.getElementById("pauseOverlay");
+      const pauseScore = document.getElementById("pauseScore");
+      const pauseWkts = document.getElementById("pauseWkts");
+      const pauseBalls = document.getElementById("pauseBalls");
+      const pauseOver = document.getElementById("pauseOver");
+      const resumeBtn = document.getElementById("resumeBtn");
+      const pauseRestartBtn = document.getElementById("pauseRestartBtn");
+
+      const startOverlay = document.getElementById("startOverlay");
+      const playBtn = document.getElementById("playBtn");
+      const startAvatarButtons = Array.from(document.querySelectorAll("#startAvatarPicker .avatar-choice"));
+
+      const gameOverOverlay = document.getElementById("gameOverOverlay");
+      const newBestBadge = document.getElementById("newBestBadge");
+      const goScore = document.getElementById("goScore");
+      const goBest = document.getElementById("goBest");
+      const goBalls = document.getElementById("goBalls");
+      const goOvers = document.getElementById("goOvers");
+      const goBreakdown = document.getElementById("goBreakdown");
+      const goAvatarButtons = Array.from(document.querySelectorAll("#goAvatarPicker .avatar-choice"));
+      const playAgainBtn = document.getElementById("playAgainBtn");
+
+      function loadStorage(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveStorage(key, value) {
+        try {
+          localStorage.setItem(key, String(value));
+        } catch {
+          // ignore private mode / quota errors
+        }
+      }
+
+      let highScore = Math.max(0, parseInt(loadStorage(STORAGE_HIGH_SCORE_KEY, "0"), 10) || 0);
+      let avatar = loadStorage(STORAGE_AVATAR_KEY, "boy") === "girl" ? "girl" : "boy";
+      AudioFX.setMuted(loadStorage(STORAGE_MUTED_KEY, "0") === "1");
+
+      // ============================================================
+      // 6. GAME STATE
+      // ============================================================
+      const GAME_MODE = {
+        TITLE: "title",
+        PLAYING: "playing",
+        GAME_OVER: "game_over",
+      };
+
+      const DELIVERY_PHASE = {
+        WAITING: "waiting",
+        RUNUP: "runup",
+        WINDUP: "windup",
+        IN_FLIGHT: "in_flight",
+        HIT_FLIGHT: "hit_flight",
+        BOWLED: "bowled",
+        DOT: "dot",
+      };
+
+      let mode = GAME_MODE.TITLE;
+      let phase = DELIVERY_PHASE.WAITING;
+      let debugMode = false;
+      let isPaused = false;
+
+      // Match stats
+      let score = 0;
+      let wicketsLeft = MAX_WICKETS;
+      let ballsFaced = 0;
+      let currentOver = 1;
+      let newBestAchieved = false;
+      let variationNoticeShown = false;
+      let lastMilestoneCelebrated = 0;
+      let statsSixes = 0;
+      let statsFours = 0;
+      let statsDots = 0;
+      let bestTimingMs = null;
+      let currentOverResults = []; // [{ text: "6"|"4"|"3"|"2"|"1"|"•"|"W", color, textColor }]
+      let lastBallBadge = null;    // recorded at contact/stumps, committed on finishDelivery
+
+      // Active creature (new creature each over)
+      let currentCreatureIndex = 0;
+      let creatureState = "idle"; // idle | runup | windup | release | celebrate | disappointed
+      let creatureX = BOWLER_BASE_X;
+      let creatureStateTime = 0;
+      let creatureReactionTimer = 0;
+      let overBanner = null; // { over, creature, timer, duration }
+      let variationBannerTimer = 0;
+
+      // Delivery & physics timing
+      let phaseTimer = 0;
+      let settleTimer = 0;
+      let pendingHit = null;        // holds hit timing outcome until ball visually meets bat
+      let pendingMissOutcome = null;// holds early/late miss readout
+      let hasSwungThisBall = false;
+      let deliveryParams = null;
+      let trajectory = null;
+      let lastSwingEval = null;     // { isHit, runs, label, direction, absMs, signedMs, color }
+
+      // Ball entity (with prev/curr for interpolated rendering)
+      const ball = {
+        active: false,
+        x: RELEASE_X,
+        y: RELEASE_Y,
+        prevX: RELEASE_X,
+        prevY: RELEASE_Y,
+        vx: 0,
+        vy: 0,
+        gravity: GRAVITY,
+        restitution: BOUNCE_RESTITUTION,
+        groundDrag: 1,
+        bounces: 0,
+        time: 0,
+        spin: 0,
+        trail: [],
+      };
+
+      // Batter entity
+      const batter = {
+        swingState: "idle", // idle | backlift | swinging | followthrough | bowled
+        swingElapsed: 0,
+        swingTargetY: NOMINAL_HIT_Y,
+        swingDuration: BAT_TRAVEL_TIME,
+        swingPower: 0.7,
+        followTimer: 0,
+        expression: "focused", // focused | happy | stunned
+      };
+
+      // Stumps physics (for bowled shatter animation)
+      let stumps = [];
+      let bails = [];
+      function resetStumps() {
+        stumps = [
+          { offsetX: -5, x: STUMPS_X - 5, y: GROUND_Y, vx: 0, vy: 0, angle: 0, vAngle: 0, shattered: false },
+          { offsetX: 0,  x: STUMPS_X,     y: GROUND_Y, vx: 0, vy: 0, angle: 0, vAngle: 0, shattered: false },
+          { offsetX: 5,  x: STUMPS_X + 5, y: GROUND_Y, vx: 0, vy: 0, angle: 0, vAngle: 0, shattered: false },
+        ];
+        bails = [
+          { x: STUMPS_X - 2.5, y: STUMPS_TOP_Y - 1, vx: 0, vy: 0, angle: 0, vAngle: 0, shattered: false },
+          { x: STUMPS_X + 2.5, y: STUMPS_TOP_Y - 1, vx: 0, vy: 0, angle: 0, vAngle: 0, shattered: false },
+        ];
+      }
+      resetStumps();
+
+      // Effects
+      let particles = [];
+      let confetti = [];
+      let fireworkRings = [];
+      let confettiWaves = [];   // staggered cannon launches for century celebrations
+      let milestoneBanner = null; // { runs, title, subtitle, isCentury, timer, duration }
+      let milestoneGlow = 0;
+      let popups = [];       // floating canvas badges (e.g. "SIX!", "+6", bounce dust)
+      let feedbackCard = null; // big crisp timing & run feedback overlay drawn on canvas
+      let screenShake = 0;
+      let hitStopTimer = 0;
+      let crowdExcitement = 0; // 0..1 jumps spectators up on 4s and 6s!
+      let ambientTime = 0;
+
+      // Decorative crowd dots (generated deterministically once)
+      const crowd = [];
+      (() => {
+        const shirtColors = [
+          "#ff6b6b", "#ffd43b", "#4dabf7", "#69db7c", "#ffffff",
+          "#f783ac", "#ffa94d", "#9775fa", "#38d9a9", "#ffe066",
+        ];
+        const rows = 4;
+        for (let row = 0; row < rows; row++) {
+          const yBase = 320 - row * 12;
+          const count = 56;
+          for (let i = 0; i < count; i++) {
+            const x = 18 + i * (WORLD_WIDTH - 36) / (count - 1) + ((row % 2) * 8 - 4);
+            const seed = Math.sin(i * 12.9898 + row * 78.233) * 43758.5453;
+            const rand = seed - Math.floor(seed);
+            const isAlienFan = rand > 0.78;
+            crowd.push({
+              x,
+              y: yBase + (rand - 0.5) * 3,
+              shirt: shirtColors[Math.floor(rand * shirtColors.length) % shirtColors.length],
+              head: isAlienFan ? (rand > 0.89 ? "#69db7c" : "#c084fc") : "#f1c29b",
+              phase: rand * Math.PI * 2,
+              isAlien: isAlienFan,
+            });
+          }
+        }
+      })();
+
+      // Drifting clouds (plus two higher sky clouds shown gracefully on tall portrait screens)
+      const clouds = [
+        { x: 110, y: 92, scale: 1.0, speed: 7 },
+        { x: 380, y: 68, scale: 0.82, speed: 5.2 },
+        { x: 670, y: 102, scale: 1.15, speed: 6.4 },
+        { x: 910, y: 74, scale: 0.75, speed: 4.5 },
+        { x: 240, y: -110, scale: 1.1, speed: 4.8 },
+        { x: 740, y: -180, scale: 0.95, speed: 3.9 },
+      ];
+
+      // Responsive canvas transform
+      let viewScale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+      let cssWidth = WORLD_WIDTH;
+      let cssHeight = WORLD_HEIGHT;
+      let isPortraitView = false;
+      let hudBottomPx = 64;
+      let visualBallScale = 1;
+
+      function resizeCanvas() {
+        const rect = shell.getBoundingClientRect();
+        cssWidth = Math.max(1, rect.width);
+        cssHeight = Math.max(1, rect.height);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(cssWidth * dpr);
+        canvas.height = Math.round(cssHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const hudRect = hudBar.getBoundingClientRect();
+        hudBottomPx = Math.max(48, Math.round(hudRect.bottom - rect.top));
+        isPortraitView = cssHeight > cssWidth * 1.12;
+
+        if (isPortraitView) {
+          // Tightly frame active playfield (pitch + stumps + bowler) for bigger mobile view
+          const mobileSpanW = 860;
+          viewScale = Math.min(cssWidth / mobileSpanW, cssHeight / WORLD_HEIGHT);
+          offsetX = (cssWidth - WORLD_WIDTH * viewScale) * 0.5;
+          // Position ground around 61-64% height so upper sky holds crisp banners & bottom holds swing dock
+          const targetGroundY = clamp(cssHeight * 0.62, hudBottomPx + 204 * viewScale + 128, cssHeight - 148);
+          offsetY = targetGroundY - GROUND_Y * viewScale;
+          visualBallScale = cssWidth < 520 ? 1.28 : 1.12;
+        } else {
+          viewScale = Math.min(cssWidth / WORLD_WIDTH, cssHeight / WORLD_HEIGHT);
+          offsetX = (cssWidth - WORLD_WIDTH * viewScale) * 0.5;
+          offsetY = (cssHeight - WORLD_HEIGHT * viewScale) * 0.5;
+          visualBallScale = 1;
+        }
+      }
+
+      // ============================================================
+      // 7. UI SYNC & HELPERS
+      // ============================================================
+      function pickNewCreatureIndex(excludeIndex) {
+        if (CREATURES.length <= 1) return 0;
+        let idx = excludeIndex;
+        while (idx === excludeIndex) {
+          idx = Math.floor(Math.random() * CREATURES.length);
+        }
+        return idx;
+      }
+
+      function syncHUD() {
+        scoreVal.textContent = String(score);
+        ballsVal.textContent = String(ballsFaced);
+        bestVal.textContent = String(highScore);
+
+        wicketPips.forEach((pip, i) => {
+          pip.classList.toggle("lost", i >= wicketsLeft);
+        });
+        wicketsPill.setAttribute("aria-label", `${wicketsLeft} wicket${wicketsLeft === 1 ? "" : "s"} remaining`);
+
+        overLabel.textContent = `Ov ${currentOver}`;
+        const ballsDoneInOver = ballsFaced % BALLS_PER_OVER;
+        overDots.forEach((dot, i) => {
+          dot.classList.toggle("done", i < ballsDoneInOver);
+        });
+        bowlerName.textContent = CREATURES[currentCreatureIndex].name;
+
+        hudAvatarLabel.textContent = avatar === "girl" ? "Girl" : "Boy";
+        startAvatarButtons.forEach((btn) => {
+          btn.classList.toggle("selected", btn.dataset.avatar === avatar);
+        });
+        goAvatarButtons.forEach((btn) => {
+          btn.classList.toggle("selected", btn.dataset.avatar === avatar);
+        });
+
+        debugBtn.classList.toggle("active", debugMode);
+        debugBtn.querySelector("span").textContent = debugMode ? "D: On" : "D: Off";
+
+        const muted = AudioFX.isMuted();
+        soundOnIcon.style.display = muted ? "none" : "block";
+        soundOffIcon.style.display = muted ? "block" : "none";
+
+        const showPause = mode === GAME_MODE.PLAYING;
+        pauseBtn.classList.toggle("hidden", !showPause);
+        pauseIcon.style.display = isPaused ? "none" : "block";
+        resumeIcon.style.display = isPaused ? "block" : "none";
+        pauseBtn.setAttribute("aria-label", isPaused ? "Resume game" : "Pause game");
+        pauseBtn.title = isPaused ? "Resume Game (P)" : "Pause Game (P)";
+      }
+
+      function setPaused(nextPaused) {
+        if (mode !== GAME_MODE.PLAYING) return;
+        isPaused = Boolean(nextPaused);
+        accumulator = 0;
+        if (isPaused) {
+          pauseScore.textContent = String(score);
+          pauseWkts.textContent = String(wicketsLeft);
+          pauseBalls.textContent = String(ballsFaced);
+          pauseOver.textContent = String(currentOver);
+          pauseOverlay.classList.remove("hidden");
+        } else {
+          pauseOverlay.classList.add("hidden");
+          lastRafPerfMs = performance.now();
+        }
+        AudioFX.click();
+        syncHUD();
+      }
+
+      function launchConfettiBurst(originX, originY, count, baseAngle, spread, speedMin, speedMax, includeStars) {
+        const colors = [
+          "#ffd43b", "#ff6b6b", "#38e2b5", "#4dabf7",
+          "#f783ac", "#ffffff", "#ffa94d", "#b197fc",
+        ];
+        for (let i = 0; i < count; i++) {
+          const angle = baseAngle + randRange(-spread * 0.5, spread * 0.5);
+          const speed = randRange(speedMin, speedMax);
+          const isStar = includeStars && Math.random() < 0.24;
+          confetti.push({
+            x: originX + randRange(-14, 14),
+            y: originY + randRange(-10, 10),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            w: isStar ? randRange(7, 11) : randRange(6, 12),
+            h: isStar ? randRange(7, 11) : randRange(4, 7),
+            color: isStar ? "#ffe066" : colors[Math.floor(Math.random() * colors.length)],
+            rot: randRange(0, Math.PI * 2),
+            vRot: randRange(-10, 10),
+            flutterPhase: randRange(0, Math.PI * 2),
+            flutterSpeed: randRange(4.5, 9.5),
+            life: randRange(2.2, 3.8),
+            maxLife: 3.8,
+            gravity: randRange(180, 310),
+            drag: randRange(0.982, 0.992),
+            isStar,
+          });
+        }
+      }
+
+      function spawnFireworkRing(x, y, maxRadius, color) {
+        fireworkRings.push({
+          x,
+          y,
+          radius: 8,
+          maxRadius,
+          color,
+          timer: 0,
+          duration: 0.72,
+        });
+      }
+
+      function triggerMilestoneCelebration(milestoneRuns) {
+        const isCentury = milestoneRuns % CENTURY_STEP === 0;
+        let title = `${milestoneRuns} RUNS!`;
+        let subtitle = "UNSTOPPABLE KNOCK!";
+
+        if (milestoneRuns === 50) {
+          title = "HALF-CENTURY! 50";
+          subtitle = "RAISE THE BAT!";
+        } else if (milestoneRuns === 100) {
+          title = "CENTURY! 100!";
+          subtitle = "ABSOLUTE LEGEND!";
+        } else if (milestoneRuns === 200) {
+          title = "DOUBLE CENTURY! 200!";
+          subtitle = "CROWD GOES WILD!";
+        } else if (milestoneRuns === 300) {
+          title = "TRIPLE CENTURY! 300!";
+          subtitle = "HISTORY MADE!";
+        } else if (isCentury) {
+          title = `${milestoneRuns} RUNS!`;
+          subtitle = "LEGENDARY CENTURY!";
+        }
+
+        milestoneBanner = {
+          runs: milestoneRuns,
+          title,
+          subtitle,
+          isCentury,
+          timer: 0,
+          duration: isCentury ? 3.2 : 2.35,
+        };
+        milestoneGlow = isCentury ? 0.52 : 0.24;
+        crowdExcitement = 1.0;
+        screenShake = Math.max(screenShake, isCentury ? 11 : 6);
+
+        if (isCentury) {
+          // Grand century celebration: ~3x confetti across 3 staggered cannon waves!
+          launchConfettiBurst(82, 340, 34, -Math.PI * 0.34, 0.85, 320, 620, true);
+          launchConfettiBurst(WORLD_WIDTH - 82, 340, 34, -Math.PI * 0.66, 0.85, 320, 620, true);
+          launchConfettiBurst(WORLD_WIDTH * 0.5, 42, 26, Math.PI * 0.5, 1.55, 80, 220, true);
+          spawnFireworkRing(210, 140, 92, "#ffd43b");
+          spawnFireworkRing(WORLD_WIDTH - 210, 130, 92, "#38e2b5");
+          confettiWaves.push(
+            { delay: 0.38, kind: "sides", count: 28, includeStars: true, ringX: WORLD_WIDTH * 0.5, ringY: 112, ringColor: "#ff6b6b" },
+            { delay: 0.78, kind: "sides_top", count: 24, includeStars: true, ringX: 330, ringY: 120, ringColor: "#ffd43b" }
+          );
+          spawnFireworkRing(WORLD_WIDTH - 320, 128, 78, "#4dabf7");
+        } else {
+          // 50 / 150 / 250... half-century burst
+          launchConfettiBurst(90, 345, 26, -Math.PI * 0.34, 0.82, 280, 540, false);
+          launchConfettiBurst(WORLD_WIDTH - 90, 345, 26, -Math.PI * 0.66, 0.82, 280, 540, false);
+          launchConfettiBurst(WORLD_WIDTH * 0.5, 50, 16, Math.PI * 0.5, 1.4, 70, 180, false);
+          spawnFireworkRing(260, 142, 74, "#ffd43b");
+          spawnFireworkRing(WORLD_WIDTH - 260, 142, 74, "#38e2b5");
+        }
+
+        AudioFX.milestone(isCentury);
+        return isCentury;
+      }
+
+      function setAvatar(next) {
+        avatar = next === "girl" ? "girl" : "boy";
+        saveStorage(STORAGE_AVATAR_KEY, avatar);
+        AudioFX.click();
+        syncHUD();
+      }
+
+      function spawnParticles(x, y, count, colors, speedMin, speedMax, sizeMin = 2.5, sizeMax = 5.5, gravity = 460) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = randRange(speedMin, speedMax);
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - randRange(40, 140),
+            color: colors[Math.floor(Math.random() * colors.length)],
+            size: randRange(sizeMin, sizeMax),
+            life: randRange(0.32, 0.78),
+            maxLife: 0.78,
+            gravity,
+          });
+        }
+      }
+
+      function spawnWorldPopup(x, y, text, color, scale = 1) {
+        popups.push({
+          x,
+          y,
+          text,
+          color,
+          scale,
+          life: 0.95,
+          maxLife: 0.95,
+        });
+      }
+
+      function setFeedback(headline, timingText, color, accent, signedMs, isHit, extra = "") {
+        feedbackCard = {
+          headline,
+          timingText,
+          extra,
+          color,
+          accent,
+          signedMs, // null when no swing
+          isHit,
+          timer: 0,
+          duration: 1.55,
+        };
+      }
+
+      // ============================================================
+      // 8. MATCH & DELIVERY LIFECYCLE
+      // ============================================================
+      function resetMatch() {
+        score = 0;
+        wicketsLeft = MAX_WICKETS;
+        ballsFaced = 0;
+        currentOver = 1;
+        newBestAchieved = false;
+        variationNoticeShown = false;
+        lastMilestoneCelebrated = 0;
+        isPaused = false;
+        statsSixes = 0;
+        statsFours = 0;
+        statsDots = 0;
+        bestTimingMs = null;
+        currentOverResults = [];
+        lastBallBadge = null;
+        variationBannerTimer = 0;
+
+        currentCreatureIndex = Math.floor(Math.random() * CREATURES.length);
+        creatureState = "idle";
+        creatureX = BOWLER_BASE_X;
+        creatureStateTime = 0;
+        creatureReactionTimer = 0;
+
+        pendingHit = null;
+        pendingMissOutcome = null;
+        hasSwungThisBall = false;
+        lastSwingEval = null;
+        feedbackCard = null;
+        particles = [];
+        confetti = [];
+        fireworkRings = [];
+        confettiWaves = [];
+        milestoneBanner = null;
+        milestoneGlow = 0;
+        popups = [];
+        screenShake = 0;
+        hitStopTimer = 0;
+        crowdExcitement = 0;
+
+        resetStumps();
+        batter.swingState = "idle";
+        batter.swingElapsed = 0;
+        batter.followTimer = 0;
+        batter.expression = "focused";
+
+        ball.active = false;
+        ball.trail = [];
+        phase = DELIVERY_PHASE.WAITING;
+        phaseTimer = 0.28;
+        settleTimer = 0;
+
+        overBanner = {
+          over: 1,
+          creature: CREATURES[currentCreatureIndex],
+          timer: 0,
+          duration: 1.35,
+        };
+
+        deliveryParams = createDeliveryParams(score);
+        trajectory = solveDeliveryTrajectory(deliveryParams);
+
+        mode = GAME_MODE.PLAYING;
+        startOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        AudioFX.newOver();
+        syncHUD();
+        resizeCanvas();
+      }
+
+      function startNextDelivery() {
+        resetStumps();
+        ball.active = false;
+        ball.trail = [];
+        ball.bounces = 0;
+        ball.time = 0;
+        ball.spin = 0;
+        pendingHit = null;
+        pendingMissOutcome = null;
+        hasSwungThisBall = false;
+        lastSwingEval = null;
+
+        batter.swingState = "idle";
+        batter.swingElapsed = 0;
+        batter.followTimer = 0;
+        batter.expression = "focused";
+
+        deliveryParams = createDeliveryParams(score);
+        trajectory = solveDeliveryTrajectory(deliveryParams);
+
+        if (deliveryParams.variationActive && !variationNoticeShown) {
+          variationNoticeShown = true;
+          variationBannerTimer = 2.1;
+        }
+
+        phase = DELIVERY_PHASE.RUNUP;
+        phaseTimer = 0;
+        creatureState = "runup";
+        creatureStateTime = 0;
+        creatureX = BOWLER_RUNUP_START_X;
+      }
+
+      function releaseBall() {
+        ball.active = true;
+        ball.x = deliveryParams.x;
+        ball.y = deliveryParams.y;
+        ball.prevX = deliveryParams.x;
+        ball.prevY = deliveryParams.y;
+        ball.vx = deliveryParams.vx;
+        ball.vy = deliveryParams.vy;
+        ball.gravity = deliveryParams.gravity;
+        ball.restitution = deliveryParams.restitution;
+        ball.groundDrag = 1;
+        ball.bounces = 0;
+        ball.time = 0;
+        ball.spin = 0;
+        ball.trail = [{ x: ball.x, y: ball.y }];
+
+        phase = DELIVERY_PHASE.IN_FLIGHT;
+        phaseTimer = 0;
+        creatureState = "release";
+        creatureStateTime = 0;
+      }
+
+      function finishDelivery() {
+        ballsFaced += 1;
+
+        if (lastBallBadge) {
+          currentOverResults.push(lastBallBadge);
+          lastBallBadge = null;
+        }
+
+        if (score > highScore) {
+          highScore = score;
+          newBestAchieved = true;
+          saveStorage(STORAGE_HIGH_SCORE_KEY, highScore);
+        }
+
+        if (wicketsLeft <= 0) {
+          mode = GAME_MODE.GAME_OVER;
+          syncHUD();
+          openGameOver();
+          return;
+        }
+
+        // Start a brand-new creature every over (6 balls)
+        if (ballsFaced > 0 && ballsFaced % BALLS_PER_OVER === 0) {
+          currentOver += 1;
+          currentOverResults = [];
+          currentCreatureIndex = pickNewCreatureIndex(currentCreatureIndex);
+          overBanner = {
+            over: currentOver,
+            creature: CREATURES[currentCreatureIndex],
+            timer: 0,
+            duration: OVER_BANNER_DURATION,
+          };
+          phase = DELIVERY_PHASE.WAITING;
+          phaseTimer = 1.05;
+          creatureState = "idle";
+          creatureX = BOWLER_RUNUP_START_X + 20;
+          AudioFX.newOver();
+        } else {
+          phase = DELIVERY_PHASE.WAITING;
+          phaseTimer = BETWEEN_BALLS_WAIT;
+        }
+
+        syncHUD();
+      }
+
+      function openGameOver() {
+        newBestBadge.classList.toggle("hidden", !newBestAchieved);
+        goScore.textContent = String(score);
+        goBest.textContent = String(highScore);
+        goBalls.textContent = String(ballsFaced);
+        const completedOvers = Math.floor(ballsFaced / BALLS_PER_OVER);
+        const remBalls = ballsFaced % BALLS_PER_OVER;
+        goOvers.textContent = `${completedOvers}.${remBalls}`;
+        const bestMsText = bestTimingMs !== null ? `${bestTimingMs} ms` : "—";
+        goBreakdown.innerHTML =
+          `<span>6s: ${statsSixes}</span>` +
+          `<span>4s: ${statsFours}</span>` +
+          `<span>Dots: ${statsDots}</span>` +
+          `<span>Best timing: ${bestMsText}</span>`;
+        gameOverOverlay.classList.remove("hidden");
+      }
+
+      function triggerBallHit(evalResult) {
+        const profile = HIT_FLIGHT_PROFILES[evalResult.runs];
+
+        // Slight loft variation based on early vs late while keeping distance strictly ordered
+        const timingBias = clamp(evalResult.signedMs / MAX_HIT_WINDOW_MS, -1, 1);
+        const extraVy = timingBias * -26; // early slightly lofted, late slightly flatter
+
+        ball.vx = profile.vx;
+        ball.vy = profile.vy + extraVy;
+        ball.gravity = profile.gravity;
+        ball.restitution = profile.bounceRest;
+        ball.groundDrag = profile.groundDrag;
+        ball.bounces = 0;
+        ball.prevX = ball.x;
+        ball.prevY = ball.y;
+
+        // Scoring & stats
+        score += evalResult.runs;
+        if (score > highScore) {
+          highScore = score;
+          newBestAchieved = true;
+          saveStorage(STORAGE_HIGH_SCORE_KEY, highScore);
+        }
+
+        // Check milestone celebrations (50, 100, 150, 200, ...)
+        let extraMilestoneSettle = 0;
+        const crossedMilestone = Math.floor(score / MILESTONE_STEP) * MILESTONE_STEP;
+        if (crossedMilestone >= MILESTONE_STEP && crossedMilestone > lastMilestoneCelebrated) {
+          lastMilestoneCelebrated = crossedMilestone;
+          const isCentury = triggerMilestoneCelebration(crossedMilestone);
+          extraMilestoneSettle = isCentury ? 1.05 : 0.55;
+        }
+        if (evalResult.runs === 6) statsSixes += 1;
+        else if (evalResult.runs === 4) statsFours += 1;
+        lastBallBadge = {
+          text: String(evalResult.runs),
+          bg: evalResult.runs === 6 ? "#ffd43b" : evalResult.runs === 4 ? "#4dabf7" : evalResult.runs >= 2 ? "#38e2b5" : "#ffa94d",
+          fg: "#112031",
+        };
+        if (bestTimingMs === null || evalResult.absMs < bestTimingMs) {
+          bestTimingMs = evalResult.absMs;
+        }
+
+        // Visual juice scaled to timing quality
+        const timingLabel = evalResult.absMs === 0
+          ? "PERFECT • 0 ms"
+          : `${evalResult.direction.toUpperCase()} • ${evalResult.absMs} ms`;
+        setFeedback(
+          evalResult.label,
+          timingLabel,
+          evalResult.color,
+          evalResult.accent,
+          evalResult.signedMs,
+          true,
+          evalResult.runs === 6 ? "OUT OF THE STADIUM!" : evalResult.runs === 4 ? "BOUNDARY!" : ""
+        );
+
+        const sparkColors = evalResult.runs === 6
+          ? ["#ffd43b", "#fff3bf", "#ff922b", "#ffffff"]
+          : evalResult.runs === 4
+          ? ["#4dabf7", "#a5d8ff", "#ffffff", "#38e2b5"]
+          : ["#fff8e7", "#ffe066", "#d8f5a2"];
+        spawnParticles(ball.x, ball.y, 10 + evalResult.runs * 4, sparkColors, 90, 320, 2.5, 5.5);
+
+        if (evalResult.runs >= 4) {
+          hitStopTimer = evalResult.runs === 6 ? 0.055 : 0.036;
+          screenShake = evalResult.runs === 6 ? 9 : 5;
+          crowdExcitement = evalResult.runs === 6 ? 1.0 : 0.72;
+          spawnWorldPopup(ball.x + 28, ball.y - 26, evalResult.label, evalResult.color, evalResult.runs === 6 ? 1.35 : 1.15);
+        } else {
+          screenShake = evalResult.runs >= 2 ? 2.5 : 1.2;
+          crowdExcitement = Math.max(crowdExcitement, 0.25);
+        }
+
+        batter.swingState = "followthrough";
+        batter.followTimer = 0.65;
+        batter.expression = evalResult.runs >= 4 ? "happy" : "focused";
+
+        creatureState = evalResult.runs >= 4 ? "disappointed" : "idle";
+        creatureReactionTimer = 1.2;
+        creatureStateTime = 0;
+
+        AudioFX.hit(evalResult.runs);
+
+        phase = DELIVERY_PHASE.HIT_FLIGHT;
+        settleTimer = profile.settleTime + extraMilestoneSettle;
+        pendingHit = null;
+        syncHUD();
+      }
+
+      function shatterStumps() {
+        const speedFactor = clamp(Math.abs(ball.vx) / 520, 0.85, 1.3);
+        stumps.forEach((s, idx) => {
+          s.shattered = true;
+          s.vx = (-72 - idx * 32 + randRange(-20, 20)) * speedFactor;
+          s.vy = -randRange(180, 290) * speedFactor;
+          s.vAngle = -randRange(4.2, 8.5) * (idx === 1 ? 1.25 : 0.9);
+        });
+        bails.forEach((b, idx) => {
+          b.shattered = true;
+          b.vx = (-100 - idx * 45 + randRange(-25, 25)) * speedFactor;
+          b.vy = -randRange(290, 410) * speedFactor;
+          b.vAngle = (idx === 0 ? -1 : 1) * randRange(12, 18);
+        });
+      }
+
+      function resolveBallAtStumps() {
+        const timingText = pendingMissOutcome
+          ? `${pendingMissOutcome.direction.toUpperCase()} • ${pendingMissOutcome.absMs} ms`
+          : "NO SWING";
+        const signedMs = pendingMissOutcome ? pendingMissOutcome.signedMs : null;
+
+        if (trajectory.willHitStumps) {
+          // BOWLED!
+          wicketsLeft = Math.max(0, wicketsLeft - 1);
+          lastBallBadge = { text: "W", bg: "#ff5c5c", fg: "#fff5f5" };
+          shatterStumps();
+          spawnParticles(STUMPS_X, trajectory.stumpsY, 22, ["#ffe08a", "#e09f3e", "#ff6b6b", "#fff3bf"], 90, 290, 2.5, 6);
+          screenShake = 8.5;
+          batter.swingState = "bowled";
+          batter.expression = "stunned";
+          creatureState = "celebrate";
+          creatureReactionTimer = 1.4;
+          creatureStateTime = 0;
+
+          setFeedback("BOWLED!", timingText, "#ff6b6b", "#ffe3e3", signedMs, false, `${wicketsLeft} wicket${wicketsLeft === 1 ? "" : "s"} left`);
+          spawnWorldPopup(STUMPS_X + 26, STUMPS_TOP_Y - 22, "WICKET!", "#ff6b6b", 1.2);
+          AudioFX.bowled();
+
+          // Deflect ball realistically off stumps
+          ball.vx = -ball.vx * 0.28;
+          ball.vy = -190;
+          phase = DELIVERY_PHASE.BOWLED;
+          settleTimer = BOWLED_SETTLE_TIME;
+        } else {
+          // Ball missed the stumps -> DOT BALL
+          statsDots += 1;
+          lastBallBadge = { text: "•", bg: "rgba(255,255,255,0.22)", fg: "#fff8e7" };
+          setFeedback("DOT BALL", timingText, "#d0ebff", "#f1f5f9", signedMs, false, "Passed over stumps");
+          creatureState = "idle";
+          AudioFX.dot();
+          phase = DELIVERY_PHASE.DOT;
+          settleTimer = DOT_SETTLE_TIME;
+        }
+
+        syncHUD();
+      }
+
+      // ============================================================
+      // 9. INPUT HANDLING (TAP / CLICK / SPACE — ONE SWING PER BALL)
+      // ============================================================
+      let accumulator = 0;
+      let lastRafPerfMs = performance.now();
+
+      function getCurrentVisualBallTime(eventPerfMs) {
+        if (ball.time <= 0) return 0;
+        const baseVisual = Math.max(0, ball.time - FIXED_DT + accumulator);
+        const subFrame = clamp((eventPerfMs - lastRafPerfMs) / 1000, 0, 1 / 60);
+        return baseVisual + subFrame;
+      }
+
+      function attemptSwing(eventPerfMs) {
+        AudioFX.unlock();
+        if (mode !== GAME_MODE.PLAYING || isPaused) return;
+        if (phase !== DELIVERY_PHASE.IN_FLIGHT) return;
+        if (hasSwungThisBall) return; // Strictly one swing per ball
+
+        hasSwungThisBall = true;
+        const swingStartTime = getCurrentVisualBallTime(eventPerfMs);
+        const batArrivalTime = swingStartTime + BAT_TRAVEL_TIME;
+        const signedDeltaMs = (batArrivalTime - trajectory.exactArrivalTime) * 1000;
+        const evalResult = scoreTimingMs(signedDeltaMs);
+        lastSwingEval = evalResult;
+
+        AudioFX.swing();
+
+        // Start bat swing animation
+        batter.swingState = "swinging";
+        batter.swingElapsed = 0;
+        batter.swingTargetY = clamp(trajectory.hitY, 294, 412);
+        batter.swingPower = evalResult.isHit ? 0.55 + (evalResult.runs / 6) * 0.45 : 0.72;
+
+        if (evalResult.isHit) {
+          // Wait until visual contact moment:
+          // - Early hit: bat meets ball right at HIT_POINT_X (exactArrivalTime)
+          // - Late hit: bat meets ball at batArrivalTime (still cleanly in front of stumps)
+          const contactTime = Math.max(trajectory.exactArrivalTime, batArrivalTime);
+          batter.swingDuration = clamp(contactTime - swingStartTime, 0.045, 0.22);
+          pendingHit = {
+            evalResult,
+            contactTime,
+          };
+          // If somehow already past contactTime (extreme edge), hit right now
+          if (ball.time >= contactTime) {
+            triggerBallHit(evalResult);
+          }
+        } else {
+          // Swing misses (> 115 ms early or late)
+          batter.swingDuration = BAT_TRAVEL_TIME;
+          pendingMissOutcome = evalResult;
+          setFeedback(
+            "MISS!",
+            `${evalResult.direction.toUpperCase()} • ${evalResult.absMs} ms`,
+            "#ff8787",
+            "#ffe3e3",
+            evalResult.signedMs,
+            false
+          );
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.target !== canvas) return;
+        e.preventDefault();
+        attemptSwing(performance.now());
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.repeat) return;
+
+        if (e.code === "KeyD") {
+          e.preventDefault();
+          debugMode = !debugMode;
+          AudioFX.click();
+          syncHUD();
+          return;
+        }
+
+        if (e.code === "KeyP" || e.code === "Escape") {
+          if (mode === GAME_MODE.PLAYING) {
+            e.preventDefault();
+            setPaused(!isPaused);
+          }
+          return;
+        }
+
+        if (e.code === "Space") {
+          e.preventDefault();
+          if (mode === GAME_MODE.PLAYING) {
+            if (!isPaused) attemptSwing(performance.now());
+          } else if (mode === GAME_MODE.TITLE) {
+            AudioFX.unlock();
+            resetMatch();
+          } else if (mode === GAME_MODE.GAME_OVER) {
+            AudioFX.unlock();
+            resetMatch();
+          }
+        }
+      });
+
+      playBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        AudioFX.unlock();
+        resetMatch();
+      });
+
+      playAgainBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        AudioFX.unlock();
+        resetMatch();
+      });
+
+      hudRestartBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        AudioFX.unlock();
+        resetMatch();
+      });
+
+      pauseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setPaused(!isPaused);
+      });
+
+      resumeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setPaused(false);
+      });
+
+      pauseRestartBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        AudioFX.unlock();
+        resetMatch();
+      });
+
+      hudAvatarBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setAvatar(avatar === "boy" ? "girl" : "boy");
+      });
+
+      startAvatarButtons.forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setAvatar(btn.dataset.avatar);
+        });
+      });
+
+      goAvatarButtons.forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setAvatar(btn.dataset.avatar);
+        });
+      });
+
+      debugBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        debugMode = !debugMode;
+        AudioFX.click();
+        syncHUD();
+      });
+
+      muteBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const nextMuted = !AudioFX.isMuted();
+        AudioFX.setMuted(nextMuted);
+        saveStorage(STORAGE_MUTED_KEY, nextMuted ? "1" : "0");
+        if (!nextMuted) AudioFX.click();
+        syncHUD();
+      });
+
+      // ============================================================
+      // 10. FIXED-TIMESTEP SIMULATION STEP
+      // ============================================================
+      function stepSimulation(dt) {
+        ambientTime += dt;
+
+        // Clouds drift gently even on title screen
+        for (let i = 0; i < clouds.length; i++) {
+          clouds[i].x -= clouds[i].speed * dt;
+          if (clouds[i].x < -120) clouds[i].x = WORLD_WIDTH + 120;
+        }
+
+        // Decay hit-stop freeze frame
+        if (hitStopTimer > 0) {
+          hitStopTimer = Math.max(0, hitStopTimer - dt);
+          screenShake = Math.max(0, screenShake - dt * 14);
+          return;
+        }
+
+        screenShake = Math.max(0, screenShake - dt * 26);
+        crowdExcitement = Math.max(0, crowdExcitement - dt * 0.42);
+        creatureStateTime += dt;
+
+        if (creatureReactionTimer > 0) {
+          creatureReactionTimer -= dt;
+          if (creatureReactionTimer <= 0 && phase === DELIVERY_PHASE.WAITING) {
+            creatureState = "idle";
+          }
+        }
+
+        if (variationBannerTimer > 0) {
+          variationBannerTimer = Math.max(0, variationBannerTimer - dt);
+        }
+
+        if (overBanner) {
+          overBanner.timer += dt;
+          if (overBanner.timer >= overBanner.duration) {
+            overBanner = null;
+          }
+        }
+
+        if (feedbackCard) {
+          feedbackCard.timer += dt;
+          if (feedbackCard.timer >= feedbackCard.duration && phase === DELIVERY_PHASE.RUNUP) {
+            feedbackCard = null;
+          } else if (feedbackCard.timer >= feedbackCard.duration + 0.45) {
+            feedbackCard = null;
+          }
+        }
+
+        // Update milestone glow, waves & banner
+        milestoneGlow = Math.max(0, milestoneGlow - dt * 0.45);
+        for (let i = confettiWaves.length - 1; i >= 0; i--) {
+          const w = confettiWaves[i];
+          w.delay -= dt;
+          if (w.delay <= 0) {
+            launchConfettiBurst(82, 340, w.count, -Math.PI * 0.34, 0.88, 300, 590, w.includeStars);
+            launchConfettiBurst(WORLD_WIDTH - 82, 340, w.count, -Math.PI * 0.66, 0.88, 300, 590, w.includeStars);
+            if (w.kind === "sides_top") {
+              launchConfettiBurst(WORLD_WIDTH * 0.5, 42, 22, Math.PI * 0.5, 1.5, 80, 210, w.includeStars);
+            }
+            spawnFireworkRing(w.ringX, w.ringY, 88, w.ringColor);
+            confettiWaves.splice(i, 1);
+          }
+        }
+        if (milestoneBanner) {
+          milestoneBanner.timer += dt;
+          crowdExcitement = Math.max(crowdExcitement, milestoneBanner.isCentury ? 1.0 : 0.85);
+          if (milestoneBanner.timer >= milestoneBanner.duration) {
+            milestoneBanner = null;
+          }
+        }
+
+        // Update firework rings
+        for (let i = fireworkRings.length - 1; i >= 0; i--) {
+          const r = fireworkRings[i];
+          r.timer += dt;
+          r.radius = lerp(8, r.maxRadius, 1 - Math.pow(1 - clamp(r.timer / r.duration, 0, 1), 3));
+          if (r.timer >= r.duration) fireworkRings.splice(i, 1);
+        }
+
+        // Update tumbling confetti
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          c.vx *= Math.pow(c.drag, dt * 60);
+          c.vy += c.gravity * dt;
+          c.flutterPhase += c.flutterSpeed * dt;
+          c.x += (c.vx + Math.sin(c.flutterPhase) * 32) * dt;
+          c.y += c.vy * dt;
+          c.rot += c.vRot * dt;
+          if (c.y > GROUND_Y + 4) {
+            c.y = GROUND_Y + 4;
+            c.vy *= -0.18;
+            c.vx *= 0.65;
+            c.vRot *= 0.6;
+          }
+          c.life -= dt;
+          if (c.life <= 0) confetti.splice(i, 1);
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vy += p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.y > GROUND_Y) {
+            p.y = GROUND_Y;
+            p.vy *= -0.35;
+            p.vx *= 0.72;
+          }
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Update floating world popups
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pop = popups[i];
+          pop.y -= 34 * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) popups.splice(i, 1);
+        }
+
+        // Update shattered stumps & bails
+        for (let i = 0; i < stumps.length; i++) {
+          const s = stumps[i];
+          if (!s.shattered) continue;
+          s.vy += 880 * dt;
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.angle += s.vAngle * dt;
+          if (s.y > GROUND_Y) {
+            s.y = GROUND_Y;
+            s.vy *= -0.32;
+            s.vx *= 0.65;
+            s.vAngle *= 0.65;
+          }
+          // Keep shattered stumps visible inside the tighter mobile frame
+          if (s.x < 72) {
+            s.x = 72;
+            s.vx *= -0.25;
+          }
+        }
+        for (let i = 0; i < bails.length; i++) {
+          const b = bails[i];
+          if (!b.shattered) continue;
+          b.vy += 900 * dt;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.angle += b.vAngle * dt;
+          if (b.y > GROUND_Y - 2) {
+            b.y = GROUND_Y - 2;
+            b.vy *= -0.3;
+            b.vx *= 0.6;
+            b.vAngle *= 0.55;
+          }
+        }
+
+        // Update batter animation
+        if (batter.swingState === "swinging") {
+          batter.swingElapsed += dt;
+          if (batter.swingElapsed >= batter.swingDuration && !pendingHit) {
+            batter.swingState = "followthrough";
+            batter.followTimer = 0.42;
+          }
+        } else if (batter.swingState === "followthrough") {
+          batter.followTimer -= dt;
+          if (batter.followTimer <= 0 && phase !== DELIVERY_PHASE.HIT_FLIGHT) {
+            batter.swingState = "idle";
+          }
+        }
+
+        if (mode !== GAME_MODE.PLAYING) {
+          // Gentle alive idle on title / game over
+          creatureX = lerp(creatureX, BOWLER_BASE_X, dt * 4);
+          return;
+        }
+
+        // Delivery state machine
+        if (phase === DELIVERY_PHASE.WAITING) {
+          creatureX = lerp(creatureX, BOWLER_RUNUP_START_X, dt * 3.5);
+          phaseTimer -= dt;
+          if (phaseTimer <= 0) {
+            startNextDelivery();
+          }
+        } else if (phase === DELIVERY_PHASE.RUNUP) {
+          phaseTimer += dt;
+          const p = clamp(phaseTimer / RUNUP_DURATION, 0, 1);
+          const eased = p * p * (3 - 2 * p);
+          creatureX = lerp(BOWLER_RUNUP_START_X, BOWLER_BASE_X + 16, eased);
+          if (p > 0.55 && batter.swingState === "idle") {
+            batter.swingState = "backlift";
+          }
+          if (phaseTimer >= RUNUP_DURATION) {
+            phase = DELIVERY_PHASE.WINDUP;
+            phaseTimer = 0;
+            creatureState = "windup";
+            creatureStateTime = 0;
+          }
+        } else if (phase === DELIVERY_PHASE.WINDUP) {
+          phaseTimer += dt;
+          const p = clamp(phaseTimer / WINDUP_DURATION, 0, 1);
+          creatureX = lerp(BOWLER_BASE_X + 16, BOWLER_BASE_X, p);
+          if (phaseTimer >= WINDUP_DURATION) {
+            releaseBall();
+          }
+        } else if (phase === DELIVERY_PHASE.IN_FLIGHT) {
+          ball.prevX = ball.x;
+          ball.prevY = ball.y;
+          const step = advanceBowledBallStep(ball, dt);
+          ball.spin -= 16 * dt;
+
+          if (step.bouncedThisStep) {
+            AudioFX.bounce();
+            spawnParticles(step.bounceX, GROUND_Y - 1, 7, ["#d8ba79", "#b38e4d", "#f3e3ba"], 25, 110, 2, 4, 340);
+          }
+
+          ball.trail.push({ x: ball.x, y: ball.y });
+          if (ball.trail.length > 16) ball.trail.shift();
+
+          // Trigger queued hit at exact visual contact moment
+          if (pendingHit && ball.time >= pendingHit.contactTime) {
+            // Ensure visual contact meets cleanly at/near HIT_POINT_X for early hits
+            if (pendingHit.evalResult.signedMs < 0) {
+              ball.x = HIT_POINT_X;
+              ball.y = trajectory.hitY;
+            }
+            triggerBallHit(pendingHit.evalResult);
+            return;
+          }
+
+          // Otherwise check stump arrival
+          if (step.prevX > STUMPS_X && ball.x <= STUMPS_X) {
+            resolveBallAtStumps();
+          }
+        } else if (phase === DELIVERY_PHASE.HIT_FLIGHT) {
+          ball.prevX = ball.x;
+          ball.prevY = ball.y;
+          ball.x += ball.vx * dt;
+          ball.vy += ball.gravity * dt;
+          ball.y += ball.vy * dt;
+          ball.spin += (ball.vx / 48) * dt;
+
+          if (ball.y >= BALL_GROUND_Y) {
+            ball.y = BALL_GROUND_Y;
+            if (Math.abs(ball.vy) > 55) {
+              ball.vy = -ball.vy * ball.restitution;
+              ball.vx *= 0.88;
+              spawnParticles(ball.x, GROUND_Y, 6, ["#69db7c", "#40c057", "#d8ba79"], 30, 120, 2, 4, 380);
+            } else {
+              ball.vy = 0;
+              ball.vx *= Math.pow(ball.groundDrag, dt * 60);
+            }
+            ball.bounces += 1;
+          }
+
+          ball.trail.push({ x: ball.x, y: ball.y });
+          if (ball.trail.length > 26) ball.trail.shift();
+
+          settleTimer -= dt;
+          if (settleTimer <= 0) {
+            finishDelivery();
+          }
+        } else if (phase === DELIVERY_PHASE.BOWLED) {
+          ball.prevX = ball.x;
+          ball.prevY = ball.y;
+          ball.x += ball.vx * dt;
+          ball.vy += GRAVITY * dt;
+          ball.y += ball.vy * dt;
+          if (ball.y >= BALL_GROUND_Y) {
+            ball.y = BALL_GROUND_Y;
+            ball.vy *= -0.34;
+            ball.vx *= 0.72;
+          }
+          settleTimer -= dt;
+          if (settleTimer <= 0) {
+            finishDelivery();
+          }
+        } else if (phase === DELIVERY_PHASE.DOT) {
+          ball.prevX = ball.x;
+          ball.prevY = ball.y;
+          ball.x += ball.vx * dt;
+          ball.vy += GRAVITY * dt;
+          ball.y += ball.vy * dt;
+          if (ball.y >= BALL_GROUND_Y) {
+            ball.y = BALL_GROUND_Y;
+            ball.vy *= -0.4;
+          }
+          ball.trail.push({ x: ball.x, y: ball.y });
+          if (ball.trail.length > 14) ball.trail.shift();
+          settleTimer -= dt;
+          if (settleTimer <= 0) {
+            finishDelivery();
+          }
+        }
+      }
+
+      // ============================================================
+      // 11. RENDERING — STADIUM, PITCH & STUMPS
+      // ============================================================
+      function drawStadiumBackground() {
+        // Subtle time-of-day warmth progression with score
+        const warmT = clamp(score / 80, 0, 1);
+        const skyTop = warmT < 0.5
+          ? mixColor("#3c96e0", "#3a7bd5", warmT * 2)
+          : mixColor("#3a7bd5", "#4c5c9e", (warmT - 0.5) * 2);
+        const skyMid = warmT < 0.5
+          ? mixColor("#99daf7", "#a8dcf0", warmT * 2)
+          : mixColor("#a8dcf0", "#f4b68c", (warmT - 0.5) * 2);
+        const skyBot = warmT < 0.5
+          ? mixColor("#e8f8d8", "#fff0be", warmT * 2)
+          : mixColor("#fff0be", "#ffd69a", (warmT - 0.5) * 2);
+
+        // Edge-to-edge sky fill beyond logical 16:9 world
+        const skyGrad = ctx.createLinearGradient(0, -offsetY / viewScale, 0, GROUND_Y);
+        skyGrad.addColorStop(0, skyTop);
+        skyGrad.addColorStop(0.62, skyMid);
+        skyGrad.addColorStop(1, skyBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(
+          -offsetX / viewScale - 4,
+          -offsetY / viewScale - 4,
+          cssWidth / viewScale + 8,
+          GROUND_Y + offsetY / viewScale + 12
+        );
+
+        // Sun glow
+        const sunX = 165;
+        const sunY = isPortraitView ? lerp(-24, 62, warmT) : lerp(88, 175, warmT);
+        const sunHalo = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 125);
+        sunHalo.addColorStop(0, "rgba(255, 250, 210, 0.92)");
+        sunHalo.addColorStop(0.32, "rgba(255, 238, 150, 0.42)");
+        sunHalo.addColorStop(1, "rgba(255, 238, 150, 0)");
+        ctx.fillStyle = sunHalo;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 125, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff7c2";
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 27, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Stylized stadium floodlight towers (frame tall portrait skies cleanly!)
+        const drawFloodlight = (tx, lean) => {
+          ctx.save();
+          ctx.translate(tx, 252);
+          // Pole
+          ctx.strokeStyle = "#3a4f66";
+          ctx.lineWidth = 7;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(lean * 12, -148);
+          ctx.stroke();
+          // Lamp bank
+          ctx.translate(lean * 12, -156);
+          ctx.fillStyle = "#223447";
+          ctx.strokeStyle = "#142230";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-24, -14, 48, 22, 4);
+          ctx.fill();
+          ctx.stroke();
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 4; c++) {
+              ctx.fillStyle = warmT > 0.4 ? "#fff3bf" : "rgba(255, 252, 232, 0.85)";
+              ctx.beginPath();
+              ctx.arc(-15 + c * 10, -7 + r * 8, 2.6, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        };
+        drawFloodlight(96, 1);
+        drawFloodlight(864, -1);
+
+        // Clouds
+        for (let i = 0; i < clouds.length; i++) {
+          const c = clouds[i];
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.scale, c.scale);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+          ctx.beginPath();
+          ctx.arc(-20, 4, 15, 0, Math.PI * 2);
+          ctx.arc(0, -6, 20, 0, Math.PI * 2);
+          ctx.arc(22, 4, 16, 0, Math.PI * 2);
+          ctx.roundRect(-34, 4, 70, 16, 8);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Far hills (extended horizontally)
+        const leftEdge = -offsetX / viewScale - 20;
+        const rightEdge = (cssWidth - offsetX) / viewScale + 20;
+        const bottomEdge = (cssHeight - offsetY) / viewScale + 20;
+
+        ctx.fillStyle = "#5ba46e";
+        ctx.beginPath();
+        ctx.moveTo(leftEdge, 370);
+        ctx.quadraticCurveTo(180, 248, 420, 315);
+        ctx.quadraticCurveTo(680, 235, 980, 325);
+        ctx.lineTo(rightEdge, 370);
+        ctx.lineTo(rightEdge, bottomEdge);
+        ctx.lineTo(leftEdge, bottomEdge);
+        ctx.closePath();
+        ctx.fill();
+
+        // Stadium stand roof & tiers
+        ctx.fillStyle = "#2b4257";
+        ctx.fillRect(leftEdge, 266, rightEdge - leftEdge, 108);
+
+        // Awning stripes
+        ctx.fillStyle = "#1f3244";
+        ctx.beginPath();
+        ctx.moveTo(leftEdge, 266);
+        ctx.lineTo(rightEdge, 266);
+        ctx.lineTo(rightEdge, 246);
+        ctx.lineTo(leftEdge, 246);
+        ctx.closePath();
+        ctx.fill();
+
+        // Colorful pennants along roof
+        const flagColors = ["#ff6b6b", "#ffd43b", "#38e2b5", "#4dabf7", "#ffffff"];
+        for (let fx = 0; fx < WORLD_WIDTH; fx += 34) {
+          const flutter = Math.sin(ambientTime * 4 + fx * 0.08) * 3;
+          ctx.fillStyle = flagColors[(fx / 34) % flagColors.length | 0];
+          ctx.beginPath();
+          ctx.moveTo(fx, 246);
+          ctx.lineTo(fx + 17, 246);
+          ctx.lineTo(fx + 8 + flutter, 258);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Stadium crowd rows
+        const jumpBase = crowdExcitement * 10;
+        for (let i = 0; i < crowd.length; i++) {
+          const fan = crowd[i];
+          const bounce = jumpBase > 0.2
+            ? Math.abs(Math.sin(ambientTime * 11 + fan.phase)) * jumpBase
+            : Math.sin(ambientTime * 2 + fan.phase) * 0.8;
+          const fy = fan.y - bounce;
+          ctx.fillStyle = fan.shirt;
+          ctx.fillRect(fan.x - 4, fy, 8, 9);
+          ctx.fillStyle = fan.head;
+          ctx.beginPath();
+          ctx.arc(fan.x, fy - 3, 3.3, 0, Math.PI * 2);
+          ctx.fill();
+          if (fan.isAlien) {
+            ctx.fillStyle = fan.head;
+            ctx.beginPath();
+            ctx.arc(fan.x - 2, fy - 7, 1.3, 0, Math.PI * 2);
+            ctx.arc(fan.x + 2, fy - 7, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Stadium low wall & boundary rope
+        ctx.fillStyle = "#e9ecef";
+        ctx.fillRect(leftEdge, 342, rightEdge - leftEdge, 14);
+        ctx.fillStyle = "#2b6cb0";
+        ctx.fillRect(leftEdge, 351, rightEdge - leftEdge, 7);
+
+        // Lush outfield grass (extends seamlessly to bottom & sides)
+        const grassGrad = ctx.createLinearGradient(0, 358, 0, bottomEdge);
+        grassGrad.addColorStop(0, "#49a845");
+        grassGrad.addColorStop(0.35, "#3f993c");
+        grassGrad.addColorStop(1, "#2a6e2d");
+        ctx.fillStyle = grassGrad;
+        ctx.fillRect(leftEdge, 358, rightEdge - leftEdge, bottomEdge - 358);
+
+        // Mowed grass stripes
+        ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
+        for (let sx = -160; sx < WORLD_WIDTH + 200; sx += 96) {
+          ctx.fillRect(sx, 358, 48, bottomEdge - 358);
+        }
+
+        // Subtle dashed 30-yard oval arc on tall portrait outfield
+        if (isPortraitView) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 255, 240, 0.28)";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([16, 14]);
+          ctx.beginPath();
+          ctx.ellipse(WORLD_WIDTH * 0.5, GROUND_Y + 46, 520, 128, 0, 0, Math.PI);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // Boundary rope along outfield edge
+        ctx.strokeStyle = "rgba(255, 250, 235, 0.85)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(leftEdge, 366);
+        ctx.lineTo(rightEdge, 366);
+        ctx.stroke();
+
+        // Cricket pitch clay strip (trapezoidal side-perspective deck)
+        const pitchTopY = GROUND_Y - 12;
+        const pitchBotY = GROUND_Y + 28;
+        ctx.fillStyle = "#957b49";
+        ctx.beginPath();
+        ctx.roundRect(70, pitchTopY + 3, 818, pitchBotY - pitchTopY + 2, 10);
+        ctx.fill();
+
+        const pitchGrad = ctx.createLinearGradient(0, pitchTopY, 0, pitchBotY);
+        pitchGrad.addColorStop(0, "#edd8a5");
+        pitchGrad.addColorStop(0.45, "#dfbf7c");
+        pitchGrad.addColorStop(1, "#c8a35a");
+        ctx.fillStyle = pitchGrad;
+        ctx.beginPath();
+        ctx.moveTo(92, pitchTopY);
+        ctx.lineTo(868, pitchTopY);
+        ctx.lineTo(896, pitchBotY);
+        ctx.lineTo(64, pitchBotY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle pitch wear patch around good-length zone
+        ctx.fillStyle = "rgba(145, 110, 56, 0.16)";
+        ctx.beginPath();
+        ctx.ellipse(410, GROUND_Y + 5, 76, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp white crease lines
+        ctx.strokeStyle = "rgba(255, 255, 250, 0.92)";
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+
+        // Batter popping crease
+        ctx.beginPath();
+        ctx.moveTo(POPPING_CREASE_LEFT_X - 4, pitchTopY + 1);
+        ctx.lineTo(POPPING_CREASE_LEFT_X + 6, pitchBotY - 1);
+        ctx.stroke();
+        // Batter stumps crease
+        ctx.beginPath();
+        ctx.moveTo(STUMPS_X - 3, pitchTopY + 1);
+        ctx.lineTo(STUMPS_X + 4, pitchBotY - 1);
+        ctx.stroke();
+        // Bowler popping crease
+        ctx.beginPath();
+        ctx.moveTo(POPPING_CREASE_RIGHT_X + 4, pitchTopY + 1);
+        ctx.lineTo(POPPING_CREASE_RIGHT_X - 6, pitchBotY - 1);
+        ctx.stroke();
+        // Bowler stumps crease
+        ctx.beginPath();
+        ctx.moveTo(BOWLER_BASE_X + 4, pitchTopY + 1);
+        ctx.lineTo(BOWLER_BASE_X - 5, pitchBotY - 1);
+        ctx.stroke();
+
+        // Non-striker stumps on the right (behind bowler crease for authenticity)
+        ctx.save();
+        ctx.globalAlpha = 0.72;
+        ctx.fillStyle = "#e8be74";
+        ctx.strokeStyle = "#5c3b11";
+        ctx.lineWidth = 1.6;
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          ctx.roundRect(816 + i * 5 - 2.5, GROUND_Y - 76, 5, 76, 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawStumps() {
+        // Soft ground shadow
+        ctx.fillStyle = "rgba(20, 42, 16, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(STUMPS_X, GROUND_Y + 3, 20, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let i = 0; i < stumps.length; i++) {
+          const s = stumps[i];
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.angle);
+          ctx.fillStyle = i === 1 ? "#f7d486" : "#e5b762";
+          ctx.strokeStyle = "#4d2f0c";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(-3.4, -STUMPS_HEIGHT, 6.8, STUMPS_HEIGHT, 2.8);
+          ctx.fill();
+          ctx.stroke();
+          // Vertical wood highlight
+          ctx.fillStyle = "rgba(255, 252, 230, 0.45)";
+          ctx.fillRect(-1.5, -STUMPS_HEIGHT + 4, 2, STUMPS_HEIGHT - 8);
+          ctx.restore();
+        }
+
+        // Bails
+        for (let i = 0; i < bails.length; i++) {
+          const b = bails[i];
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.angle);
+          ctx.fillStyle = "#fff1c2";
+          ctx.strokeStyle = "#5c3b11";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(-5.2, -2.5, 10.4, 5, 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // ============================================================
+      // 12. RENDERING — HUMAN BATTER (BOY / GIRL AVATAR)
+      // ============================================================
+      function drawBatter() {
+        const isGirl = avatar === "girl";
+        const breath = Math.sin(ambientTime * 3.1) * 2;
+        const leanX = batter.swingState === "bowled" ? -18 : batter.swingState === "followthrough" ? 9 : batter.swingState === "backlift" ? -4 : 0;
+        const bodyTilt = batter.swingState === "bowled" ? -0.22 : batter.swingState === "followthrough" ? 0.14 : batter.swingState === "backlift" ? -0.06 : 0.05;
+
+        // Bat angle in radians (0 = straight down; + = rotated LEFT behind batter; - = rotated RIGHT toward bowler)
+        let batAngle = 0.24 + Math.sin(ambientTime * 3.8) * 0.04; // ready stance resting near crease
+        let shoulderAngle = 0.08;
+        let handOffsetY = 0;
+
+        if (batter.swingState === "backlift") {
+          batAngle = 1.48;       // raised high behind left shoulder
+          shoulderAngle = 0.36;
+          handOffsetY = -12;
+        } else if (batter.swingState === "swinging") {
+          const p = clamp(batter.swingElapsed / Math.max(0.03, batter.swingDuration), 0, 1);
+          const targetPitch = clamp((NOMINAL_HIT_Y - batter.swingTargetY) / 100, -0.25, 0.78);
+          // Whip from high-left backlift (+1.52) down & forward-right through HIT_POINT_X (-0.42..-1.15)
+          const eased = p * p * (2.6 - 1.6 * p);
+          batAngle = lerp(1.52, -0.42 - targetPitch * 0.65, eased);
+          shoulderAngle = lerp(0.42, -0.28 - targetPitch * 0.38, eased);
+          handOffsetY = lerp(-12, -4 - targetPitch * 24, eased);
+        } else if (batter.swingState === "followthrough") {
+          const p = clamp(1 - batter.followTimer / 0.65, 0, 1);
+          const targetPitch = clamp((NOMINAL_HIT_Y - batter.swingTargetY) / 100, -0.25, 0.78);
+          const endAngle = -1.78 - batter.swingPower * 0.55; // proud high finish pointing right/up!
+          batAngle = lerp(-0.55 - targetPitch * 0.5, endAngle, Math.min(1, p * 2.5));
+          shoulderAngle = lerp(-0.32 - targetPitch * 0.3, -0.98, Math.min(1, p * 2.3));
+          handOffsetY = lerp(-6 - targetPitch * 20, -24, Math.min(1, p * 2.3));
+        } else if (batter.swingState === "bowled") {
+          batAngle = 0.85;
+          shoulderAngle = 0.25;
+          handOffsetY = 6;
+        }
+
+        // Shadow under batter
+        ctx.fillStyle = "rgba(20, 42, 16, 0.3)";
+        ctx.beginPath();
+        ctx.ellipse(BATTER_X + leanX * 0.5, GROUND_Y + 4, 29, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(BATTER_X + leanX, GROUND_Y);
+
+        // Back leg + shoe
+        ctx.fillStyle = "#f1f5f9";
+        ctx.strokeStyle = "#1d2d44";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-22, -52, 16, 48, 6);
+        ctx.fill();
+        ctx.stroke();
+        // Back cricket pad
+        ctx.fillStyle = isGirl ? "#fff0f6" : "#e7f5ff";
+        ctx.beginPath();
+        ctx.roundRect(-18, -46, 13, 38, 5);
+        ctx.fill();
+        ctx.stroke();
+        // Back shoe
+        ctx.fillStyle = "#2b3a55";
+        ctx.beginPath();
+        ctx.roundRect(-22, -9, 25, 10, 5);
+        ctx.fill();
+
+        // Front leg + pad
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.roundRect(0, -52, 17, 48, 6);
+        ctx.fill();
+        ctx.stroke();
+        // Front pad with straps
+        ctx.fillStyle = isGirl ? "#fff0f6" : "#e7f5ff";
+        ctx.beginPath();
+        ctx.roundRect(4, -46, 15, 39, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isGirl ? "#d6336c" : "#1d4ed8";
+        ctx.fillRect(6, -34, 12, 3.5);
+        ctx.fillRect(6, -21, 12, 3.5);
+        // Front shoe
+        ctx.fillStyle = "#2b3a55";
+        ctx.beginPath();
+        ctx.roundRect(1, -9, 26, 10, 5);
+        ctx.fill();
+
+        // Upper body pivot
+        ctx.save();
+        ctx.translate(-2, -50 + breath * 0.5);
+        ctx.rotate(bodyTilt);
+
+        // Jersey torso
+        const jerseyMain = isGirl ? "#e64980" : "#228be6";
+        const jerseyTrim = isGirl ? "#fff0f6" : "#ffd43b";
+        ctx.fillStyle = jerseyMain;
+        ctx.strokeStyle = "#14213d";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(-16, -48, 32, 50, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Sport stripe on side
+        ctx.fillStyle = jerseyTrim;
+        ctx.beginPath();
+        ctx.roundRect(8, -42, 6, 38, 3);
+        ctx.fill();
+        // Collar
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(-8, -48);
+        ctx.lineTo(10, -48);
+        ctx.lineTo(4, -39);
+        ctx.closePath();
+        ctx.fill();
+
+        // Head
+        ctx.save();
+        ctx.translate(2, -68);
+
+        // Girl ponytail behind head
+        if (isGirl) {
+          const tailWag = Math.sin(ambientTime * 4.5 + (batter.swingState === "swinging" ? 2 : 0)) * 0.14;
+          ctx.save();
+          ctx.translate(-13, -4);
+          ctx.rotate(-0.1 + tailWag - bodyTilt * 0.8);
+          ctx.fillStyle = "#3a231c";
+          ctx.strokeStyle = "#1d120e";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(0, -3);
+          ctx.quadraticCurveTo(-18, 0, -21, 18);
+          ctx.quadraticCurveTo(-12, 13, -8, 22);
+          ctx.quadraticCurveTo(-2, 12, 1, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Hair ribbon
+          ctx.fillStyle = "#ffde59";
+          ctx.beginPath();
+          ctx.arc(-1, -1, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Face
+        ctx.fillStyle = "#f1c29b";
+        ctx.strokeStyle = "#2b1c12";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Rosy cheek
+        ctx.fillStyle = "rgba(255, 118, 138, 0.35)";
+        ctx.beginPath();
+        ctx.ellipse(9, 4, 4.2, 2.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hair cap under sports cap
+        ctx.fillStyle = isGirl ? "#3a231c" : "#2d201a";
+        ctx.beginPath();
+        ctx.arc(0, -2, 17.5, Math.PI * 0.96, Math.PI * 2.02);
+        ctx.fill();
+
+        // Sideburn / bangs detail
+        if (isGirl) {
+          ctx.beginPath();
+          ctx.moveTo(-16, -2);
+          ctx.quadraticCurveTo(-10, -8, -4, -3);
+          ctx.lineTo(-13, 6);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-15, -2);
+          ctx.lineTo(-11, 5);
+          ctx.lineTo(-8, -3);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Cricket cap
+        ctx.fillStyle = isGirl ? "#c2255c" : "#1864ab";
+        ctx.strokeStyle = "#111e33";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, -4, 17.6, Math.PI * 1.0, Math.PI * 2.0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Brim facing bowler
+        ctx.beginPath();
+        ctx.moveTo(4, -7);
+        ctx.lineTo(27, -5);
+        ctx.quadraticCurveTo(25, -1, 5, -2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Cap button
+        ctx.fillStyle = jerseyTrim;
+        ctx.beginPath();
+        ctx.arc(0, -21.5, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eyes (looking right toward the bowler/ball)
+        const eyeBlink = Math.sin(ambientTime * 0.9) > 0.985;
+        if (eyeBlink) {
+          ctx.strokeStyle = "#1e1612";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(4, 0);
+          ctx.lineTo(9, 0);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(6.5, -0.5, 4, 4.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#1b1410";
+          ctx.beginPath();
+          ctx.arc(8.2, -0.2, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(8.8, -1.2, 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Eyebrow & expression
+        ctx.strokeStyle = "#2b1c12";
+        ctx.lineWidth = 1.9;
+        ctx.lineCap = "round";
+        if (batter.expression === "stunned") {
+          ctx.beginPath();
+          ctx.moveTo(3, -7);
+          ctx.lineTo(10, -9);
+          ctx.stroke();
+          ctx.fillStyle = "#5c251d";
+          ctx.beginPath();
+          ctx.ellipse(7, 8, 3.6, 4.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (batter.expression === "happy") {
+          ctx.beginPath();
+          ctx.moveTo(3, -7);
+          ctx.lineTo(10, -6);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(6.5, 6.5, 5, 0.1, Math.PI * 0.88);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(3.5, -6.5);
+          ctx.lineTo(10.5, -5.5);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(4, 8);
+          ctx.quadraticCurveTo(8, 10, 12, 7.5);
+          ctx.stroke();
+        }
+        ctx.restore(); // end head
+
+        // Arms & Bat
+        ctx.save();
+        ctx.translate(4, -36 + handOffsetY * 0.35);
+        ctx.rotate(shoulderAngle);
+
+        // Upper arm sleeve
+        ctx.strokeStyle = jerseyMain;
+        ctx.lineWidth = 11;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(16, 16);
+        ctx.stroke();
+
+        // Forearm
+        ctx.strokeStyle = "#f1c29b";
+        ctx.lineWidth = 8.5;
+        ctx.beginPath();
+        ctx.moveTo(15, 15);
+        ctx.lineTo(31, 23);
+        ctx.stroke();
+
+        // Batting gloves holding handle
+        ctx.save();
+        ctx.translate(31, 23);
+        ctx.rotate(batAngle - shoulderAngle);
+
+        // Wooden cricket bat (aligned downward from hands at local 0,0)
+        // Handle
+        ctx.fillStyle = "#2b2d42";
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(-3.5, -4, 7, 25, 3);
+        ctx.fill();
+        ctx.stroke();
+        // Grip rings
+        ctx.strokeStyle = isGirl ? "#ffde59" : "#74c0fc";
+        ctx.lineWidth = 1.4;
+        for (let gy = 2; gy <= 16; gy += 4.5) {
+          ctx.beginPath();
+          ctx.moveTo(-3, gy);
+          ctx.lineTo(3, gy);
+          ctx.stroke();
+        }
+        // Blade
+        const bladeGrad = ctx.createLinearGradient(-8, 20, 8, 20);
+        bladeGrad.addColorStop(0, "#d7a461");
+        bladeGrad.addColorStop(0.5, "#f5d7a1");
+        bladeGrad.addColorStop(1, "#c28b49");
+        ctx.fillStyle = bladeGrad;
+        ctx.strokeStyle = "#4d2e08";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-7.5, 19, 15, 62, 4);
+        ctx.fill();
+        ctx.stroke();
+        // Bat sticker accent
+        ctx.fillStyle = jerseyMain;
+        ctx.beginPath();
+        ctx.roundRect(-5, 31, 10, 18, 2);
+        ctx.fill();
+
+        // Gloves on handle
+        ctx.fillStyle = "#f8f9fa";
+        ctx.strokeStyle = "#1d2d44";
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.arc(0, 3, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(2, 11, 5.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore(); // end bat
+        ctx.restore(); // end arms
+        ctx.restore(); // end torso
+        ctx.restore(); // end batter
+      }
+
+      // ============================================================
+      // 13. RENDERING — 5 STRANGE ANIMATED BOWLING CREATURES
+      // ============================================================
+      function getCreatureHandProgress() {
+        if (creatureState === "runup") return { phase: "runup", t: creatureStateTime };
+        if (creatureState === "windup") return { phase: "windup", t: clamp(phaseTimer / WINDUP_DURATION, 0, 1) };
+        if (creatureState === "release") return { phase: "release", t: clamp(creatureStateTime / 0.34, 0, 1) };
+        if (creatureState === "celebrate") return { phase: "celebrate", t: creatureStateTime };
+        if (creatureState === "disappointed") return { phase: "disappointed", t: creatureStateTime };
+        return { phase: "idle", t: ambientTime };
+      }
+
+      function computeBowlingHandLocal(shoulderX, shoulderY, hp, reach = 64) {
+        // Compute exact local target for the release point (RELEASE_X, RELEASE_Y) relative to shoulder at BOWLER_BASE_X
+        const releaseLocalX = (RELEASE_X - BOWLER_BASE_X) - shoulderX;
+        const releaseLocalY = (RELEASE_Y - GROUND_Y) - shoulderY;
+
+        if (hp.phase === "windup") {
+          // Wind back behind bowler (+x, down), then windmill cleanly up to exact release point at t = 1!
+          const t = hp.t;
+          const backAngle = -2.25;
+          const relAngle = Math.atan2(-releaseLocalX, -releaseLocalY); // angle=0 is straight UP, + is LEFT
+          const relDist = Math.hypot(releaseLocalX, releaseLocalY);
+          const eased = t * t * (3 - 2 * t);
+          const ang = lerp(backAngle, relAngle, eased);
+          const dist = lerp(reach * 0.88, relDist, eased);
+          return {
+            x: Math.sin(ang) * -dist,
+            y: Math.cos(ang) * -dist,
+          };
+        }
+        if (hp.phase === "release") {
+          // Snap straight from exact release point down into forward-left follow-through
+          const t = clamp(hp.t * 1.45, 0, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          return {
+            x: lerp(releaseLocalX, -reach * 0.92, eased),
+            y: lerp(releaseLocalY, reach * 0.25, eased),
+          };
+        }
+        if (hp.phase === "runup") {
+          const ang = 0.72 + Math.sin(hp.t * 14) * 0.42;
+          return { x: Math.sin(ang) * -(reach * 0.75), y: Math.cos(ang) * -(reach * 0.75) };
+        }
+        if (hp.phase === "celebrate") {
+          const ang = -0.35 + Math.sin(hp.t * 16) * 0.5;
+          return { x: Math.sin(ang) * -reach, y: Math.cos(ang) * -reach };
+        }
+        if (hp.phase === "disappointed") {
+          return { x: -reach * 0.55, y: reach * 0.48 };
+        }
+        const idleAng = 0.85 + Math.sin(hp.t * 3) * 0.14;
+        return { x: Math.sin(idleAng) * -(reach * 0.68), y: Math.cos(idleAng) * -(reach * 0.68) };
+      }
+
+      function drawCreatureBallInHand(hx, hy) {
+        if (phase === DELIVERY_PHASE.RUNUP || phase === DELIVERY_PHASE.WINDUP) {
+          drawCricketBallShape(hx, hy, 0, 1);
+        }
+      }
+
+      function drawBlobCreature(x, hp) {
+        const hop = hp.phase === "runup"
+          ? Math.abs(Math.sin(hp.t * 12)) * 22
+          : hp.phase === "celebrate"
+          ? Math.abs(Math.sin(hp.t * 10)) * 28
+          : Math.sin(ambientTime * 3.4) * 4;
+        const squash = hp.phase === "runup"
+          ? 1 + Math.cos(hp.t * 24) * 0.1
+          : hp.phase === "windup"
+          ? 1 + hp.t * 0.12
+          : 1 + Math.sin(ambientTime * 3.4) * 0.04;
+
+        // Shadow
+        ctx.fillStyle = "rgba(20, 42, 16, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(x, GROUND_Y + 4, 42 - hop * 0.4, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(x, GROUND_Y - hop);
+        ctx.scale(squash, 1 / Math.sqrt(squash));
+
+        // Bowling jelly arm behind/front reaching toward release point
+        const hand = computeBowlingHandLocal(-22, -62, hp, 62);
+        const handX = hand.x;
+        const handY = hand.y;
+        ctx.save();
+        ctx.translate(-22, -62);
+        ctx.strokeStyle = "#40c057";
+        ctx.lineWidth = 17;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(handX * 0.45, handY * 0.5 - 12, handX, handY);
+        ctx.stroke();
+        ctx.strokeStyle = "#8ce99a";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-2, -3);
+        ctx.quadraticCurveTo(handX * 0.45, handY * 0.5 - 14, handX * 0.85, handY * 0.85);
+        ctx.stroke();
+        ctx.fillStyle = "#51cf66";
+        ctx.strokeStyle = "#1b4332";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(handX, handY, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        drawCreatureBallInHand(handX, handY);
+        ctx.restore();
+
+        // Squishy translucent blob body
+        const grad = ctx.createRadialGradient(-16, -86, 12, 0, -56, 68);
+        grad.addColorStop(0, "#d3f9d8");
+        grad.addColorStop(0.42, "#51cf66");
+        grad.addColorStop(1, "#2b8a3e");
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = "#1b4332";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-42, 0);
+        ctx.bezierCurveTo(-50, -42, -38, -108, 0, -110);
+        ctx.bezierCurveTo(40, -108, 52, -46, 44, 0);
+        ctx.quadraticCurveTo(22, -6, 0, 0);
+        ctx.quadraticCurveTo(-22, 6, -42, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner floating jelly bubbles
+        ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
+        ctx.beginPath();
+        ctx.arc(16, -34 + Math.sin(ambientTime * 2) * 3, 6, 0, Math.PI * 2);
+        ctx.arc(24, -64 + Math.cos(ambientTime * 2.4) * 3, 4, 0, Math.PI * 2);
+        ctx.arc(-18, -26, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Giant cyclops eye tracking the ball/batter
+        const lookX = ball.active ? clamp((ball.x - x) / 360, -8, 2) : -5;
+        const lookY = ball.active ? clamp((ball.y - (GROUND_Y - 72)) / 240, -5, 5) : 0;
+        const isBlink = hp.phase === "disappointed" || Math.sin(ambientTime * 1.1) > 0.98;
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#1b4332";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(-8, -72, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        if (isBlink) {
+          ctx.strokeStyle = "#1b4332";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-24, -72);
+          ctx.lineTo(8, -72);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#ff922b";
+          ctx.beginPath();
+          ctx.arc(-8 + lookX, -72 + lookY, 10.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#16202a";
+          ctx.beginPath();
+          ctx.arc(-8 + lookX * 1.15, -72 + lookY * 1.15, 5.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(-11 + lookX, -76 + lookY, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Goofy mouth
+        ctx.strokeStyle = "#1b4332";
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        if (hp.phase === "celebrate") {
+          ctx.fillStyle = "#1b4332";
+          ctx.beginPath();
+          ctx.arc(-8, -36, 11, 0, Math.PI);
+          ctx.fill();
+        } else if (hp.phase === "disappointed") {
+          ctx.beginPath();
+          ctx.arc(-8, -28, 9, Math.PI, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(-8, -40, 10, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawAlienCreature(x, hp) {
+        const hover = 18 + Math.sin(ambientTime * 4.5) * 6 + (hp.phase === "celebrate" ? Math.abs(Math.sin(hp.t * 10)) * 22 : 0);
+
+        // Ground shadow
+        ctx.fillStyle = "rgba(20, 42, 16, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(x, GROUND_Y + 4, 38, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(x, GROUND_Y - hover);
+
+        // Undulating tentacles below body
+        for (let t = 0; t < 4; t++) {
+          const tx = -22 + t * 15;
+          const sway = Math.sin(ambientTime * (hp.phase === "runup" ? 14 : 4.2) + t * 1.4) * 14;
+          ctx.strokeStyle = t % 2 === 0 ? "#862e9c" : "#ae3ec9";
+          ctx.lineWidth = 9.5;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(tx, -28);
+          ctx.quadraticCurveTo(tx + sway, -6, tx - sway * 0.5, 18);
+          ctx.stroke();
+          // Suction dots
+          ctx.fillStyle = "#38d9a9";
+          ctx.beginPath();
+          ctx.arc(tx + sway * 0.4, -2, 2.3, 0, Math.PI * 2);
+          ctx.arc(tx + sway * 0.1, 10, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Throwing tentacle arm
+        const hand = computeBowlingHandLocal(-22, -92, hp, 68);
+        const hx = hand.x;
+        const hy = hand.y;
+        ctx.save();
+        ctx.translate(-22, -74);
+        const whip = Math.sin(ambientTime * 6) * 8;
+        ctx.strokeStyle = "#ae3ec9";
+        ctx.lineWidth = 11;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(hx * 0.45 + whip, hy * 0.55 - 10, hx, hy);
+        ctx.stroke();
+        ctx.fillStyle = "#38d9a9";
+        ctx.beginPath();
+        ctx.arc(hx, hy, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        drawCreatureBallInHand(hx, hy);
+        ctx.restore();
+
+        // Bulbous alien head/mantle
+        const grad = ctx.createRadialGradient(-10, -108, 12, 0, -76, 56);
+        grad.addColorStop(0, "#e599f7");
+        grad.addColorStop(0.5, "#9c36b5");
+        grad.addColorStop(1, "#4d1961");
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = "#2b0d38";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(-36, -32);
+        ctx.bezierCurveTo(-44, -84, -30, -132, 2, -132);
+        ctx.bezierCurveTo(36, -132, 46, -82, 36, -32);
+        ctx.quadraticCurveTo(0, -18, -36, -32);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing antenna
+        ctx.strokeStyle = "#38d9a9";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(6, -128);
+        ctx.quadraticCurveTo(18, -148, 2, -156);
+        ctx.stroke();
+        ctx.fillStyle = "#63e6be";
+        ctx.beginPath();
+        ctx.arc(2, -156, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glowing spots
+        ctx.fillStyle = "rgba(56, 217, 169, 0.72)";
+        ctx.beginPath();
+        ctx.arc(16, -106, 5.5, 0, Math.PI * 2);
+        ctx.arc(24, -88, 3.8, 0, Math.PI * 2);
+        ctx.arc(-4, -118, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Two angled saucer eyes
+        const drawSaucerEye = (ex, ey, tilt) => {
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.rotate(tilt);
+          ctx.fillStyle = hp.phase === "celebrate" ? "#ffe066" : "#c3fae8";
+          ctx.strokeStyle = "#240b30";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 12.5, 8.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#161925";
+          ctx.beginPath();
+          ctx.arc(-3, 0, 4.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawSaucerEye(-18, -78, -0.25);
+        drawSaucerEye(6, -78, 0.25);
+
+        // Mouth slit
+        ctx.strokeStyle = "#240b30";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-16, -54);
+        ctx.quadraticCurveTo(-5, hp.phase === "celebrate" ? -42 : hp.phase === "disappointed" ? -62 : -50, 6, -54);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawGoblinCreature(x, hp) {
+        const strideSpeed = hp.phase === "runup" ? 18 : hp.phase === "celebrate" ? 14 : 0;
+        const bob = strideSpeed > 0 ? Math.abs(Math.sin(hp.t * strideSpeed)) * 10 : Math.sin(ambientTime * 3.8) * 2.5;
+
+        // Ground shadow
+        ctx.fillStyle = "rgba(20, 42, 16, 0.3)";
+        ctx.beginPath();
+        ctx.ellipse(x, GROUND_Y + 4, 42, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(x, GROUND_Y - bob);
+
+        // THREE frantic animated goblin legs!
+        for (let leg = 0; leg < 3; leg++) {
+          const phaseOffset = (leg * Math.PI * 2) / 3;
+          const swing = strideSpeed > 0 ? Math.sin(hp.t * strideSpeed + phaseOffset) * 18 : 0;
+          const lx = -18 + leg * 18;
+          ctx.strokeStyle = leg === 1 ? "#5c940d" : "#74b816";
+          ctx.lineWidth = 10;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(lx, -34);
+          ctx.lineTo(lx + swing * 0.5, -14);
+          ctx.lineTo(lx + swing, -2);
+          ctx.stroke();
+          // Little goblin boot
+          ctx.fillStyle = "#5c3b11";
+          ctx.beginPath();
+          ctx.roundRect(lx + swing - 11, -7, 16, 9, 4);
+          ctx.fill();
+        }
+
+        // Long windmill bowling arm
+        const hand = computeBowlingHandLocal(-14, -68, hp, 62);
+        const hx = hand.x;
+        const hy = hand.y;
+        ctx.save();
+        ctx.translate(-14, -68);
+        ctx.strokeStyle = "#82c91e";
+        ctx.lineWidth = 10.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+        ctx.fillStyle = "#94d82d";
+        ctx.strokeStyle = "#2b4209";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        drawCreatureBallInHand(hx, hy);
+        ctx.restore();
+
+        // Tunic torso
+        ctx.fillStyle = "#e67700";
+        ctx.strokeStyle = "#4d2700";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-24, -76, 48, 46, 16);
+        ctx.fill();
+        ctx.stroke();
+        // Rope belt
+        ctx.fillStyle = "#fff3bf";
+        ctx.fillRect(-23, -44, 46, 5);
+
+        // Pointy goblin ears + head
+        ctx.fillStyle = "#82c91e";
+        ctx.strokeStyle = "#2b4209";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(14, -104);
+        ctx.lineTo(44, -116);
+        ctx.lineTo(24, -88);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-18, -104);
+        ctx.lineTo(-42, -114);
+        ctx.lineTo(-22, -88);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(-2, -98, 25, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cheeky headband
+        ctx.fillStyle = "#e03131";
+        ctx.beginPath();
+        ctx.roundRect(-26, -113, 48, 7, 3);
+        ctx.fill();
+
+        // Eyes & grin with tiny tusks
+        ctx.fillStyle = "#fff3bf";
+        ctx.strokeStyle = "#2b4209";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(-14, -98, 7.5, 0, Math.PI * 2);
+        ctx.arc(4, -98, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#1f1713";
+        ctx.beginPath();
+        ctx.arc(-16, -98, 3, 0, Math.PI * 2);
+        ctx.arc(2, -98, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Jagged grin
+        ctx.fillStyle = "#2b1d0e";
+        ctx.beginPath();
+        ctx.arc(-6, -86, 11, 0, Math.PI);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(-13, -86);
+        ctx.lineTo(-10, -91);
+        ctx.lineTo(-7, -86);
+        ctx.moveTo(-1, -86);
+        ctx.lineTo(2, -91);
+        ctx.lineTo(5, -86);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawGolemCreature(x, hp) {
+        const stomp = hp.phase === "runup" ? Math.abs(Math.sin(hp.t * 10)) * 12 : Math.sin(ambientTime * 2.2) * 3;
+
+        ctx.fillStyle = "rgba(20, 42, 16, 0.34)";
+        ctx.beginPath();
+        ctx.ellipse(x, GROUND_Y + 4, 46, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(x, GROUND_Y - stomp);
+
+        // Orbiting tiny pebbles
+        for (let i = 0; i < 3; i++) {
+          const ang = ambientTime * 2.1 + (i * Math.PI * 2) / 3;
+          ctx.fillStyle = i === 0 ? "#ff922b" : "#868e96";
+          ctx.beginPath();
+          ctx.arc(Math.cos(ang) * 48, -74 + Math.sin(ang) * 14, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Chunky rock legs
+        ctx.fillStyle = "#495057";
+        ctx.strokeStyle = "#212529";
+        ctx.lineWidth = 2.6;
+        const stepOff = hp.phase === "runup" ? Math.sin(hp.t * 10) * 10 : 0;
+        ctx.beginPath();
+        ctx.roundRect(-24 + stepOff, -38, 18, 38, 5);
+        ctx.roundRect(6 - stepOff, -38, 18, 38, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Catapult boulder arm
+        const hand = computeBowlingHandLocal(-28, -82, hp, 64);
+        const hx = hand.x;
+        const hy = hand.y;
+        ctx.save();
+        ctx.translate(-28, -82);
+        ctx.strokeStyle = "#6c757d";
+        ctx.lineWidth = 18;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+        ctx.fillStyle = "#adb5bd";
+        ctx.strokeStyle = "#212529";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(hx - 11, hy - 11, 22, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+        drawCreatureBallInHand(hx, hy);
+        ctx.restore();
+
+        // Faceted torso with glowing amber crystal core
+        ctx.fillStyle = "#6c757d";
+        ctx.strokeStyle = "#212529";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-36, -34);
+        ctx.lineTo(-42, -88);
+        ctx.lineTo(-18, -110);
+        ctx.lineTo(22, -108);
+        ctx.lineTo(42, -82);
+        ctx.lineTo(32, -34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing core crystal
+        ctx.fillStyle = hp.phase === "celebrate" ? "#ffe066" : "#ff922b";
+        ctx.beginPath();
+        ctx.moveTo(-6, -86);
+        ctx.lineTo(8, -72);
+        ctx.lineTo(-6, -56);
+        ctx.lineTo(-20, -72);
+        ctx.closePath();
+        ctx.fill();
+
+        // Floating rune head
+        ctx.save();
+        ctx.translate(-2, -124 + Math.sin(ambientTime * 3.2) * 3.5);
+        ctx.fillStyle = "#868e96";
+        ctx.strokeStyle = "#212529";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.roundRect(-20, -16, 40, 32, 7);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffec99";
+        ctx.fillRect(-13, -4, 9, 6);
+        ctx.fillRect(2, -4, 9, 6);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawSporeCreature(x, hp) {
+        const bounce = hp.phase === "runup"
+          ? Math.abs(Math.sin(hp.t * 14)) * 20
+          : hp.phase === "celebrate"
+          ? Math.abs(Math.sin(hp.t * 12)) * 26
+          : Math.sin(ambientTime * 4) * 3;
+        const springStretch = 1 + bounce * 0.008;
+
+        ctx.fillStyle = "rgba(20, 42, 16, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(x, GROUND_Y + 4, 38, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(x, GROUND_Y - bounce);
+
+        // Accordion spring leg stalk
+        ctx.strokeStyle = "#e9d8a6";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, -34 * springStretch);
+        ctx.lineTo(-10, -24 * springStretch);
+        ctx.lineTo(10, -14 * springStretch);
+        ctx.lineTo(-6, -4);
+        ctx.lineTo(8, 0);
+        ctx.stroke();
+
+        // Mechanical pincer whip arm
+        const hand = computeBowlingHandLocal(-18, -62, hp, 62);
+        const hx = hand.x;
+        const hy = hand.y;
+        ctx.save();
+        ctx.translate(-18, -62);
+        ctx.strokeStyle = "#495057";
+        ctx.lineWidth = 8.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+        ctx.fillStyle = "#ffd43b";
+        ctx.strokeStyle = "#2b2d42";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        drawCreatureBallInHand(hx, hy);
+        ctx.restore();
+
+        // Mushroom stalk torso
+        ctx.fillStyle = "#fff3bf";
+        ctx.strokeStyle = "#5c3b11";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.roundRect(-22, -88, 44, 58, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        // Goggles
+        ctx.fillStyle = "#2b2d42";
+        ctx.fillRect(-23, -72, 46, 7);
+        ctx.fillStyle = "#66d9e8";
+        ctx.strokeStyle = "#2b2d42";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(-11, -68, 9, 0, Math.PI * 2);
+        ctx.arc(9, -68, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(-14, -71, 2.8, 0, Math.PI * 2);
+        ctx.arc(6, -71, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Giant polka-dot mushroom cap
+        ctx.fillStyle = "#ff595e";
+        ctx.strokeStyle = "#590d0d";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(-48, -82);
+        ctx.bezierCurveTo(-50, -138, 50, -138, 48, -82);
+        ctx.quadraticCurveTo(0, -72, -48, -82);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Polka dots
+        ctx.fillStyle = "#fff8e7";
+        ctx.beginPath();
+        ctx.arc(-20, -104, 8, 0, Math.PI * 2);
+        ctx.arc(10, -112, 9.5, 0, Math.PI * 2);
+        ctx.arc(26, -94, 6.2, 0, Math.PI * 2);
+        ctx.arc(-4, -92, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawCreature() {
+        const c = CREATURES[currentCreatureIndex];
+        const hp = getCreatureHandProgress();
+        if (c.id === "blob") drawBlobCreature(creatureX, hp);
+        else if (c.id === "alien") drawAlienCreature(creatureX, hp);
+        else if (c.id === "goblin") drawGoblinCreature(creatureX, hp);
+        else if (c.id === "golem") drawGolemCreature(creatureX, hp);
+        else drawSporeCreature(creatureX, hp);
+      }
+
+      // ============================================================
+      // 14. RENDERING — BALL, TRAILS, DEBUG, FEEDBACK & EFFECTS
+      // ============================================================
+      function drawCricketBallShape(x, y, spin, scale = 1) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        const grad = ctx.createRadialGradient(-3, -3, 1.5, 0, 0, BALL_RADIUS + 1);
+        grad.addColorStop(0, "#ff6b6b");
+        grad.addColorStop(0.45, "#d62828");
+        grad.addColorStop(1, "#660708");
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = "#3b0304";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, BALL_RADIUS, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Spinning white stitched seam
+        ctx.save();
+        ctx.rotate(spin);
+        ctx.strokeStyle = "rgba(255, 248, 231, 0.92)";
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([3, 2.2]);
+        ctx.beginPath();
+        ctx.moveTo(-BALL_RADIUS + 1.5, 0);
+        ctx.lineTo(BALL_RADIUS - 1.5, 0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Glossy specular dot
+        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+        ctx.beginPath();
+        ctx.arc(-3.2, -3.2, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawBall(alpha) {
+        if (!ball.active) return;
+
+        // Smooth interpolation between previous and current fixed physics tick
+        const renderX = lerp(ball.prevX, ball.x, alpha);
+        const renderY = lerp(ball.prevY, ball.y, alpha);
+
+        // Ground shadow (helps judge height & bounce intuitively!)
+        const height = Math.max(0, BALL_GROUND_Y - renderY);
+        const shadowScale = clamp(1 - height / 340, 0.32, 1);
+        ctx.fillStyle = `rgba(18, 34, 16, ${0.34 * shadowScale})`;
+        ctx.beginPath();
+        ctx.ellipse(renderX, GROUND_Y + 3, 12 * shadowScale, 4 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Motion trail
+        const trailLen = ball.trail.length;
+        if (trailLen > 1) {
+          let trailRgb = "255, 248, 231";
+          if (phase === DELIVERY_PHASE.HIT_FLIGHT && lastSwingEval) {
+            if (lastSwingEval.runs === 6) trailRgb = "255, 212, 59";
+            else if (lastSwingEval.runs === 4) trailRgb = "77, 171, 247";
+            else trailRgb = "195, 250, 232";
+          }
+          for (let i = 1; i < trailLen; i++) {
+            const p = ball.trail[i];
+            const ratio = i / trailLen;
+            ctx.fillStyle = `rgba(${trailRgb}, ${ratio * (phase === DELIVERY_PHASE.HIT_FLIGHT ? 0.58 : 0.34)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, BALL_RADIUS * ratio * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        drawCricketBallShape(renderX, renderY, ball.spin, visualBallScale);
+      }
+
+      function drawMilestoneEffects() {
+        // Golden sky wash during milestone bursts
+        if (milestoneGlow > 0.01) {
+          const glow = ctx.createRadialGradient(
+            WORLD_WIDTH * 0.5, 190, 20,
+            WORLD_WIDTH * 0.5, 190, 520
+          );
+          glow.addColorStop(0, `rgba(255, 224, 102, ${milestoneGlow * 0.48})`);
+          glow.addColorStop(1, "rgba(255, 224, 102, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(-offsetX / viewScale, -offsetY / viewScale, cssWidth / viewScale, cssHeight / viewScale);
+        }
+
+        // Expanding firework rings
+        for (let i = 0; i < fireworkRings.length; i++) {
+          const r = fireworkRings[i];
+          const p = clamp(r.timer / r.duration, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = (1 - p) * 0.9;
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 4 * (1 - p) + 1;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Tumbling confetti ribbons & century stars
+        for (let i = 0; i < confetti.length; i++) {
+          const c = confetti[i];
+          const a = clamp(c.life / 0.55, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.fillStyle = c.color;
+          if (c.isStar) {
+            const outer = c.w * 0.65;
+            const inner = outer * 0.42;
+            ctx.beginPath();
+            for (let k = 0; k < 10; k++) {
+              const rad = k % 2 === 0 ? outer : inner;
+              const ang = (k * Math.PI) / 5 - Math.PI / 2;
+              if (k === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+              else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            const flipScale = 0.35 + Math.abs(Math.cos(c.flutterPhase)) * 0.65;
+            ctx.scale(1, flipScale);
+            ctx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+          }
+          ctx.restore();
+        }
+      }
+
+      function getSkyBannerAnchor() {
+        const stadiumRoofCssY = offsetY + 246 * viewScale;
+        const centerX = cssWidth * 0.5;
+        if (isPortraitView) {
+          const skyTop = hudBottomPx + 14;
+          const skyBot = Math.max(skyTop + 120, stadiumRoofCssY - 12);
+          return {
+            x: centerX,
+            y: (skyTop + skyBot) * 0.5,
+            skyTop,
+            skyBot,
+            scale: clamp(cssWidth / 390, 0.86, 1.08),
+          };
+        }
+        return {
+          x: centerX,
+          y: offsetY + 148 * viewScale,
+          skyTop: hudBottomPx + 12,
+          skyBot: Math.max(hudBottomPx + 130, stadiumRoofCssY - 10),
+          scale: clamp(Math.min(cssWidth / 960, cssHeight / 540), 0.78, 1.06),
+        };
+      }
+
+      function drawMilestoneBanner() {
+        if (!milestoneBanner || mode === GAME_MODE.TITLE) return;
+        const t = milestoneBanner.timer;
+        const d = milestoneBanner.duration;
+        const popIn = clamp(t / 0.16, 0, 1);
+        const fadeOut = t > d - 0.45 ? clamp((d - t) / 0.45, 0, 1) : 1;
+        const bounce = 0.72 + Math.sin(popIn * Math.PI * 0.65) * 0.34;
+        const pulse = milestoneBanner.isCentury ? 1 + Math.sin(t * 10) * 0.035 : 1;
+
+        const anchor = getSkyBannerAnchor();
+        const bannerY = feedbackCard
+          ? Math.min(anchor.skyBot - 44, anchor.y + (isPortraitView ? 92 : 98) * anchor.scale)
+          : anchor.y;
+
+        ctx.save();
+        ctx.translate(anchor.x, bannerY);
+        ctx.scale(anchor.scale * bounce * pulse, anchor.scale * bounce * pulse);
+        ctx.globalAlpha = fadeOut;
+
+        const boxW = Math.min(milestoneBanner.isCentury ? 352 : 300, (cssWidth - 28) / anchor.scale);
+        const boxH = 72;
+        const borderCol = milestoneBanner.isCentury ? "#ffd43b" : "#38e2b5";
+        ctx.fillStyle = milestoneBanner.isCentury ? "rgba(38, 22, 6, 0.94)" : "rgba(13, 27, 42, 0.94)";
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = milestoneBanner.isCentury ? 3.5 : 3;
+        ctx.beginPath();
+        ctx.roundRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = milestoneBanner.isCentury
+          ? "900 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+          : "900 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillStyle = "#ffd43b";
+        ctx.fillText(milestoneBanner.title, 0, -11);
+
+        ctx.font = "800 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillStyle = milestoneBanner.isCentury ? "#fff3bf" : "#c3fae8";
+        ctx.fillText(milestoneBanner.subtitle, 0, 15);
+
+        ctx.restore();
+      }
+
+      function drawParticlesAndPopups() {
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (let i = 0; i < popups.length; i++) {
+          const pop = popups[i];
+          const a = clamp(pop.life / pop.maxLife, 0, 1);
+          ctx.save();
+          ctx.translate(pop.x, pop.y);
+          ctx.scale(pop.scale * (0.9 + (1 - a) * 0.25), pop.scale * (0.9 + (1 - a) * 0.25));
+          ctx.globalAlpha = a;
+          ctx.font = "900 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = "rgba(15, 29, 46, 0.9)";
+          ctx.strokeText(pop.text, 0, 0);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, 0, 0);
+          ctx.restore();
+        }
+      }
+
+      function drawFeedbackBanner() {
+        if (!feedbackCard || mode === GAME_MODE.TITLE) return;
+        const t = feedbackCard.timer;
+        const dur = feedbackCard.duration;
+        const popIn = clamp(t / 0.12, 0, 1);
+        const popOut = t > dur ? clamp(1 - (t - dur) / 0.45, 0, 1) : 1;
+        const bounce = 0.8 + Math.sin(popIn * Math.PI * 0.5) * 0.2;
+
+        const anchor = getSkyBannerAnchor();
+        ctx.save();
+        ctx.translate(anchor.x, anchor.y);
+        ctx.scale(anchor.scale * bounce, anchor.scale * bounce);
+        ctx.globalAlpha = popOut;
+
+        // Card container (sized comfortably in CSS pixels for phone & desktop clarity)
+        const boxW = Math.min(312, (cssWidth - 28) / anchor.scale);
+        const boxH = feedbackCard.signedMs !== null ? 108 : 84;
+        ctx.fillStyle = "rgba(13, 27, 42, 0.91)";
+        ctx.strokeStyle = feedbackCard.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        // Headline (runs / BOWLED / DOT)
+        ctx.font = "900 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = feedbackCard.color;
+        ctx.fillText(feedbackCard.headline, 0, feedbackCard.signedMs !== null ? -24 : -13);
+
+        // Early / Late + ms readout
+        ctx.font = "800 14.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillStyle = feedbackCard.accent;
+        const sub = feedbackCard.extra
+          ? `${feedbackCard.timingText}  •  ${feedbackCard.extra}`
+          : feedbackCard.timingText;
+        ctx.fillText(sub, 0, feedbackCard.signedMs !== null ? 6 : 16);
+
+        // Visual timing gauge bar (Early <- 0ms -> Late)
+        if (feedbackCard.signedMs !== null) {
+          const barW = Math.min(238, boxW - 56);
+          const barH = 11;
+          const barY = 30;
+          const maxRange = 160; // ms
+
+          ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+          ctx.beginPath();
+          ctx.roundRect(-barW * 0.5, barY - barH * 0.5, barW, barH, 6);
+          ctx.fill();
+
+          // Colored hit zones centered around 0ms
+          const zones = [
+            { halfMs: 115, color: "#ffa94d" },
+            { halfMs: 85,  color: "#74c0fc" },
+            { halfMs: 60,  color: "#38e2b5" },
+            { halfMs: 40,  color: "#4dabf7" },
+            { halfMs: 20,  color: "#ffd43b" },
+          ];
+          for (let i = 0; i < zones.length; i++) {
+            const zw = (zones[i].halfMs / maxRange) * barW;
+            ctx.fillStyle = zones[i].color;
+            ctx.beginPath();
+            ctx.roundRect(-zw * 0.5, barY - barH * 0.5, zw, barH, 4);
+            ctx.fill();
+          }
+
+          // Center 0ms tick
+          ctx.fillStyle = "#132030";
+          ctx.fillRect(-1.5, barY - barH * 0.5 - 2, 3, barH + 4);
+
+          // Pin marker at exact signed timing error
+          const pinX = clamp(feedbackCard.signedMs / maxRange, -1, 1) * (barW * 0.5);
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "#0b1929";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(pinX, barY, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = "800 9.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.fillStyle = "rgba(214, 228, 242, 0.88)";
+          ctx.textAlign = "left";
+          ctx.fillText("EARLY", -barW * 0.5, barY + 15);
+          ctx.textAlign = "right";
+          ctx.fillText("LATE", barW * 0.5, barY + 15);
+        }
+
+        ctx.restore();
+      }
+
+      function drawOverAndVariationBanners() {
+        if (mode !== GAME_MODE.PLAYING) return;
+        const anchor = getSkyBannerAnchor();
+
+        if (overBanner) {
+          const t = overBanner.timer;
+          const d = overBanner.duration;
+          const alpha = t < 0.2 ? t / 0.2 : t > d - 0.35 ? (d - t) / 0.35 : 1;
+          const by = feedbackCard
+            ? Math.max(anchor.skyTop + 34, anchor.y - 84 * anchor.scale)
+            : anchor.y;
+          ctx.save();
+          ctx.globalAlpha = clamp(alpha, 0, 1);
+          ctx.translate(anchor.x, by);
+          ctx.scale(anchor.scale, anchor.scale);
+
+          const boxW = Math.min(340, (cssWidth - 28) / anchor.scale);
+          ctx.fillStyle = "rgba(15, 29, 46, 0.92)";
+          ctx.strokeStyle = overBanner.creature.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(-boxW * 0.5, -31, boxW, 62, 14);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "900 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.fillStyle = overBanner.creature.color;
+          ctx.fillText(`OVER ${overBanner.over}  •  NEW BOWLER`, 0, -13);
+
+          ctx.font = "900 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.fillStyle = "#fff8e7";
+          ctx.fillText(`${overBanner.creature.name} — ${overBanner.creature.species}`, 0, 11);
+          ctx.restore();
+        }
+
+        if (variationBannerTimer > 0) {
+          const vy = Math.min(anchor.skyBot - 22, anchor.y + (feedbackCard ? 74 : 52) * anchor.scale);
+          ctx.save();
+          ctx.globalAlpha = clamp(variationBannerTimer, 0, 1);
+          ctx.translate(anchor.x, vy);
+          ctx.scale(anchor.scale, anchor.scale);
+          ctx.fillStyle = "rgba(255, 146, 43, 0.96)";
+          ctx.strokeStyle = "#4d2700";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-156, -17, 312, 34, 999);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = "900 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#1f1400";
+          ctx.fillText("30+ RUNS: PACE & BOUNCE VARIED!", 0, 0);
+          ctx.restore();
+        }
+
+        // Desktop-only subtle swing prompt (portrait mobile shows the rich bottom dock instead)
+        if (!isPortraitView && ballsFaced < 2 && phase === DELIVERY_PHASE.IN_FLIGHT && !hasSwungThisBall) {
+          const pulse = 0.78 + Math.sin(ambientTime * 9) * 0.22;
+          ctx.save();
+          ctx.globalAlpha = pulse;
+          ctx.translate(cssWidth * 0.5, cssHeight - 36);
+          ctx.fillStyle = "rgba(15, 29, 46, 0.84)";
+          ctx.strokeStyle = "#ffd43b";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-138, -18, 276, 36, 999);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = "900 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#ffd43b";
+          ctx.fillText("TAP / CLICK / SPACE TO SWING", 0, 0);
+          ctx.restore();
+        }
+      }
+
+      function drawMobileBottomDock() {
+        if (!isPortraitView || mode !== GAME_MODE.PLAYING) return;
+
+        const groundCssY = offsetY + GROUND_Y * viewScale;
+        const dockTop = Math.max(groundCssY + 34, cssHeight - 168);
+        const dockWidth = Math.min(cssWidth - 28, 396);
+        const cx = cssWidth * 0.5;
+
+        // 1. THIS OVER circular ball badges (like a real cricket TV broadcast strip)
+        const overStripY = dockTop + 26;
+        if (overStripY < cssHeight - 104) {
+          ctx.save();
+          ctx.translate(cx, overStripY);
+          ctx.fillStyle = "rgba(12, 26, 40, 0.62)";
+          ctx.strokeStyle = "rgba(255, 248, 225, 0.22)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(-dockWidth * 0.5, -20, dockWidth, 40, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = "800 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "rgba(214, 228, 242, 0.85)";
+          ctx.fillText(`OVER ${currentOver}`, -dockWidth * 0.5 + 14, 0);
+
+          const slotGap = 32;
+          const startX = dockWidth * 0.5 - 24 - (BALLS_PER_OVER - 1) * slotGap;
+          for (let i = 0; i < BALLS_PER_OVER; i++) {
+            const sx = startX + i * slotGap;
+            const entry = currentOverResults[i];
+            ctx.beginPath();
+            ctx.arc(sx, 0, 12, 0, Math.PI * 2);
+            if (entry) {
+              ctx.fillStyle = entry.bg;
+              ctx.fill();
+              ctx.font = "900 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillStyle = entry.fg;
+              ctx.fillText(entry.text, sx, 0.5);
+            } else {
+              ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+              ctx.fill();
+              ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        // 2. Thumb-friendly TAP ANYWHERE TO SWING visual bar (canvas click passes straight through!)
+        const swingBarY = cssHeight - 78;
+        const canSwingNow = phase === DELIVERY_PHASE.IN_FLIGHT && !hasSwungThisBall;
+        const pulse = canSwingNow ? 0.88 + Math.sin(ambientTime * 11) * 0.12 : 1;
+        ctx.save();
+        ctx.translate(cx, swingBarY);
+        ctx.scale(canSwingNow ? 1 + Math.sin(ambientTime * 11) * 0.02 : 1, canSwingNow ? 1 + Math.sin(ambientTime * 11) * 0.02 : 1);
+        ctx.globalAlpha = canSwingNow ? pulse : 0.72;
+
+        ctx.fillStyle = canSwingNow ? "rgba(255, 212, 59, 0.24)" : "rgba(12, 26, 40, 0.5)";
+        ctx.strokeStyle = canSwingNow ? "#ffd43b" : "rgba(255, 248, 225, 0.25)";
+        ctx.lineWidth = canSwingNow ? 2.5 : 1.5;
+        ctx.beginPath();
+        ctx.roundRect(-dockWidth * 0.5, -24, dockWidth, 48, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = "900 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = canSwingNow ? "#fff3bf" : "rgba(232, 240, 248, 0.82)";
+        const cue = canSwingNow
+          ? "TAP ANYWHERE TO SWING"
+          : phase === DELIVERY_PHASE.RUNUP || phase === DELIVERY_PHASE.WINDUP
+          ? `${CREATURES[currentCreatureIndex].name} IS BOWLING...`
+          : hasSwungThisBall
+          ? "SHOT PLAYED"
+          : "GET READY...";
+        ctx.fillText(cue, 0, 0.5);
+        ctx.restore();
+
+        // 3. Compact timing window reference strip along very bottom
+        ctx.save();
+        ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "rgba(232, 246, 232, 0.78)";
+        ctx.fillText("0–20ms: 6  •  21–40: 4  •  41–60: 3  •  61–85: 2  •  86–115: 1", cx, cssHeight - 24);
+        ctx.restore();
+      }
+
+      function drawDebugOverlay() {
+        if (!debugMode || !trajectory || !deliveryParams) return;
+
+        ctx.save();
+
+        // Stumps hit zone box
+        ctx.fillStyle = trajectory.willHitStumps ? "rgba(255, 92, 92, 0.22)" : "rgba(56, 226, 181, 0.18)";
+        ctx.strokeStyle = trajectory.willHitStumps ? "#ff5c5c" : "#38e2b5";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(STUMPS_X - 10, STUMPS_TOP_Y, 20, STUMPS_HEIGHT);
+        ctx.fillRect(STUMPS_X - 10, STUMPS_TOP_Y, 20, STUMPS_HEIGHT);
+
+        // Predicted ball trajectory curve
+        ctx.strokeStyle = trajectory.willHitStumps ? "rgba(255, 107, 107, 0.9)" : "rgba(56, 226, 181, 0.92)";
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        for (let i = 0; i < trajectory.points.length; i++) {
+          const pt = trajectory.points[i];
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Bounce point marker
+        ctx.fillStyle = "#ffd43b";
+        ctx.strokeStyle = "#132030";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(trajectory.bounceX, BALL_GROUND_Y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = "800 10.5px ui-monospace, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fff3bf";
+        ctx.fillText(`BOUNCE ${Math.round(trajectory.bounceX)}`, trajectory.bounceX, GROUND_Y + 22);
+
+        // Vertical hitting-point plane line
+        ctx.strokeStyle = "#00f5d4";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(HIT_POINT_X, 205);
+        ctx.lineTo(HIT_POINT_X, GROUND_Y + 12);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Nominal sweet-spot reference dot
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(HIT_POINT_X, NOMINAL_HIT_Y, 8, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // EXACT hitting point crosshair at (HIT_POINT_X, trajectory.hitY)
+        const hx = HIT_POINT_X;
+        const hy = trajectory.hitY;
+        ctx.strokeStyle = "#00f5d4";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 15, 0, Math.PI * 2);
+        ctx.moveTo(hx - 23, hy);
+        ctx.lineTo(hx + 23, hy);
+        ctx.moveTo(hx, hy - 23);
+        ctx.lineTo(hx, hy + 23);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffd43b";
+        ctx.beginPath();
+        ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Callout label above hitting point
+        ctx.fillStyle = "rgba(13, 27, 42, 0.88)";
+        ctx.beginPath();
+        ctx.roundRect(hx - 62, 180, 124, 22, 6);
+        ctx.fill();
+        ctx.fillStyle = "#00f5d4";
+        ctx.font = "800 10.5px ui-monospace, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`HIT (${hx}, ${Math.round(hy)})`, hx, 191);
+
+        // Stump outcome badge
+        ctx.fillStyle = "rgba(13, 27, 42, 0.88)";
+        ctx.beginPath();
+        ctx.roundRect(STUMPS_X - 42, STUMPS_TOP_Y - 28, 84, 20, 5);
+        ctx.fill();
+        ctx.fillStyle = trajectory.willHitStumps ? "#ff6b6b" : "#38e2b5";
+        ctx.fillText(trajectory.willHitStumps ? "HITS STUMPS" : "OVER STUMPS", STUMPS_X, STUMPS_TOP_Y - 18);
+
+        ctx.restore();
+      }
+
+      function drawDebugTelemetryScreenSpace() {
+        if (!debugMode || !trajectory || !deliveryParams) return;
+
+        ctx.save();
+        const boxW = Math.min(340, cssWidth - 28);
+        const boxH = 66;
+        const boxX = isPortraitView ? (cssWidth - boxW) * 0.5 : 16;
+        const boxY = isPortraitView
+          ? Math.max(offsetY + (GROUND_Y + 34) * viewScale, cssHeight - 246)
+          : cssHeight - boxH - 16;
+
+        ctx.fillStyle = "rgba(11, 23, 36, 0.9)";
+        ctx.strokeStyle = "rgba(0, 245, 212, 0.72)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#c3fae8";
+        ctx.font = "700 11px ui-monospace, Menlo, monospace";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        const deltaStr = lastSwingEval ? `${lastSwingEval.signedMs.toFixed(1)} ms` : "—";
+        const remMs = phase === DELIVERY_PHASE.IN_FLIGHT
+          ? `${Math.round((trajectory.exactArrivalTime - ball.time) * 1000)} ms`
+          : "—";
+        ctx.fillText(`SPD ${Math.round(deliveryParams.speed)}px/s  LEN ${deliveryParams.lengthName.toUpperCase()}  REST ${deliveryParams.restitution.toFixed(2)}`, boxX + 12, boxY + 17);
+        ctx.fillText(`ARR ${(trajectory.exactArrivalTime * 1000).toFixed(1)}ms  REM ${remMs}  BAT ${Math.round(BAT_TRAVEL_TIME * 1000)}ms`, boxX + 12, boxY + 34);
+        ctx.fillText(`DELTA ${deltaStr}  VAR ${deliveryParams.variationActive ? "ON" : "OFF"}  DT ${(FIXED_DT * 1000).toFixed(2)}ms`, boxX + 12, boxY + 51);
+        ctx.restore();
+      }
+
+      function mixColor(hexA, hexB, t) {
+        const a = parseInt(hexA.slice(1), 16);
+        const b = parseInt(hexB.slice(1), 16);
+        const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+        const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+        const rr = Math.round(lerp(ar, br, t));
+        const rg = Math.round(lerp(ag, bg, t));
+        const rb = Math.round(lerp(ab, bb, t));
+        return `rgb(${rr}, ${rg}, ${rb})`;
+      }
+
+      function render(alpha) {
+        // World-space stadium, actors, physics, and confetti pass
+        ctx.save();
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(viewScale, viewScale);
+
+        if (screenShake > 0.1) {
+          ctx.translate(
+            (Math.random() * 2 - 1) * screenShake,
+            (Math.random() * 2 - 1) * screenShake
+          );
+        }
+
+        drawStadiumBackground();
+        drawDebugOverlay();
+        drawStumps();
+        drawBatter();
+        drawCreature();
+        drawBall(alpha);
+        drawMilestoneEffects();
+        drawParticlesAndPopups();
+        ctx.restore();
+
+        // Crisp screen-space UI pass (always legible on both mobile portrait and desktop!)
+        drawMobileBottomDock();
+        drawDebugTelemetryScreenSpace();
+        drawOverAndVariationBanners();
+        drawMilestoneBanner();
+        drawFeedbackBanner();
+      }
+
+      // ============================================================
+      // 15. MAIN LOOP (FIXED TIMESTEP ACCUMULATOR)
+      // ============================================================
+      function frameLoop(nowMs) {
+        const rawDt = (nowMs - lastRafPerfMs) / 1000;
+        lastRafPerfMs = nowMs;
+
+        if (!isPaused) {
+          const clampedDt = clamp(rawDt, 0, MAX_FRAME_DT);
+          accumulator += clampedDt;
+          while (accumulator >= FIXED_DT) {
+            stepSimulation(FIXED_DT);
+            accumulator -= FIXED_DT;
+          }
+        } else {
+          accumulator = 0;
+        }
+
+        const alpha = isPaused ? 0 : accumulator / FIXED_DT;
+        render(alpha);
+        requestAnimationFrame(frameLoop);
+      }
+
+      // Initialize layout & start loop
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 80));
+      deliveryParams = createDeliveryParams(0);
+      trajectory = solveDeliveryTrajectory(deliveryParams);
+      syncHUD();
+      resizeCanvas();
+      requestAnimationFrame((t) => {
+        lastRafPerfMs = t;
+        frameLoop(t);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -739,7 +739,7 @@
     </header>
 
     <section class="status-bar" aria-label="Arcade status">
-      <div class="stat-chip">GAMES: <strong>01</strong></div>
+      <div class="stat-chip">GAMES: <strong>02</strong></div>
       <div class="stat-chip">CREDITS: <strong id="creditCount">00</strong></div>
       <div class="stat-chip">RANK: <strong id="playerRank">FRESH MEAT</strong></div>
       <button type="button" class="coin-btn" id="coinBtn">
@@ -861,6 +861,125 @@
         </div>
       </a>
 
+      <!-- Cricket Sapiens Cartridge -->
+      <a class="game-card" href="./cricket_sapiens/index.html" id="cricketCard">
+        <div class="cart-top" style="background: var(--mint); color: var(--ink);">
+          <span>CART #002</span>
+          <span class="screws" aria-hidden="true">
+            <span class="screw"></span>
+            <span class="screw"></span>
+          </span>
+        </div>
+
+        <div class="card-art">
+          <svg viewBox="0 0 320 176" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3a95e0" />
+                <stop offset="62%" stop-color="#9be0fa" />
+                <stop offset="100%" stop-color="#e8f8d8" />
+              </linearGradient>
+              <linearGradient id="cGrass" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#49a845" />
+                <stop offset="100%" stop-color="#2a6e2d" />
+              </linearGradient>
+            </defs>
+
+            <rect width="320" height="176" fill="url(#cSky)" />
+            <circle cx="52" cy="36" r="24" fill="#fff7c2" opacity="0.4" />
+            <circle cx="52" cy="36" r="12" fill="#fff7c2" />
+
+            <!-- Stadium band -->
+            <rect x="0" y="96" width="320" height="28" fill="#2b4257" />
+            <rect x="0" y="90" width="320" height="7" fill="#1f3244" />
+            <g fill="#ffd43b">
+              <circle cx="24" cy="108" r="2.8" />
+              <circle cx="64" cy="112" r="2.8" />
+              <circle cx="110" cy="107" r="2.8" />
+              <circle cx="164" cy="111" r="2.8" />
+              <circle cx="212" cy="108" r="2.8" />
+              <circle cx="258" cy="112" r="2.8" />
+              <circle cx="296" cy="107" r="2.8" />
+            </g>
+            <g fill="#ff6b6b">
+              <circle cx="42" cy="114" r="2.8" />
+              <circle cx="88" cy="108" r="2.8" />
+              <circle cx="138" cy="113" r="2.8" />
+              <circle cx="188" cy="107" r="2.8" />
+              <circle cx="236" cy="113" r="2.8" />
+              <circle cx="278" cy="109" r="2.8" />
+            </g>
+
+            <!-- Outfield & pitch -->
+            <rect x="0" y="122" width="320" height="54" fill="url(#cGrass)" />
+            <polygon points="22,144 298,144 312,164 8,164" fill="#e6cf98" stroke="#957b49" stroke-width="2" />
+            <line x1="68" y1="145" x2="72" y2="163" stroke="#ffffff" stroke-width="2" />
+            <line x1="250" y1="145" x2="246" y2="163" stroke="#ffffff" stroke-width="2" />
+
+            <!-- Stumps -->
+            <g fill="#f7d486" stroke="#4d2f0c" stroke-width="1.5">
+              <rect x="38" y="114" width="4" height="36" rx="1.5" />
+              <rect x="43" y="114" width="4" height="36" rx="1.5" />
+              <rect x="48" y="114" width="4" height="36" rx="1.5" />
+              <rect x="38" y="112" width="14" height="3" rx="1" fill="#fff1c2" />
+            </g>
+
+            <!-- Human batter -->
+            <g transform="translate(76 149)">
+              <rect x="-10" y="-22" width="8" height="22" rx="3" fill="#e7f5ff" stroke="#1d2d44" stroke-width="1.5" />
+              <rect x="1" y="-22" width="8" height="22" rx="3" fill="#e7f5ff" stroke="#1d2d44" stroke-width="1.5" />
+              <rect x="-9" y="-44" width="18" height="24" rx="5" fill="#228be6" stroke="#14213d" stroke-width="1.6" />
+              <circle cx="0" cy="-54" r="9" fill="#f1c29b" stroke="#2b1c12" stroke-width="1.6" />
+              <path d="M-9 -56 C-9 -66, 9 -66, 9 -56 Z" fill="#1864ab" stroke="#111e33" stroke-width="1.4" />
+              <rect x="2" y="-58" width="12" height="3" rx="1.2" fill="#1864ab" />
+              <!-- Bat mid-swing -->
+              <g transform="translate(10 -31) rotate(-32)">
+                <rect x="-2" y="-2" width="4" height="10" rx="1.5" fill="#2b2d42" />
+                <rect x="-4" y="8" width="8" height="26" rx="2" fill="#f5d7a1" stroke="#4d2e08" stroke-width="1.6" />
+              </g>
+            </g>
+
+            <!-- Ball bounce arc -->
+            <path d="M236 86 Q192 108 156 146 Q130 120 100 124" fill="none" stroke="#fff8e7" stroke-width="2" stroke-dasharray="4 4" opacity="0.8" />
+            <circle cx="156" cy="146" r="3" fill="#ffd43b" opacity="0.8" />
+            <g transform="translate(122 126)">
+              <circle cx="0" cy="0" r="6.5" fill="#d62828" stroke="#3b0304" stroke-width="1.5" />
+              <line x1="-5" y1="-1" x2="5" y2="1" stroke="#fff8e7" stroke-width="1.4" stroke-dasharray="2 1.5" />
+            </g>
+
+            <!-- One-eyed blob creature bowling -->
+            <g transform="translate(268 148)">
+              <path d="M-24 0 C-28 -26, -20 -58, 0 -58 C22 -58, 28 -26, 24 0 Z" fill="#51cf66" stroke="#1b4332" stroke-width="2" />
+              <path d="M-12 -32 L-32 -56" stroke="#40c057" stroke-width="8" stroke-linecap="round" />
+              <circle cx="-32" cy="-56" r="5" fill="#51cf66" stroke="#1b4332" stroke-width="1.5" />
+              <circle cx="-4" cy="-38" r="10.5" fill="#ffffff" stroke="#1b4332" stroke-width="1.8" />
+              <circle cx="-7" cy="-38" r="4.8" fill="#ff922b" />
+              <circle cx="-8" cy="-38" r="2.6" fill="#16202a" />
+              <path d="M-10 -20 Q-4 -14 2 -20" fill="none" stroke="#1b4332" stroke-width="2" stroke-linecap="round" />
+            </g>
+          </svg>
+          <span class="hot-sticker" style="background: var(--mint);">NEW!</span>
+        </div>
+
+        <div class="card-body">
+          <h2 class="card-title">CRICKET SAPIENS</h2>
+          <p class="card-desc">
+            Face one-eyed blobs, tentacled aliens &amp; 3-legged goblins. Time your single swing to the millisecond and smash centuries.
+          </p>
+          <div class="card-tags" id="cricketTags">
+            <span class="tag mint">PHONE &amp; PC</span>
+            <span class="tag">5 CREATURES</span>
+            <span class="tag">BOY / GIRL</span>
+          </div>
+          <div class="play-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M5 3.5v17l15-8.5L5 3.5Z" />
+            </svg>
+            PLAY NOW
+          </div>
+        </div>
+      </a>
+
       <!-- Mystery Cabinet #2 -->
       <div class="mystery-card" aria-label="Mystery game coming soon">
         <div class="caution-tape">
@@ -899,6 +1018,7 @@
       // Read player's saved Flappy Bird progress on the same site
       const rankEl = document.getElementById("playerRank");
       const flappyTags = document.getElementById("flappyTags");
+      const cricketTags = document.getElementById("cricketTags");
       try {
         const best = parseInt(localStorage.getItem("flappy_bird_high_score_v1") || "0", 10);
         if (Number.isFinite(best) && best > 0) {
@@ -910,6 +1030,13 @@
             bestPill.textContent = `BEST ${best} ★`;
             flappyTags.prepend(bestPill);
           }
+        }
+        const cricketBest = parseInt(localStorage.getItem("cricket_sapiens_high_score_v1") || "0", 10);
+        if (Number.isFinite(cricketBest) && cricketBest > 0 && cricketTags) {
+          const bestPill = document.createElement("span");
+          bestPill.className = "tag best";
+          bestPill.textContent = `BEST ${cricketBest} ★`;
+          cricketTags.prepend(bestPill);
         }
       } catch {
         // Ignore blocked storage
