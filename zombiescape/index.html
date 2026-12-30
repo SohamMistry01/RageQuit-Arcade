@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Zombiescape</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23101520'/%3E%3Crect x='4' y='3' width='8' height='9' fill='%2359b84a'/%3E%3Crect x='5' y='6' width='2' height='2' fill='%23111'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%23111'/%3E%3Crect x='5' y='10' width='6' height='1' fill='%23111'/%3E%3Crect x='11' y='1' width='2' height='2' fill='%2338e8ff'/%3E%3Crect x='10' y='3' width='2' height='2' fill='%2338e8ff'/%3E%3C/svg%3E"
+  />
+  <style>
+    :root {
+      --bg: #0c1018;
+      --panel: #161d2b;
+      --panel-dark: #0f141e;
+      --border: #3a4966;
+      --border-hi: #647aa6;
+      --text: #f3f7ff;
+      --muted: #93a6c8;
+      --green: #58d658;
+      --green-dark: #256e28;
+      --red: #ff3b5c;
+      --red-dark: #7d1327;
+      --cyan: #38e8ff;
+      --cyan-dark: #0f7690;
+      --gold: #ffd84a;
+      --gold-dark: #9a6c00;
+      --font-px: "Courier New", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(56, 232, 255, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(255, 59, 92, 0.08) 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-px);
+    }
+
+    .app {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(6px, env(safe-area-inset-top))
+        max(6px, env(safe-area-inset-right))
+        max(6px, env(safe-area-inset-bottom))
+        max(6px, env(safe-area-inset-left));
+      gap: 6px;
+    }
+
+    /* ============================================================
+       TOP PIXEL HUD BAR
+       ============================================================ */
+    .hud {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hud-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      padding: 3px 7px;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      box-shadow: 2px 2px 0 #05070c;
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+
+    .hud-box.score { flex: 1.1; }
+    .hud-box.lives { flex: 1.15; }
+    .hud-box.wave  { flex: 1.05; }
+
+    .hud-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .hud-val {
+      font-size: 14px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 1px;
+    }
+
+    .hud-box.score .hud-val { color: var(--gold); }
+    .hud-box.lives .hud-val { color: #ff6b81; }
+    .hud-box.wave  .hud-val { color: var(--cyan); }
+
+    .hud-heart-icon {
+      width: 13px;
+      height: 12px;
+      display: inline-block;
+      image-rendering: pixelated;
+    }
+
+    .hud-btn {
+      appearance: none;
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+      background: var(--panel);
+      border: 2px solid var(--border-hi);
+      box-shadow: 2px 2px 0 #05070c;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .hud-btn:hover {
+      background: #232f45;
+      border-color: var(--cyan);
+    }
+
+    .hud-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 #05070c;
+    }
+
+    .hud-btn svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
+
+    .hud-btn.hidden {
+      display: none;
+    }
+
+    /* Compact sword / heart status strip tucked right under HUD */
+    .status-strip {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 18px;
+      padding: 0 2px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border: 1px solid var(--border);
+      background: rgba(15, 20, 30, 0.85);
+      white-space: nowrap;
+    }
+
+    .status-chip.rage {
+      border-color: var(--red);
+      color: #ff8fa3;
+      background: rgba(125, 19, 39, 0.45);
+      animation: rageBlink 0.55s steps(2, start) infinite;
+    }
+
+    .status-chip.sword {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .status-chip.warn-60 {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .status-chip.warn-30 {
+      border-color: #fb923c;
+      color: #fdba74;
+    }
+
+    /* Non-blocking floating alert toast (60s / 30s / 10s / all-slain) */
+    .alert-toast {
+      position: absolute;
+      left: 50%;
+      top: 34px;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 5px 10px;
+      background: rgba(12, 18, 30, 0.92);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 0 2px #05070c;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .alert-toast.hidden {
+      display: none;
+    }
+
+    .alert-toast.orange {
+      border-color: #fb923c;
+      color: #fdba74;
+    }
+
+    .alert-toast.danger {
+      border-color: var(--red);
+      color: #ff8fa3;
+      background: rgba(92, 12, 28, 0.94);
+      animation: rageBlink 0.45s steps(2, start) infinite;
+    }
+
+    .alert-toast.clear {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    @keyframes rageBlink {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.3); }
+    }
+
+    /* ============================================================
+       9:16 MAZE STAGE
+       ============================================================ */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .maze-frame {
+      position: relative;
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
+      aspect-ratio: 15 / 27;
+      border: 3px solid var(--border-hi);
+      background: #101520;
+      box-shadow: 0 0 0 3px #05070c, 0 18px 42px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    @media (max-aspect-ratio: 15 / 27) {
+      .maze-frame {
+        height: auto;
+        width: 100%;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: pixelated;
+      touch-action: none;
+    }
+
+    /* ============================================================
+       TRANSPARENT MOBILE D-PAD OVERLAY
+       ============================================================ */
+    .dpad {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .dpad.hidden {
+      display: none;
+    }
+
+    .dpad-btn {
+      appearance: none;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(20, 29, 46, 0.34);
+      border: 2px solid rgba(200, 224, 255, 0.42);
+      color: rgba(255, 255, 255, 0.85);
+      font-family: var(--font-px);
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      backdrop-filter: blur(1px);
+      -webkit-backdrop-filter: blur(1px);
+      touch-action: none;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .dpad-btn.active,
+    .dpad-btn:active {
+      background: rgba(56, 232, 255, 0.34);
+      border-color: rgba(56, 232, 255, 0.92);
+      color: #ffffff;
+    }
+
+    .dpad-up    { grid-column: 2; grid-row: 1; }
+    .dpad-left  { grid-column: 1; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+    .dpad-down  { grid-column: 2; grid-row: 3; }
+
+    /* Show D-pad prominently on touch/narrow viewports, subtly toggleable/usable on desktop too */
+    @media (hover: hover) and (pointer: fine) and (min-width: 780px) {
+      .dpad {
+        opacity: 0.42;
+        transition: opacity 0.15s ease;
+      }
+      .dpad:hover {
+        opacity: 0.88;
+      }
+    }
+
+    @media (max-height: 640px) {
+      .dpad {
+        grid-template-columns: repeat(3, 46px);
+        grid-template-rows: repeat(3, 40px);
+        bottom: 6px;
+        gap: 3px;
+      }
+      .dpad-btn {
+        font-size: 15px;
+      }
+    }
+
+    /* ============================================================
+       PIXEL OVERLAYS (START, PAUSE, WAVE CLEAR, END)
+       ============================================================ */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(7, 10, 18, 0.82);
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .px-card {
+      width: 100%;
+      max-width: 318px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 3px solid var(--border-hi);
+      box-shadow: 0 0 0 3px #05070c, 6px 6px 0 rgba(0, 0, 0, 0.6);
+      padding: 14px 13px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .px-eyebrow {
+      display: inline-block;
+      align-self: center;
+      padding: 3px 8px;
+      border: 2px solid var(--green);
+      background: rgba(37, 110, 40, 0.35);
+      color: var(--green);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .px-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      text-shadow: 3px 3px 0 #05070c;
+      line-height: 1.05;
+    }
+
+    .px-title.danger { color: var(--red); }
+    .px-title.win { color: var(--cyan); }
+
+    .px-sub {
+      font-size: 11px;
+      line-height: 1.38;
+      color: #d6e2f5;
+    }
+
+    .sprite-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 6px;
+      background: var(--panel-dark);
+      border: 2px solid var(--border);
+    }
+
+    .sprite-preview-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 8.5px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .sprite-preview-item canvas {
+      width: 28px;
+      height: 28px;
+      image-rendering: pixelated;
+    }
+
+    .px-rules {
+      text-align: left;
+      font-size: 10px;
+      line-height: 1.42;
+      color: #cbd5e1;
+      background: var(--panel-dark);
+      border: 2px solid var(--border);
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .px-rules strong {
+      color: var(--cyan);
+    }
+
+    .px-rules .warn {
+      color: #ff8fa3;
+    }
+
+    .rank-box {
+      padding: 8px 9px;
+      background: var(--panel-dark);
+      border: 2px solid var(--rank-color, var(--border-hi));
+      text-align: center;
+    }
+
+    .rank-kicker {
+      font-size: 8.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .rank-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--rank-color, var(--gold));
+      margin-top: 2px;
+      text-shadow: 2px 2px 0 #05070c;
+    }
+
+    .rank-sub {
+      font-size: 9px;
+      color: #b7c6df;
+      margin-top: 2px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .stat-cell {
+      padding: 7px 6px;
+      background: var(--panel-dark);
+      border: 2px solid var(--border);
+    }
+
+    .stat-cell .k {
+      font-size: 8.5px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .stat-cell .v {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-cell.gold .v { color: var(--gold); }
+    .stat-cell.cyan .v { color: var(--cyan); }
+
+    .px-btn {
+      appearance: none;
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #05070c;
+      font-family: var(--font-px);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #05070c;
+    }
+
+    .px-btn.primary {
+      background: var(--green);
+      color: #08200a;
+      box-shadow: 0 3px 0 var(--green-dark), 0 5px 0 #05070c;
+    }
+
+    .px-btn.primary:hover { filter: brightness(1.08); }
+
+    .px-btn.secondary {
+      background: #243047;
+      color: var(--text);
+      border-color: var(--border-hi);
+      font-size: 10.5px;
+      padding: 8px 10px;
+    }
+
+    .px-btn.secondary:hover { background: #2f3e5c; }
+
+    .px-btn.danger {
+      background: var(--red);
+      color: #fff5f7;
+      box-shadow: 0 3px 0 var(--red-dark), 0 5px 0 #05070c;
+      font-size: 10.5px;
+      padding: 8px 10px;
+    }
+
+    .px-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #05070c;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wave-banner {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      z-index: 22;
+      width: calc(100% - 20px);
+      max-width: 290px;
+      padding: 12px 10px;
+      background: rgba(12, 18, 30, 0.94);
+      border: 3px solid var(--cyan);
+      box-shadow: 0 0 0 3px #05070c, 0 10px 26px rgba(0, 0, 0, 0.7);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .wave-banner.hidden {
+      display: none;
+    }
+
+    .wave-banner .wb-top {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--green);
+      letter-spacing: 0.08em;
+    }
+
+    .wave-banner .wb-main {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--gold);
+      margin-top: 3px;
+      text-shadow: 2px 2px 0 #05070c;
+    }
+
+    .wave-banner .wb-sub {
+      font-size: 10px;
+      color: #d0dcf2;
+      margin-top: 4px;
+    }
+
+    .secret-badge {
+      display: inline-block;
+      align-self: center;
+      padding: 3px 8px;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      color: #08121e;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      border: 2px solid #05070c;
+    }
+
+    .secret-badge.hidden {
+      display: none;
+    }
+
+    @media (max-width: 390px) {
+      .hud-label { font-size: 8px; }
+      .hud-val { font-size: 12.5px; }
+      .hud-box { padding: 3px 5px; }
+      .hud-btn { width: 32px; min-width: 32px; height: 32px; }
+      .status-strip { font-size: 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .status-chip.rage { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- TOP HUD -->
+    <header class="hud" id="hud">
+      <a class="hud-btn" id="hudHomeBtn" href="../index.html" title="Back to Arcade Home" aria-label="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M3 11L12 3l9 8"></path>
+          <path d="M5 10v11h5v-6h4v6h5V10"></path>
+        </svg>
+      </a>
+
+      <div class="hud-stats">
+        <div class="hud-box score">
+          <span class="hud-label">Score</span>
+          <span class="hud-val" id="scoreVal">0</span>
+        </div>
+        <div class="hud-box lives" aria-label="Lifelines remaining">
+          <span class="hud-label">Lives</span>
+          <span class="hud-val">
+            <canvas class="hud-heart-icon" id="hudHeartIcon" width="11" height="10" aria-hidden="true"></canvas>
+            <span id="livesVal">1/5</span>
+          </span>
+        </div>
+        <div class="hud-box wave">
+          <span class="hud-label">Wave</span>
+          <span class="hud-val" id="waveVal">1/10</span>
+        </div>
+      </div>
+
+      <button type="button" class="hud-btn" id="muteBtn" title="Toggle Sound" aria-label="Toggle sound">
+        <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M16 9a4 4 0 0 1 0 6"></path>
+          <path d="M19 6a8 8 0 0 1 0 12"></path>
+        </svg>
+        <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" style="display: none;">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="22" y1="9" x2="16" y2="15"></line>
+          <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+      </button>
+
+      <button type="button" class="hud-btn hidden" id="pauseBtn" title="Pause (P / Esc)" aria-label="Pause game">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="4" width="4.5" height="16"></rect>
+          <rect x="13.5" y="4" width="4.5" height="16"></rect>
+        </svg>
+      </button>
+    </header>
+
+    <!-- STATUS STRIP (zombies left, sword rage warning, wave exit timer) -->
+    <div class="status-strip" id="statusStrip">
+      <span class="status-chip" id="zombieChip">ZOMBIES: 2</span>
+      <span class="status-chip" id="swordChip">SWORD: FLOOR</span>
+      <span class="status-chip" id="timerChip">TIME: 100s</span>
+    </div>
+
+    <!-- 9:16 MAZE STAGE -->
+    <div class="stage-wrap">
+      <div class="maze-frame" id="mazeFrame">
+        <canvas id="gameCanvas" width="360" height="648" aria-label="Zombiescape pixel maze"></canvas>
+
+        <!-- Non-blocking alert toast for 60s / 30s / 10s / wave cleared of zombies -->
+        <div class="alert-toast hidden" id="alertToast" role="status" aria-live="polite"></div>
+
+        <!-- Transparent Mobile D-Pad -->
+        <div class="dpad hidden" id="dpad" role="group" aria-label="Directional movement controls">
+          <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Move up">&#9650;</button>
+          <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Move left">&#9664;</button>
+          <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Move right">&#9654;</button>
+          <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Move down">&#9660;</button>
+        </div>
+
+        <!-- Wave Clear / Start Banner -->
+        <div class="wave-banner hidden" id="waveBanner" role="status" aria-live="polite">
+          <div class="wb-top" id="wbTop">WAVE 1 CLEARED!</div>
+          <div class="wb-main" id="wbMain">+10 BONUS</div>
+          <div class="wb-sub" id="wbSub">Wave 2: 3 Zombies incoming!</div>
+        </div>
+
+        <!-- START OVERLAY -->
+        <section class="overlay" id="startOverlay" aria-label="Start Zombiescape">
+          <div class="px-card">
+            <span class="px-eyebrow">10-Wave Pixel Escape</span>
+            <h1 class="px-title">ZOMBIESCAPE</h1>
+
+            <div class="sprite-preview-row" aria-hidden="true">
+              <div class="sprite-preview-item">
+                <canvas id="prevSurvivor" width="14" height="14"></canvas>
+                <span>YOU</span>
+              </div>
+              <div class="sprite-preview-item">
+                <canvas id="prevZombie" width="14" height="14"></canvas>
+                <span>ZOMBIE</span>
+              </div>
+              <div class="sprite-preview-item">
+                <canvas id="prevSword" width="14" height="14"></canvas>
+                <span>SWORD</span>
+              </div>
+              <div class="sprite-preview-item">
+                <canvas id="prevHeart" width="11" height="10"></canvas>
+                <span>+1 LIFE</span>
+              </div>
+            </div>
+
+            <div class="px-rules">
+              <div>&#9658; Escape bottom <strong>ENTRY</strong> &rarr; top <strong>EXIT</strong> across <strong>10 waves</strong>.</div>
+              <div>&#9658; Wave 1 has <strong>2 zombies</strong> &hellip; Wave 10 has <strong>11</strong>!</div>
+              <div>&#9658; <span class="warn">Sword twist:</span> equips auto &amp; slices <strong>1 zombie in front</strong>, but <strong>doubles zombie speed!</strong></div>
+              <div>&#9658; Escape before the timer ends: <strong>100s</strong> (W1–5), <strong>120s</strong> (W6–7), <strong>150s</strong> (W8–9), <strong>180s</strong> (W10).</div>
+              <div>&#9658; <strong>Heart lifelines</strong> spawn randomly every 10s for 5s while zombies remain (max 5).</div>
+              <div>&#9658; Move: <strong>Arrows / WASD</strong> or on-screen D-pad.</div>
+            </div>
+
+            <div class="rank-box" id="startRankBox">
+              <div class="rank-kicker" id="startRankKicker">Best Rank</div>
+              <div class="rank-name" id="startRankName">UNRANKED ROOKIE</div>
+              <div class="rank-sub" id="startRankSub">Clear Wave 1 to earn your rank &bull; Best: 0</div>
+            </div>
+
+            <div class="btn-stack">
+              <button type="button" class="px-btn primary" id="playBtn">Play Wave 1</button>
+              <a class="px-btn secondary" href="../index.html">Back to Arcade</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAUSE OVERLAY -->
+        <section class="overlay hidden" id="pauseOverlay" aria-label="Game paused">
+          <div class="px-card">
+            <span class="px-eyebrow">Game Paused</span>
+            <h2 class="px-title">PAUSED</h2>
+            <div class="stat-grid">
+              <div class="stat-cell gold">
+                <div class="k">Score</div>
+                <div class="v" id="pauseScore">0</div>
+              </div>
+              <div class="stat-cell cyan">
+                <div class="k">Wave</div>
+                <div class="v" id="pauseWave">1/10</div>
+              </div>
+            </div>
+            <div class="btn-stack">
+              <button type="button" class="px-btn primary" id="resumeBtn">Resume</button>
+              <button type="button" class="px-btn secondary" id="restartWaveBtn">Restart Current Wave</button>
+              <button type="button" class="px-btn danger" id="restartGameBtn">Restart From Wave 1</button>
+              <a class="px-btn secondary" href="../index.html">Home</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- GAME OVER / VICTORY OVERLAY -->
+        <section class="overlay hidden" id="endOverlay" aria-label="Run summary">
+          <div class="px-card">
+            <span class="secret-badge hidden" id="secretBadge">&#9733; SECRET RANK UNLOCKED &#9733;</span>
+            <h2 class="px-title danger" id="endTitle">GAME OVER</h2>
+            <p class="px-sub" id="endSub">A zombie caught you in Wave 1!</p>
+
+            <div class="rank-box" id="endRankBox">
+              <div class="rank-kicker" id="endRankKicker">Rank Earned</div>
+              <div class="rank-name" id="endRankName">UNRANKED ROOKIE</div>
+              <div class="rank-sub" id="endRankSub">Cleared 0 / 10 waves</div>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-cell gold">
+                <div class="k">Final Score</div>
+                <div class="v" id="endScore">0</div>
+              </div>
+              <div class="stat-cell cyan">
+                <div class="k">Best Score</div>
+                <div class="v" id="endBest">0</div>
+              </div>
+              <div class="stat-cell">
+                <div class="k">Zombies Slain</div>
+                <div class="v" id="endKills">0</div>
+              </div>
+              <div class="stat-cell">
+                <div class="k">Lives Lost</div>
+                <div class="v" id="endLost">0</div>
+              </div>
+            </div>
+
+            <div class="btn-stack">
+              <button type="button" class="px-btn primary" id="endRestartBtn">Play Again (Wave 1)</button>
+              <a class="px-btn secondary" href="../index.html">Home</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/arcade-auth.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      // ============================================================
+      // 1. CONSTANTS (9:16 MAZE, WAVES, SPEEDS, LIFELINES, RANKS)
+      // ============================================================
+      const COLS = 15;                       // odd column count for classic maze
+      const ROWS = 27;                       // 15:27 ≈ 9:16 exact vertical ratio
+      const TILE = 24;                       // logical pixel tile size
+      const CANVAS_W = COLS * TILE;          // 360
+      const CANVAS_H = ROWS * TILE;          // 648
+      const ENTRY_COL = Math.floor(COLS / 2); // 7 (bottom center)
+      const ENTRY_ROW = ROWS - 1;             // 26
+      const EXIT_COL = Math.floor(COLS / 2);  // 7 (top center)
+      const EXIT_ROW = 0;                     // 0
+
+      // Simulation & movement constants
+      const FIXED_DT = 1 / 60;
+      const MAX_FRAME_DT = 0.05;
+      const PLAYER_SPEED_TILES = 4.95;       // tiles/sec
+      const ZOMBIE_BASE_SPEED_W1 = 2.05;     // tiles/sec in Wave 1
+      const ZOMBIE_SPEED_STEP = 0.10;        // +tiles/sec per wave up to Wave 10 (2.95)
+      const SWORD_SPEED_MULTIPLIER = 2.0;    // equipping sword DOUBLES zombie speed!
+      const ZOMBIE_SPAWN_STAGGER = 0.52;     // seconds between zombies pouring from Exit
+      const PLAYER_HIT_RADIUS = 0.31;        // tile units
+      const ZOMBIE_HIT_RADIUS = 0.31;        // tile units
+      const INVULN_DURATION = 1.8;           // seconds of shield after losing a life (>0 left)
+
+      // Sword attack rules (strictly ONE zombie directly in front!)
+      const SWORD_REACH_TILES = 1.48;        // forward reach along facing direction
+      const SWORD_MIN_FORWARD = 0.10;        // must be strictly in front, not behind/beside
+      const SWORD_MAX_SIDE_OFFSET = 0.60;    // tight lane width so side zombies can still hit!
+      const SWORD_COOLDOWN = 0.28;           // seconds between single-target strikes
+      const SWORD_SLASH_VISUAL_TIME = 0.20;  // slash arc render duration
+
+      // Waves, escape timers & lifelines
+      const MAX_WAVES = 10;                  // Wave 1 = 2 zombies ... Wave 10 = 11 zombies
+      const WAVE_TIME_ALERTS = [60, 30, 10]; // alert thresholds in seconds remaining
+      const STARTING_LIVES = 1;
+      const MAX_LIVES = 5;
+      const HEART_INTERVAL_SEC = 10;         // appears every 10 seconds while zombies are alive
+      const HEART_LIFETIME_SEC = 5;          // stays visible for just 5 seconds (no timer shown!)
+      const WAVE_BANNER_DURATION = 1.45;
+
+      function getWaveTimeLimit(waveNum) {
+        if (waveNum >= 10) return 180;       // Wave 10: 180s
+        if (waveNum >= 8)  return 150;       // Waves 8-9: 150s
+        if (waveNum >= 6)  return 120;       // Waves 6-7: 120s
+        return 100;                          // Waves 1-5: 100s
+      }
+
+      // Persistence keys (unique to Zombiescape)
+      const STORAGE_BEST_SCORE_KEY = "zombiescape_best_score_v1";
+      const STORAGE_BEST_WAVES_KEY = "zombiescape_best_waves_v1";
+      const STORAGE_SECRET_KEY = "zombiescape_secret_unlocked_v1";
+      const STORAGE_MUTE_KEY = "zombiescape_muted_v1";
+
+      // Rank tiers based on waves cleared (including Secret Rank!)
+      const SECRET_RANK = {
+        id: "secret",
+        name: "IMMORTAL PHANTOM ★",
+        color: "#38e8ff",
+        desc: "Wave 10 cleared with ZERO lifelines lost!",
+      };
+
+      const RANKS = [
+        { minCleared: 0,  name: "UNRANKED ROOKIE",    color: "#94a3b8", desc: "Clear Wave 1 to earn a rank" },
+        { minCleared: 1,  name: "ALLEY SPRINTER",     color: "#38bdf8", desc: "Waves 1–2 cleared" },
+        { minCleared: 3,  name: "MAZE OUTRUNNER",     color: "#34d399", desc: "Waves 3–4 cleared" },
+        { minCleared: 5,  name: "BLADE SURVIVOR",     color: "#fbbf24", desc: "Waves 5–6 cleared" },
+        { minCleared: 7,  name: "UNDEAD SLAYER",      color: "#fb923c", desc: "Waves 7–8 cleared" },
+        { minCleared: 9,  name: "DEADZONE GHOST",     color: "#c084fc", desc: "Wave 9 cleared" },
+        { minCleared: 10, name: "ZOMBIESCAPE LEGEND", color: "#fde047", desc: "All 10 waves cleared!" },
+      ];
+
+      function getRankForRun(wavesCleared, lostAnyLife) {
+        if (wavesCleared >= MAX_WAVES && !lostAnyLife) {
+          return SECRET_RANK;
+        }
+        let best = RANKS[0];
+        for (let i = 0; i < RANKS.length; i++) {
+          if (wavesCleared >= RANKS[i].minCleared) best = RANKS[i];
+        }
+        return best;
+      }
+
+      // Direction vectors
+      const DIRS = {
+        up:    { dx: 0,  dy: -1 },
+        down:  { dx: 0,  dy: 1 },
+        left:  { dx: -1, dy: 0 },
+        right: { dx: 1,  dy: 0 },
+      };
+
+      // Tile types
+      const WALL = 1;
+      const FLOOR = 0;
+
+      // ============================================================
+      // 2. PIXEL ART SPRITE MATRICES (PURE SHAPES, NO ASSETS)
+      // ============================================================
+      // Blue Minecraft-style diamond sword (14x14 diagonal blade)
+      const SWORD_SPRITE = [
+        "............OO",
+        "...........OWO",
+        "..........OWBO",
+        ".........OWBDO",
+        "........OWBDO.",
+        ".......OWBDO..",
+        "......OWBDO...",
+        "..OO.OWBDO....",
+        "..OGOGBDO.....",
+        "...OGGDO......",
+        "...OHGO.......",
+        "..OHH.O.......",
+        ".OHO..........",
+        ".OO...........",
+      ];
+      const SWORD_PALETTE = {
+        O: "#0a1c28",
+        W: "#d8ffff",
+        B: "#38e8ff",
+        D: "#0ea5c6",
+        G: "#1c5a6c",
+        H: "#8d5b32",
+      };
+
+      // Red pixel heart lifeline (11x10)
+      const HEART_SPRITE = [
+        ".OO...OO...",
+        "OHRO.ORRO..",
+        "OHRRORRRRO.",
+        "ORRRRRRRRO.",
+        "ORRRRRRRRO.",
+        ".ORRRRRRO..",
+        "..ORRRRO...",
+        "...ORRO....",
+        "....OO.....",
+        "...........",
+      ];
+      const HEART_PALETTE = {
+        O: "#4a0814",
+        H: "#ffadc0",
+        R: "#ff2e54",
+      };
+
+      // Survivor (Human, 14x14) — front/down view base
+      const SURVIVOR_DOWN = [
+        "...OOOOOO...",
+        "..OHHHHHHO..",
+        "..OHHHHHHO..",
+        "..OSSSSSSO..",
+        "..OSESSSES..",
+        "..OSSSSSSO..",
+        "...OJJJJO...",
+        "..OJJBJBJO..",
+        "..OSJJJJSO..",
+        "..OJJJJJJO..",
+        "...OPPPPO...",
+        "...OP..PO...",
+        "...OB..BO...",
+        "............",
+      ];
+      const SURVIVOR_UP = [
+        "...OOOOOO...",
+        "..OHHHHHHO..",
+        "..OHHHHHHO..",
+        "..OHHHHHHO..",
+        "..OHHHHHHO..",
+        "..OSSSSSSO..",
+        "...OJJJJO...",
+        "..OJBBBBJO..",
+        "..OSBBBBSO..",
+        "..OJJJJJJO..",
+        "...OPPPPO...",
+        "...OP..PO...",
+        "...OB..BO...",
+        "............",
+      ];
+      const SURVIVOR_PALETTE = {
+        O: "#0a0e16",
+        H: "#4f3222",
+        S: "#f2c6a0",
+        E: "#161d29",
+        J: "#2c82c9",
+        B: "#f5c451", // backpack/strap accent
+        P: "#334155",
+      };
+
+      // Zombie (14x14) — normal green/yellow eyes OR enraged glowing red eyes!
+      const ZOMBIE_SPRITE = [
+        "...OOOOOO...",
+        "..OZZZZZZO..",
+        "..OZEZZZEO..",
+        "..OZZZZZZO..",
+        "..OZZMMZZO..",
+        "...OCCCCO...",
+        ".OOZCCCCZOO.",
+        ".OZZCCCCZZO.",
+        "...OCCCCO...",
+        "...OPPPPO...",
+        "...OP..PO...",
+        "...OB..BO...",
+        "............",
+        "............",
+      ];
+
+      function drawPixelMatrix(targetCtx, matrix, palette, x, y, pixelSize) {
+        for (let r = 0; r < matrix.length; r++) {
+          const row = matrix[r];
+          for (let c = 0; c < row.length; c++) {
+            const ch = row[c];
+            if (ch === "." || !palette[ch]) continue;
+            targetCtx.fillStyle = palette[ch];
+            targetCtx.fillRect(
+              Math.round(x + c * pixelSize),
+              Math.round(y + r * pixelSize),
+              Math.ceil(pixelSize),
+              Math.ceil(pixelSize)
+            );
+          }
+        }
+      }
+
+      // ============================================================
+      // 3. PROCEDURAL 8-BIT WEB AUDIO (ZERO EXTERNAL FILES)
+      // ============================================================
+      const AudioFX = (() => {
+        let ac = null;
+        let muted = false;
+
+        function ensureCtx() {
+          if (muted) return null;
+          try {
+            if (!ac) {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (!Ctx) return null;
+              ac = new Ctx();
+            }
+            if (ac.state === "suspended") ac.resume().catch(() => {});
+            return ac;
+          } catch {
+            return null;
+          }
+        }
+
+        function tone(type, startF, endF, dur, vol, delay = 0) {
+          const c = ensureCtx();
+          if (!c) return;
+          try {
+            const t0 = c.currentTime + delay;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(startF, t0);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, endF), t0 + dur);
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
+          } catch {
+            // ignore audio failures
+          }
+        }
+
+        return {
+          unlock: ensureCtx,
+          setMuted: (m) => { muted = Boolean(m); },
+          isMuted: () => muted,
+          swordEquip() {
+            tone("square", 392, 587, 0.09, 0.11, 0);
+            tone("square", 587, 880, 0.12, 0.11, 0.07);
+            // ominous zombie speed-up buzz!
+            tone("sawtooth", 145, 92, 0.28, 0.12, 0.14);
+          },
+          slash() {
+            tone("square", 680, 190, 0.08, 0.11);
+            tone("triangle", 280, 95, 0.1, 0.1, 0.03);
+          },
+          heartPickup() {
+            tone("triangle", 523, 523, 0.08, 0.11, 0);
+            tone("triangle", 659, 659, 0.08, 0.11, 0.07);
+            tone("triangle", 1046, 1046, 0.18, 0.12, 0.14);
+          },
+          heartSpawn() {
+            tone("sine", 784, 987, 0.12, 0.08);
+          },
+          timeAlert(secsLeft) {
+            if (secsLeft <= 10) {
+              tone("square", 880, 660, 0.09, 0.11, 0);
+              tone("square", 880, 660, 0.09, 0.11, 0.12);
+              tone("square", 988, 523, 0.14, 0.12, 0.24);
+            } else if (secsLeft <= 30) {
+              tone("square", 660, 523, 0.09, 0.09, 0);
+              tone("square", 660, 523, 0.11, 0.09, 0.13);
+            } else {
+              tone("triangle", 587, 523, 0.12, 0.08, 0);
+            }
+          },
+          allSlain() {
+            tone("triangle", 523, 659, 0.09, 0.09, 0);
+            tone("triangle", 784, 1046, 0.16, 0.1, 0.08);
+          },
+          hurt() {
+            tone("sawtooth", 220, 72, 0.24, 0.14);
+            tone("square", 130, 58, 0.22, 0.08, 0.05);
+          },
+          waveClear() {
+            [440, 554, 659, 880].forEach((f, i) =>
+              tone("square", f, f, i === 3 ? 0.26 : 0.09, 0.08, i * 0.08)
+            );
+          },
+          victory(isSecret) {
+            const notes = isSecret
+              ? [523, 659, 784, 1046, 987, 1318, 1568]
+              : [523, 659, 784, 1046, 1318];
+            notes.forEach((f, i) =>
+              tone("square", f, f, i === notes.length - 1 ? 0.42 : 0.11, 0.09, i * 0.09)
+            );
+          },
+          gameOver() {
+            [330, 277, 220, 146].forEach((f, i) =>
+              tone("sawtooth", f, f * 0.9, i === 3 ? 0.34 : 0.14, 0.09, i * 0.12)
+            );
+          },
+          click() {
+            tone("square", 520, 620, 0.05, 0.06);
+          },
+        };
+      })();
+
+      // ============================================================
+      // 4. MAZE GENERATOR (SOLVABLE + LOOP-RICH FOR FAIR CHASE)
+      // ============================================================
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function inBounds(c, r) {
+        return c >= 0 && c < COLS && r >= 0 && r < ROWS;
+      }
+
+      function isWalkable(grid, c, r) {
+        return inBounds(c, r) && grid[r][c] === FLOOR;
+      }
+
+      /**
+       * Generate a 15x27 maze with entry at bottom-center (7, 26)
+       * and exit at top-center (7, 0), plus carved loops so players
+       * can strategically juke multiple zombies.
+       */
+      function generateMaze() {
+        const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(WALL));
+
+        // 1. Recursive backtracker on odd cells (1..COLS-2, 1..ROWS-2)
+        const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+        const stack = [{ c: ENTRY_COL, r: ROWS - 2 }];
+        visited[ROWS - 2][ENTRY_COL] = true;
+        grid[ROWS - 2][ENTRY_COL] = FLOOR;
+
+        const stepDirs = [
+          { dc: 0, dr: -2 },
+          { dc: 0, dr: 2 },
+          { dc: -2, dr: 0 },
+          { dc: 2, dr: 0 },
+        ];
+
+        while (stack.length > 0) {
+          const top = stack[stack.length - 1];
+          const candidates = [];
+          for (const d of stepDirs) {
+            const nc = top.c + d.dc;
+            const nr = top.r + d.dr;
+            if (nc >= 1 && nc <= COLS - 2 && nr >= 1 && nr <= ROWS - 2 && !visited[nr][nc]) {
+              candidates.push({ nc, nr, mc: top.c + d.dc / 2, mr: top.r + d.dr / 2 });
+            }
+          }
+          if (candidates.length === 0) {
+            stack.pop();
+            continue;
+          }
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          visited[pick.nr][pick.nc] = true;
+          grid[pick.mr][pick.mc] = FLOOR;
+          grid[pick.nr][pick.nc] = FLOOR;
+          stack.push({ c: pick.nc, r: pick.nr });
+        }
+
+        // 2. Open Entry (bottom center) and Exit (top center)
+        grid[ENTRY_ROW][ENTRY_COL] = FLOOR;
+        grid[ENTRY_ROW - 1][ENTRY_COL] = FLOOR;
+        grid[EXIT_ROW][EXIT_COL] = FLOOR;
+        grid[EXIT_ROW + 1][EXIT_COL] = FLOOR;
+
+        // 3. Braid dead ends & carve extra loops (avoid 2x2 big rooms where easy)
+        const removableWalls = [];
+        for (let r = 2; r < ROWS - 2; r++) {
+          for (let c = 2; c < COLS - 2; c++) {
+            if (grid[r][c] !== WALL) continue;
+            const horiz = grid[r][c - 1] === FLOOR && grid[r][c + 1] === FLOOR && grid[r - 1][c] === WALL && grid[r + 1][c] === WALL;
+            const vert  = grid[r - 1][c] === FLOOR && grid[r + 1][c] === FLOOR && grid[r][c - 1] === WALL && grid[r][c + 1] === WALL;
+            if (horiz || vert) removableWalls.push({ c, r });
+          }
+        }
+        shuffle(removableWalls);
+        const loopOpenCount = Math.floor(removableWalls.length * 0.44);
+        for (let i = 0; i < loopOpenCount; i++) {
+          const w = removableWalls[i];
+          grid[w.r][w.c] = FLOOR;
+        }
+
+        // Also open any remaining stubborn dead ends (except entry/exit)
+        for (let r = 1; r < ROWS - 1; r++) {
+          for (let c = 1; c < COLS - 1; c++) {
+            if (grid[r][c] !== FLOOR) continue;
+            let exits = 0;
+            const closedNeighbors = [];
+            for (const [dc, dr] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+              const nc = c + dc;
+              const nr = r + dr;
+              if (isWalkable(grid, nc, nr)) exits++;
+              else if (nc >= 1 && nc <= COLS - 2 && nr >= 1 && nr <= ROWS - 2) {
+                closedNeighbors.push({ c: nc, r: nr });
+              }
+            }
+            if (exits === 1 && closedNeighbors.length > 0 && Math.random() < 0.72) {
+              const pick = closedNeighbors[Math.floor(Math.random() * closedNeighbors.length)];
+              grid[pick.r][pick.c] = FLOOR;
+            }
+          }
+        }
+
+        // Guarantee entry vestibule breathing room
+        if (ENTRY_COL - 1 >= 1) grid[ROWS - 2][ENTRY_COL - 1] = FLOOR;
+        if (ENTRY_COL + 1 <= COLS - 2) grid[ROWS - 2][ENTRY_COL + 1] = FLOOR;
+
+        return grid;
+      }
+
+      /**
+       * BFS distance map starting from (startCol, startRow).
+       * Returns 2D Int16Array filled with -1 for unreachable tiles.
+       */
+      function computeBfsDistances(grid, startCol, startRow) {
+        const dist = Array.from({ length: ROWS }, () => Array(COLS).fill(-1));
+        if (!isWalkable(grid, startCol, startRow)) return dist;
+        dist[startRow][startCol] = 0;
+        const queue = [{ c: startCol, r: startRow }];
+        let head = 0;
+        while (head < queue.length) {
+          const cur = queue[head++];
+          const nextD = dist[cur.r][cur.c] + 1;
+          for (const [dc, dr] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+            const nc = cur.c + dc;
+            const nr = cur.r + dr;
+            if (isWalkable(grid, nc, nr) && dist[nr][nc] === -1) {
+              dist[nr][nc] = nextD;
+              queue.push({ c: nc, r: nr });
+            }
+          }
+        }
+        return dist;
+      }
+
+      function pickRandomSwordTile(grid, distFromEntry) {
+        const pool = [];
+        for (let r = 4; r <= ROWS - 5; r++) {
+          for (let c = 1; c <= COLS - 2; c++) {
+            if (grid[r][c] !== FLOOR) continue;
+            if (distFromEntry[r][c] < 5) continue;
+            pool.push({ c, r });
+          }
+        }
+        if (pool.length === 0) {
+          for (let r = 2; r <= ROWS - 3; r++) {
+            for (let c = 1; c <= COLS - 2; c++) {
+              if (grid[r][c] === FLOOR && distFromEntry[r][c] >= 2) pool.push({ c, r });
+            }
+          }
+        }
+        return pool.length > 0 ? pool[randInt(0, pool.length - 1)] : { c: ENTRY_COL, r: Math.floor(ROWS / 2) };
+      }
+
+      function pickRandomHeartTile(grid, playerCol, playerRow, sword) {
+        const distFromPlayer = computeBfsDistances(grid, playerCol, playerRow);
+        const preferred = [];
+        const fallback = [];
+        for (let r = 1; r <= ROWS - 2; r++) {
+          for (let c = 1; c <= COLS - 2; c++) {
+            if (grid[r][c] !== FLOOR) continue;
+            if (c === ENTRY_COL && r === ENTRY_ROW) continue;
+            if (c === EXIT_COL && r === EXIT_ROW) continue;
+            if (sword && sword.active && sword.col === c && sword.row === r) continue;
+            const d = distFromPlayer[r][c];
+            if (d < 0) continue;
+            if (d >= 5 && d <= 15) preferred.push({ c, r });
+            else if (d >= 2) fallback.push({ c, r });
+          }
+        }
+        const list = preferred.length > 0 ? preferred : fallback;
+        return list.length > 0 ? list[randInt(0, list.length - 1)] : { c: ENTRY_COL, r: Math.floor(ROWS / 2) };
+      }
+
+      /**
+       * Check whether a zombie relative vector (rx, ry) in tile units
+       * lies strictly inside the survivor's frontal sword strike lane.
+       */
+      function isZombieInSwordFront(px, py, facing, zx, zy) {
+        const dir = DIRS[facing];
+        const rx = zx - px;
+        const ry = zy - py;
+        const forward = rx * dir.dx + ry * dir.dy;
+        const side = Math.abs(rx * -dir.dy + ry * dir.dx);
+        return forward >= SWORD_MIN_FORWARD && forward <= SWORD_REACH_TILES && side <= SWORD_MAX_SIDE_OFFSET;
+      }
+
+      // ============================================================
+      // 5. DOM REFERENCES & PERSISTENCE
+      // ============================================================
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+
+      const scoreVal = document.getElementById("scoreVal");
+      const livesVal = document.getElementById("livesVal");
+      const waveVal = document.getElementById("waveVal");
+      const zombieChip = document.getElementById("zombieChip");
+      const swordChip = document.getElementById("swordChip");
+      const timerChip = document.getElementById("timerChip");
+      const alertToast = document.getElementById("alertToast");
+      const muteBtn = document.getElementById("muteBtn");
+      const soundOnIcon = document.getElementById("soundOnIcon");
+      const soundOffIcon = document.getElementById("soundOffIcon");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const dpad = document.getElementById("dpad");
+
+      const waveBanner = document.getElementById("waveBanner");
+      const wbTop = document.getElementById("wbTop");
+      const wbMain = document.getElementById("wbMain");
+      const wbSub = document.getElementById("wbSub");
+
+      const startOverlay = document.getElementById("startOverlay");
+      const startRankBox = document.getElementById("startRankBox");
+      const startRankKicker = document.getElementById("startRankKicker");
+      const startRankName = document.getElementById("startRankName");
+      const startRankSub = document.getElementById("startRankSub");
+      const playBtn = document.getElementById("playBtn");
+
+      const pauseOverlay = document.getElementById("pauseOverlay");
+      const pauseScore = document.getElementById("pauseScore");
+      const pauseWave = document.getElementById("pauseWave");
+      const resumeBtn = document.getElementById("resumeBtn");
+      const restartWaveBtn = document.getElementById("restartWaveBtn");
+      const restartGameBtn = document.getElementById("restartGameBtn");
+
+      const endOverlay = document.getElementById("endOverlay");
+      const secretBadge = document.getElementById("secretBadge");
+      const endTitle = document.getElementById("endTitle");
+      const endSub = document.getElementById("endSub");
+      const endRankBox = document.getElementById("endRankBox");
+      const endRankKicker = document.getElementById("endRankKicker");
+      const endRankName = document.getElementById("endRankName");
+      const endRankSub = document.getElementById("endRankSub");
+      const endScore = document.getElementById("endScore");
+      const endBest = document.getElementById("endBest");
+      const endKills = document.getElementById("endKills");
+      const endLost = document.getElementById("endLost");
+      const endRestartBtn = document.getElementById("endRestartBtn");
+
+      // Paint static pixel preview sprites on HUD & Launch Card
+      function paintPreviewCanvas(id, matrix, palette, px) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const pctx = el.getContext("2d");
+        pctx.imageSmoothingEnabled = false;
+        pctx.clearRect(0, 0, el.width, el.height);
+        drawPixelMatrix(pctx, matrix, palette, 0, 0, px);
+      }
+
+      paintPreviewCanvas("hudHeartIcon", HEART_SPRITE, HEART_PALETTE, 1);
+      paintPreviewCanvas("prevSurvivor", SURVIVOR_DOWN, SURVIVOR_PALETTE, 1);
+      paintPreviewCanvas("prevZombie", ZOMBIE_SPRITE, {
+        O: "#0a0e16", Z: "#59b84a", E: "#ffe066", M: "#162413", C: "#46586e", P: "#2f3542", B: "#1b2029",
+      }, 1);
+      paintPreviewCanvas("prevSword", SWORD_SPRITE, SWORD_PALETTE, 1);
+      paintPreviewCanvas("prevHeart", HEART_SPRITE, HEART_PALETTE, 1);
+
+      function loadInt(key) {
+        try {
+          const v = parseInt(localStorage.getItem(key) || "0", 10);
+          return Number.isFinite(v) && v > 0 ? v : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function saveVal(key, val) {
+        try {
+          localStorage.setItem(key, String(val));
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      let bestScore = loadInt(STORAGE_BEST_SCORE_KEY);
+      let bestWavesCleared = loadInt(STORAGE_BEST_WAVES_KEY);
+      let secretUnlocked = loadInt(STORAGE_SECRET_KEY) === 1;
+      AudioFX.setMuted(loadInt(STORAGE_MUTE_KEY) === 1);
+
+      // ============================================================
+      // 6. GAME STATE
+      // ============================================================
+      const MODE = {
+        TITLE: "title",
+        PLAYING: "playing",
+        WAVE_CLEAR: "wave_clear",
+        PAUSED: "paused",
+        GAME_OVER: "game_over",
+        VICTORY: "victory",
+      };
+
+      let mode = MODE.TITLE;
+      let grid = generateMaze();
+      let distToPlayer = computeBfsDistances(grid, ENTRY_COL, ENTRY_ROW);
+      let lastDistPlayerTile = "";
+
+      // Run progression
+      let wave = 1;
+      let score = 0;
+      let lives = STARTING_LIVES;
+      let wavesCleared = 0;
+      let totalKills = 0;
+      let livesLostRun = 0;
+      let waveElapsedSec = 0;
+      let waveTimeLeft = getWaveTimeLimit(1);
+      let alertedMarks = new Set();
+      let alertToastTimer = 0;
+      let nextHeartSpawnSec = HEART_INTERVAL_SEC;
+      let waveBannerTimer = 0;
+      let hitStopTimer = 0;
+      let screenShake = 0;
+      let animTime = 0;
+      let pendingNextWave = false;
+
+      // Snapshot at start of each wave so "Restart Current Wave" is 100% fair
+      let waveStartSnapshot = null;
+
+      // Entities (tile coordinates: tile (c, r) has center (c + 0.5, r + 0.5))
+      const player = {
+        x: ENTRY_COL + 0.5,
+        y: ENTRY_ROW - 0.5,
+        facing: "up",
+        hasSword: false,
+        slashTimer: 0,
+        slashCooldown: 0,
+        invulnTimer: 0,
+        walkTime: 0,
+        moving: false,
+      };
+
+      let sword = null;       // { col, row, active }
+      let heart = null;       // { col, row, remaining }
+      let zombies = [];       // [{ x, y, spawnDelay, spawned, alive, walkTime, dir, flankBias, lastTile }]
+      let particles = [];     // pixel particles
+      let popups = [];        // floating pixel text popups
+
+      // Active directional input stack (supports simultaneous holds & snappy turns)
+      const heldDirs = [];
+      function pushDir(dir) {
+        if (!DIRS[dir]) return;
+        const idx = heldDirs.indexOf(dir);
+        if (idx !== -1) heldDirs.splice(idx, 1);
+        heldDirs.push(dir);
+      }
+      function releaseDir(dir) {
+        const idx = heldDirs.indexOf(dir);
+        if (idx !== -1) heldDirs.splice(idx, 1);
+      }
+      function clearDirs() {
+        heldDirs.length = 0;
+        document.querySelectorAll(".dpad-btn").forEach((b) => b.classList.remove("active"));
+      }
+
+      // ============================================================
+      // 7. UI & PERSISTENCE SYNC
+      // ============================================================
+      function syncStartRankCard() {
+        const rank = getRankForRun(bestWavesCleared, !secretUnlocked);
+        startRankBox.style.setProperty("--rank-color", rank.color);
+        startRankKicker.textContent = secretUnlocked ? "Secret Rank Unlocked" : "Best Rank";
+        startRankName.textContent = rank.name;
+        startRankSub.textContent = bestWavesCleared > 0
+          ? `Best: ${bestScore} pts • ${bestWavesCleared}/10 waves`
+          : `Clear Wave 1 to rank up • Secret rank hidden!`;
+      }
+
+      function syncHud() {
+        scoreVal.textContent = String(score);
+        livesVal.textContent = `${lives}/${MAX_LIVES}`;
+        waveVal.textContent = `${Math.min(wave, MAX_WAVES)}/${MAX_WAVES}`;
+
+        const aliveCount = zombies.filter((z) => z.alive).length;
+        zombieChip.textContent = `ZOMBIES: ${aliveCount}`;
+
+        if (player.hasSword) {
+          swordChip.textContent = "SWORD ON • 2× SPD!";
+          swordChip.className = "status-chip rage";
+        } else {
+          swordChip.textContent = sword && sword.active ? "SWORD: IN MAZE" : "SWORD: NONE";
+          swordChip.className = "status-chip sword";
+        }
+
+        const secsLeft = Math.max(0, Math.ceil(waveTimeLeft));
+        timerChip.textContent = `TIME: ${secsLeft}s`;
+        if (secsLeft <= 10) {
+          timerChip.className = "status-chip rage";
+        } else if (secsLeft <= 30) {
+          timerChip.className = "status-chip warn-30";
+        } else if (secsLeft <= 60) {
+          timerChip.className = "status-chip warn-60";
+        } else {
+          timerChip.className = "status-chip";
+        }
+
+        const muted = AudioFX.isMuted();
+        soundOnIcon.style.display = muted ? "none" : "block";
+        soundOffIcon.style.display = muted ? "block" : "none";
+
+        const showControls = mode === MODE.PLAYING || mode === MODE.WAVE_CLEAR;
+        pauseBtn.classList.toggle("hidden", !(mode === MODE.PLAYING || mode === MODE.PAUSED));
+        dpad.classList.toggle("hidden", !showControls);
+      }
+
+      function saveBestRecords(finalWavesCleared, lostAnyLife) {
+        if (score > bestScore) {
+          bestScore = score;
+          saveVal(STORAGE_BEST_SCORE_KEY, bestScore);
+          if (window.RageQuitArcade) {
+            window.RageQuitArcade.submitScore("zombiescape", bestScore);
+          }
+        }
+        if (finalWavesCleared > bestWavesCleared) {
+          bestWavesCleared = finalWavesCleared;
+          saveVal(STORAGE_BEST_WAVES_KEY, bestWavesCleared);
+        }
+        if (finalWavesCleared >= MAX_WAVES && !lostAnyLife) {
+          secretUnlocked = true;
+          saveVal(STORAGE_SECRET_KEY, 1);
+        }
+        syncStartRankCard();
+      }
+
+      // ============================================================
+      // 8. EFFECTS HELPERS
+      // ============================================================
+      function spawnPxParticles(x, y, count, color, speedMin = 24, speedMax = 88) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = speedMin + Math.random() * (speedMax - speedMin);
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            size: Math.random() < 0.5 ? 2 : 3,
+            color,
+            life: 0.25 + Math.random() * 0.35,
+            maxLife: 0.6,
+          });
+        }
+      }
+
+      function spawnPopup(x, y, text, color) {
+        popups.push({
+          x,
+          y,
+          text,
+          color,
+          life: 0.9,
+          maxLife: 0.9,
+        });
+      }
+
+      function showWaveBanner(top, main, sub, dur = WAVE_BANNER_DURATION) {
+        wbTop.textContent = top;
+        wbMain.textContent = main;
+        wbSub.textContent = sub;
+        waveBanner.classList.remove("hidden");
+        waveBannerTimer = dur;
+      }
+
+      function showAlertToast(text, variant = "", dur = 1.9) {
+        alertToast.textContent = text;
+        alertToast.className = variant ? `alert-toast ${variant}` : "alert-toast";
+        alertToastTimer = dur;
+      }
+
+      function hideAlertToast() {
+        alertToastTimer = 0;
+        alertToast.classList.add("hidden");
+      }
+
+      // ============================================================
+      // 9. WAVE & MATCH LIFECYCLE
+      // ============================================================
+      function snapshotWaveStart() {
+        waveStartSnapshot = {
+          wave,
+          score,
+          lives,
+          wavesCleared,
+          totalKills,
+          livesLostRun,
+        };
+      }
+
+      function setupWave(waveNum, generateFreshMaze = true) {
+        wave = waveNum;
+        if (generateFreshMaze) {
+          grid = generateMaze();
+        }
+        const distFromEntry = computeBfsDistances(grid, ENTRY_COL, ENTRY_ROW);
+
+        // Place survivor cleanly at bottom entry tile
+        player.x = ENTRY_COL + 0.5;
+        player.y = ENTRY_ROW - 0.5;
+        player.facing = "up";
+        player.hasSword = false;
+        player.slashTimer = 0;
+        player.slashCooldown = 0;
+        player.invulnTimer = 0.8; // tiny wave-start grace
+        player.walkTime = 0;
+        player.moving = false;
+
+        // Place exactly 1 blue pixel sword randomly in the maze
+        const swordTile = pickRandomSwordTile(grid, distFromEntry);
+        sword = { col: swordTile.c, row: swordTile.r, active: true };
+
+        // Reset wave escape timer & heart lifeline spawn timer (lives carry across waves!)
+        heart = null;
+        waveElapsedSec = 0;
+        waveTimeLeft = getWaveTimeLimit(waveNum);
+        alertedMarks = new Set();
+        hideAlertToast();
+        nextHeartSpawnSec = HEART_INTERVAL_SEC;
+
+        // Spawn (wave + 1) zombies pouring from the Exit at top-center
+        const zCount = waveNum + 1;
+        zombies = [];
+        for (let i = 0; i < zCount; i++) {
+          zombies.push({
+            x: EXIT_COL + 0.5,
+            y: EXIT_ROW + 0.5,
+            spawnDelay: i * ZOMBIE_SPAWN_STAGGER,
+            spawned: i === 0,
+            alive: true,
+            walkTime: Math.random() * 10,
+            dir: "down",
+            flankBias: (i % 3) - 1, // subtle path diversity
+            targetC: EXIT_COL,
+            targetR: EXIT_ROW + 1,
+          });
+        }
+
+        particles = [];
+        popups = [];
+        hitStopTimer = 0;
+        screenShake = 0;
+        lastDistPlayerTile = "";
+        distToPlayer = computeBfsDistances(grid, Math.floor(player.x), Math.floor(player.y));
+
+        clearDirs();
+        snapshotWaveStart();
+        pendingNextWave = false;
+        mode = MODE.PLAYING;
+        syncHud();
+      }
+
+      function startNewGame() {
+        AudioFX.unlock();
+        score = 0;
+        lives = STARTING_LIVES;
+        wavesCleared = 0;
+        totalKills = 0;
+        livesLostRun = 0;
+        startOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        endOverlay.classList.add("hidden");
+        setupWave(1, true);
+        showWaveBanner(`WAVE 1 / ${MAX_WAVES}`, "2 ZOMBIES", `${getWaveTimeLimit(1)}s to reach the EXIT!`, 1.25);
+        AudioFX.click();
+      }
+
+      function restartCurrentWave() {
+        AudioFX.unlock();
+        if (!waveStartSnapshot) {
+          startNewGame();
+          return;
+        }
+        wave = waveStartSnapshot.wave;
+        score = waveStartSnapshot.score;
+        lives = waveStartSnapshot.lives;
+        wavesCleared = waveStartSnapshot.wavesCleared;
+        totalKills = waveStartSnapshot.totalKills;
+        livesLostRun = waveStartSnapshot.livesLostRun;
+        pauseOverlay.classList.add("hidden");
+        endOverlay.classList.add("hidden");
+        setupWave(wave, true);
+        showWaveBanner(`WAVE ${wave} RETRY`, `${wave + 1} ZOMBIES`, "Lives & score restored to wave start", 1.15);
+        AudioFX.click();
+      }
+
+      function openPause() {
+        if (mode !== MODE.PLAYING) return;
+        mode = MODE.PAUSED;
+        clearDirs();
+        pauseScore.textContent = String(score);
+        pauseWave.textContent = `${wave}/${MAX_WAVES}`;
+        pauseOverlay.classList.remove("hidden");
+        AudioFX.click();
+        syncHud();
+      }
+
+      function closePause() {
+        if (mode !== MODE.PAUSED) return;
+        mode = MODE.PLAYING;
+        pauseOverlay.classList.add("hidden");
+        AudioFX.click();
+        syncHud();
+      }
+
+      function completeCurrentWave() {
+        const escapeBonus = wave * 10;
+        score += escapeBonus;
+        wavesCleared = Math.max(wavesCleared, wave);
+        saveBestRecords(wavesCleared, livesLostRun > 0);
+        clearDirs();
+
+        if (wave >= MAX_WAVES) {
+          // ULTIMATE VICTORY!
+          const isFlawless = livesLostRun === 0;
+          mode = MODE.VICTORY;
+          waveBanner.classList.add("hidden");
+          AudioFX.victory(isFlawless);
+          openEndOverlay(true);
+          return;
+        }
+
+        mode = MODE.WAVE_CLEAR;
+        pendingNextWave = true;
+        AudioFX.waveClear();
+        const nextW = wave + 1;
+        showWaveBanner(
+          `WAVE ${wave} CLEARED!`,
+          `+${escapeBonus} ESCAPE`,
+          `Wave ${nextW}: ${nextW + 1} zombies • ${getWaveTimeLimit(nextW)}s!`,
+          WAVE_BANNER_DURATION
+        );
+        syncHud();
+      }
+
+      function openEndOverlay(isVictory, failReason = "caught") {
+        const isFlawless = isVictory && livesLostRun === 0;
+        const rank = getRankForRun(wavesCleared, livesLostRun > 0);
+        saveBestRecords(wavesCleared, livesLostRun > 0);
+        hideAlertToast();
+
+        secretBadge.classList.toggle("hidden", !isFlawless);
+        endTitle.textContent = isVictory ? "ESCAPED!" : failReason === "timeout" ? "TIME'S UP!" : "GAME OVER";
+        endTitle.className = isVictory ? "px-title win" : "px-title danger";
+        endSub.textContent = isFlawless
+          ? "Wave 10 cleared without losing a single life!"
+          : isVictory
+          ? "You survived all 10 waves of Zombiescape!"
+          : failReason === "timeout"
+          ? `You ran out of time in Wave ${wave}!`
+          : `Caught by a zombie in Wave ${wave}.`;
+
+        endRankBox.style.setProperty("--rank-color", rank.color);
+        endRankKicker.textContent = isFlawless ? "Secret Rank" : "Rank Earned";
+        endRankName.textContent = rank.name;
+        endRankSub.textContent = `${rank.desc} • ${wavesCleared}/${MAX_WAVES} cleared`;
+
+        endScore.textContent = String(score);
+        endBest.textContent = String(bestScore);
+        endKills.textContent = String(totalKills);
+        endLost.textContent = String(livesLostRun);
+
+        endOverlay.classList.remove("hidden");
+        syncHud();
+      }
+
+      function handlePlayerHit(attacker) {
+        if (player.invulnTimer > 0) return;
+
+        lives -= 1;
+        livesLostRun += 1;
+        screenShake = 6;
+        hitStopTimer = 0.08;
+        spawnPxParticles(player.x * TILE, player.y * TILE, 18, "#ff3b5c", 35, 110);
+        AudioFX.hurt();
+
+        if (lives <= 0) {
+          lives = 0;
+          mode = MODE.GAME_OVER;
+          waveBanner.classList.add("hidden");
+          clearDirs();
+          AudioFX.gameOver();
+          openEndOverlay(false);
+          return;
+        }
+
+        // Still has collected lifeline(s) left -> knock back nearby zombies & shield briefly
+        player.invulnTimer = INVULN_DURATION;
+        spawnPopup(player.x * TILE, player.y * TILE - 12, "-1 LIFE!", "#ff6b81");
+        for (const z of zombies) {
+          if (!z.alive || !z.spawned) continue;
+          const dx = z.x - player.x;
+          const dy = z.y - player.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 1.9 && d > 0.001) {
+            const nx = z.x + (dx / d) * 1.1;
+            const ny = z.y + (dy / d) * 1.1;
+            if (isWalkable(grid, Math.floor(nx), Math.floor(ny))) {
+              z.x = nx;
+              z.y = ny;
+            }
+          }
+        }
+        if (attacker) {
+          attacker.walkTime += 1;
+        }
+        syncHud();
+      }
+
+      // ============================================================
+      // 10. SIMULATION UPDATE (PLAYER, SWORD, LIFELINES, ZOMBIE AI)
+      // ============================================================
+      function canOccupy(x, y, radius = 0.34) {
+        const pts = [
+          [x - radius, y - radius],
+          [x + radius, y - radius],
+          [x - radius, y + radius],
+          [x + radius, y + radius],
+        ];
+        for (let i = 0; i < pts.length; i++) {
+          const c = Math.floor(pts[i][0]);
+          const r = Math.floor(pts[i][1]);
+          if (!isWalkable(grid, c, r)) return false;
+        }
+        return true;
+      }
+
+      function updatePlayer(dt) {
+        if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+        if (player.slashTimer > 0) player.slashTimer = Math.max(0, player.slashTimer - dt);
+        if (player.slashCooldown > 0) player.slashCooldown = Math.max(0, player.slashCooldown - dt);
+
+        const activeDir = heldDirs.length > 0 ? heldDirs[heldDirs.length - 1] : null;
+        player.moving = Boolean(activeDir);
+        if (!activeDir) return;
+
+        player.facing = activeDir;
+        player.walkTime += dt;
+        const d = DIRS[activeDir];
+        const moveDist = PLAYER_SPEED_TILES * dt;
+
+        // Smooth axis-aligned motion with gentle corner centering assist
+        const nx = player.x + d.dx * moveDist;
+        const ny = player.y + d.dy * moveDist;
+
+        if (canOccupy(nx, ny, 0.33)) {
+          player.x = nx;
+          player.y = ny;
+        } else if (d.dx !== 0) {
+          // Gently slide toward closest open row center when clipping a wall corner
+          const centerY = Math.floor(player.y) + 0.5;
+          const diff = centerY - player.y;
+          if (Math.abs(diff) > 0.02 && Math.abs(diff) < 0.45) {
+            const slide = Math.sign(diff) * Math.min(Math.abs(diff), moveDist * 1.15);
+            if (canOccupy(player.x, player.y + slide, 0.33)) {
+              player.y += slide;
+            }
+          }
+          // Try full step on alternate held direction if blocked
+        } else if (d.dy !== 0) {
+          const centerX = Math.floor(player.x) + 0.5;
+          const diff = centerX - player.x;
+          if (Math.abs(diff) > 0.02 && Math.abs(diff) < 0.45) {
+            const slide = Math.sign(diff) * Math.min(Math.abs(diff), moveDist * 1.15);
+            if (canOccupy(player.x + slide, player.y, 0.33)) {
+              player.x += slide;
+            }
+          }
+        }
+
+        // Clamp strictly inside maze bounds
+        player.x = Math.max(0.5, Math.min(COLS - 0.5, player.x));
+        player.y = Math.max(0.35, Math.min(ROWS - 0.5, player.y));
+
+        // 1. Auto-equip blue pixel sword on contact!
+        if (sword && sword.active) {
+          const distSword = Math.hypot(player.x - (sword.col + 0.5), player.y - (sword.row + 0.5));
+          if (distSword < 0.62) {
+            sword.active = false;
+            player.hasSword = true;
+            screenShake = 4;
+            spawnPxParticles((sword.col + 0.5) * TILE, (sword.row + 0.5) * TILE, 18, "#38e8ff", 28, 96);
+            spawnPopup(player.x * TILE, player.y * TILE - 16, "SWORD! 2× SPD!", "#38e8ff");
+            AudioFX.swordEquip();
+            syncHud();
+          }
+        }
+
+        // 2. Collect red heart lifeline if active (no effect when already at MAX_LIVES = 5!)
+        if (heart) {
+          const distHeart = Math.hypot(player.x - (heart.col + 0.5), player.y - (heart.row + 0.5));
+          if (distHeart < 0.62) {
+            const hx = (heart.col + 0.5) * TILE;
+            const hy = (heart.row + 0.5) * TILE;
+            heart = null;
+            if (lives < MAX_LIVES) {
+              lives += 1;
+              spawnPxParticles(hx, hy, 16, "#ff3b5c", 26, 86);
+              spawnPopup(hx, hy - 12, "+1 LIFE!", "#ff8fa3");
+              AudioFX.heartPickup();
+            } else {
+              // At max 5 lifelines -> no effect
+              spawnPopup(hx, hy - 12, "MAX 5!", "#ffd84a");
+            }
+            syncHud();
+          }
+        }
+
+        // 3. Check Escape at top EXIT tile!
+        if (Math.floor(player.x) === EXIT_COL && player.y < 0.78) {
+          completeCurrentWave();
+        }
+      }
+
+      function tryFrontalSwordStrike() {
+        if (!player.hasSword || player.slashCooldown > 0) return;
+
+        // Strictly target ONLY the closest ONE zombie directly in front of the survivor
+        let target = null;
+        let bestForward = Infinity;
+        for (let i = 0; i < zombies.length; i++) {
+          const z = zombies[i];
+          if (!z.alive || !z.spawned) continue;
+          if (!isZombieInSwordFront(player.x, player.y, player.facing, z.x, z.y)) continue;
+          const dir = DIRS[player.facing];
+          const forward = (z.x - player.x) * dir.dx + (z.y - player.y) * dir.dy;
+          if (forward < bestForward) {
+            bestForward = forward;
+            target = z;
+          }
+        }
+
+        if (!target) return;
+
+        // Slice this ONE zombie!
+        target.alive = false;
+        totalKills += 1;
+        score += wave; // Wave 1 = 1pt, Wave 2 = 2pts ... Wave 10 = 10pts!
+        player.slashTimer = SWORD_SLASH_VISUAL_TIME;
+        player.slashCooldown = SWORD_COOLDOWN;
+        hitStopTimer = 0.032;
+        screenShake = 3.2;
+
+        spawnPxParticles(target.x * TILE, target.y * TILE, 14, "#59b84a", 25, 92);
+        spawnPxParticles(target.x * TILE, target.y * TILE, 6, "#38e8ff", 30, 82);
+        spawnPopup(target.x * TILE, target.y * TILE - 10, `+${wave}`, "#ffd84a");
+        AudioFX.slash();
+
+        // If that was the final zombie, clear any active heart & stop spawning lifelines!
+        const remainingZombies = zombies.filter((z) => z.alive).length;
+        if (remainingZombies === 0) {
+          heart = null;
+          showAlertToast("ALL SLAIN! HEAD TO EXIT!", "clear", 2.2);
+          AudioFX.allSlain();
+        }
+        syncHud();
+      }
+
+      function chooseZombieNextTile(z) {
+        const zc = Math.floor(z.x);
+        const zr = Math.floor(z.y);
+        const curD = distToPlayer[zr]?.[zc];
+        let bestC = zc;
+        let bestR = zr;
+        let bestScore = Infinity;
+
+        const neighbors = [
+          { c: zc, r: zr - 1, dir: "up" },
+          { c: zc, r: zr + 1, dir: "down" },
+          { c: zc - 1, r: zr, dir: "left" },
+          { c: zc + 1, r: zr, dir: "right" },
+        ];
+
+        for (let i = 0; i < neighbors.length; i++) {
+          const n = neighbors[i];
+          if (!isWalkable(grid, n.c, n.r)) continue;
+          const d = distToPlayer[n.r][n.c];
+          if (d < 0) continue;
+          // Tie-breaker gives subtle natural flanking variation among multiple zombies
+          const tie = ((i + z.flankBias + 4) % 4) * 0.05;
+          const sc = d + tie;
+          if (sc < bestScore) {
+            bestScore = sc;
+            bestC = n.c;
+            bestR = n.r;
+            z.dir = n.dir;
+          }
+        }
+
+        if (bestC === zc && bestR === zr && curD === 0) {
+          return { x: player.x, y: player.y };
+        }
+        return { x: bestC + 0.5, y: bestR + 0.5 };
+      }
+
+      function updateZombies(dt) {
+        // Recompute BFS field whenever player enters a new tile
+        const pCol = Math.floor(player.x);
+        const pRow = Math.floor(player.y);
+        const key = `${pCol},${pRow}`;
+        if (key !== lastDistPlayerTile) {
+          lastDistPlayerTile = key;
+          distToPlayer = computeBfsDistances(grid, pCol, pRow);
+        }
+
+        const baseSpeed = ZOMBIE_BASE_SPEED_W1 + (wave - 1) * ZOMBIE_SPEED_STEP;
+        const speed = player.hasSword ? baseSpeed * SWORD_SPEED_MULTIPLIER : baseSpeed;
+
+        for (let i = 0; i < zombies.length; i++) {
+          const z = zombies[i];
+          if (!z.alive) continue;
+
+          if (!z.spawned) {
+            z.spawnDelay -= dt;
+            if (z.spawnDelay <= 0) {
+              z.spawned = true;
+            } else {
+              continue;
+            }
+          }
+
+          z.walkTime += dt * (player.hasSword ? 1.85 : 1);
+
+          const zc = Math.floor(z.x);
+          const zr = Math.floor(z.y);
+          let targetX = z.targetC + 0.5;
+          let targetY = z.targetR + 0.5;
+
+          // If on same tile as player, chase straight toward player position
+          if (zc === pCol && zr === pRow) {
+            targetX = player.x;
+            targetY = player.y;
+          } else {
+            const distToTarget = Math.hypot(targetX - z.x, targetY - z.y);
+            if (distToTarget < 0.14 || !isWalkable(grid, z.targetC, z.targetR)) {
+              const next = chooseZombieNextTile(z);
+              z.targetC = Math.floor(next.x);
+              z.targetR = Math.floor(next.y);
+              targetX = next.x;
+              targetY = next.y;
+            }
+          }
+
+          const dx = targetX - z.x;
+          const dy = targetY - z.y;
+          const len = Math.hypot(dx, dy);
+          if (len > 0.001) {
+            const step = Math.min(len, speed * dt);
+            let nx = z.x + (dx / len) * step;
+            let ny = z.y + (dy / len) * step;
+
+            // Gentle separation so 11 zombies don't completely stack into 1 sprite
+            let sepX = 0;
+            let sepY = 0;
+            for (let j = 0; j < zombies.length; j++) {
+              if (i === j || !zombies[j].alive || !zombies[j].spawned) continue;
+              const ox = z.x - zombies[j].x;
+              const oy = z.y - zombies[j].y;
+              const od = Math.hypot(ox, oy);
+              if (od > 0.001 && od < 0.55) {
+                const push = (0.55 - od) * 1.1 * dt;
+                sepX += (ox / od) * push;
+                sepY += (oy / od) * push;
+              }
+            }
+            if (canOccupy(nx + sepX, ny + sepY, 0.28)) {
+              nx += sepX;
+              ny += sepY;
+            }
+
+            if (canOccupy(nx, z.y, 0.26)) z.x = nx;
+            if (canOccupy(z.x, ny, 0.26)) z.y = ny;
+          }
+        }
+
+        // Sword attacks happen BEFORE contact damage so head-on frontal duels feel super fair!
+        tryFrontalSwordStrike();
+
+        // Check zombie contact against survivor (side/behind or unarmed kills/hurts!)
+        for (let i = 0; i < zombies.length; i++) {
+          const z = zombies[i];
+          if (!z.alive || !z.spawned) continue;
+          const dist = Math.hypot(z.x - player.x, z.y - player.y);
+          if (dist < PLAYER_HIT_RADIUS + ZOMBIE_HIT_RADIUS) {
+            handlePlayerHit(z);
+            break;
+          }
+        }
+      }
+
+      function updateWaveAndLifelineTimers(dt) {
+        waveElapsedSec += dt;
+        waveTimeLeft = Math.max(0, waveTimeLeft - dt);
+
+        // Trigger 60s, 30s, and 10s alerts once each per wave
+        for (let i = 0; i < WAVE_TIME_ALERTS.length; i++) {
+          const mark = WAVE_TIME_ALERTS[i];
+          if (waveTimeLeft <= mark && !alertedMarks.has(mark)) {
+            alertedMarks.add(mark);
+            if (mark === 60) {
+              showAlertToast("⚠ 60s REMAINING!", "", 2.0);
+            } else if (mark === 30) {
+              showAlertToast("⚠ 30s LEFT — HURRY!", "orange", 2.2);
+            } else if (mark === 10) {
+              showAlertToast("10s LEFT — ESCAPE NOW!", "danger", 2.8);
+              screenShake = Math.max(screenShake, 4);
+            }
+            AudioFX.timeAlert(mark);
+            syncHud();
+          }
+        }
+
+        // Timeout ends the run
+        if (waveTimeLeft <= 0) {
+          mode = MODE.GAME_OVER;
+          waveBanner.classList.add("hidden");
+          clearDirs();
+          AudioFX.gameOver();
+          openEndOverlay(false, "timeout");
+          return;
+        }
+
+        // Stop spawning lifelines once all zombies in the wave are slain
+        const aliveZombies = zombies.filter((z) => z.alive).length;
+        if (aliveZombies > 0 && !heart && waveElapsedSec >= nextHeartSpawnSec) {
+          nextHeartSpawnSec += HEART_INTERVAL_SEC;
+          const pos = pickRandomHeartTile(grid, Math.floor(player.x), Math.floor(player.y), sword);
+          heart = { col: pos.c, row: pos.r, remaining: HEART_LIFETIME_SEC };
+          spawnPxParticles((pos.c + 0.5) * TILE, (pos.r + 0.5) * TILE, 10, "#ff8fa3", 18, 56);
+          AudioFX.heartSpawn();
+        }
+
+        if (heart) {
+          heart.remaining -= dt;
+          if (heart.remaining <= 0) {
+            heart = null;
+          }
+        }
+      }
+
+      function stepSimulation(dt) {
+        animTime += dt;
+
+        if (waveBannerTimer > 0) {
+          waveBannerTimer -= dt;
+          if (waveBannerTimer <= 0) {
+            waveBanner.classList.add("hidden");
+            if (pendingNextWave && mode === MODE.WAVE_CLEAR) {
+              setupWave(wave + 1, true);
+              return;
+            }
+          }
+        }
+
+        // Decay particles & popups even during wave clear
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.92;
+          p.vy *= 0.92;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pop = popups[i];
+          pop.y -= 22 * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) popups.splice(i, 1);
+        }
+
+        screenShake = Math.max(0, screenShake - dt * 18);
+
+        if (hitStopTimer > 0) {
+          hitStopTimer = Math.max(0, hitStopTimer - dt);
+          return;
+        }
+
+        if (alertToastTimer > 0) {
+          alertToastTimer -= dt;
+          if (alertToastTimer <= 0) hideAlertToast();
+        }
+
+        if (mode !== MODE.PLAYING) return;
+
+        updateWaveAndLifelineTimers(dt);
+        if (mode !== MODE.PLAYING) return;
+        updatePlayer(dt);
+        if (mode === MODE.PLAYING) {
+          updateZombies(dt);
+        }
+
+        // Periodic compact HUD refresh for live countdown timer
+        if (Math.floor((animTime - dt) * 10) !== Math.floor(animTime * 10)) {
+          syncHud();
+        }
+      }
+
+      // ============================================================
+      // 11. INPUT HANDLING (WASD / ARROWS + TRANSPARENT MOBILE D-PAD)
+      // ============================================================
+      const KEY_TO_DIR = {
+        ArrowUp: "up", KeyW: "up",
+        ArrowDown: "down", KeyS: "down",
+        ArrowLeft: "left", KeyA: "left",
+        ArrowRight: "right", KeyD: "right",
+      };
+
+      window.addEventListener("keydown", (e) => {
+        const dir = KEY_TO_DIR[e.code];
+        if (dir) {
+          if (mode === MODE.PLAYING) {
+            e.preventDefault();
+            AudioFX.unlock();
+            pushDir(dir);
+          }
+          return;
+        }
+
+        if (e.repeat) return;
+
+        if (e.code === "KeyP" || e.code === "Escape") {
+          if (mode === MODE.PLAYING) {
+            e.preventDefault();
+            openPause();
+          } else if (mode === MODE.PAUSED) {
+            e.preventDefault();
+            closePause();
+          }
+        } else if (e.code === "Enter" || e.code === "Space") {
+          if (mode === MODE.TITLE) {
+            e.preventDefault();
+            startNewGame();
+          } else if (mode === MODE.PAUSED) {
+            e.preventDefault();
+            closePause();
+          }
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        const dir = KEY_TO_DIR[e.code];
+        if (dir) releaseDir(dir);
+      });
+
+      window.addEventListener("blur", clearDirs);
+
+      // Transparent mobile D-pad pointer events (multi-touch friendly!)
+      const activePointerDirs = new Map();
+      document.querySelectorAll(".dpad-btn").forEach((btn) => {
+        const dir = btn.dataset.dir;
+        btn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          AudioFX.unlock();
+          if (mode !== MODE.PLAYING) return;
+          activePointerDirs.set(e.pointerId, dir);
+          btn.classList.add("active");
+          pushDir(dir);
+          try { btn.setPointerCapture(e.pointerId); } catch {}
+        });
+        const endHandler = (e) => {
+          const boundDir = activePointerDirs.get(e.pointerId);
+          if (boundDir) {
+            activePointerDirs.delete(e.pointerId);
+            releaseDir(boundDir);
+          }
+          btn.classList.remove("active");
+        };
+        btn.addEventListener("pointerup", endHandler);
+        btn.addEventListener("pointercancel", endHandler);
+        btn.addEventListener("lostpointercapture", endHandler);
+      });
+
+      // UI buttons
+      playBtn.addEventListener("click", startNewGame);
+      pauseBtn.addEventListener("click", () => {
+        if (mode === MODE.PLAYING) openPause();
+        else if (mode === MODE.PAUSED) closePause();
+      });
+      resumeBtn.addEventListener("click", closePause);
+      restartWaveBtn.addEventListener("click", restartCurrentWave);
+      restartGameBtn.addEventListener("click", startNewGame);
+      endRestartBtn.addEventListener("click", startNewGame);
+
+      muteBtn.addEventListener("click", () => {
+        const nextMuted = !AudioFX.isMuted();
+        AudioFX.setMuted(nextMuted);
+        saveVal(STORAGE_MUTE_KEY, nextMuted ? 1 : 0);
+        if (!nextMuted) AudioFX.click();
+        syncHud();
+      });
+
+      // ============================================================
+      // 12. PIXEL RENDERING
+      // ============================================================
+      function drawMaze() {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const x = c * TILE;
+            const y = r * TILE;
+
+            if (grid[r][c] === FLOOR) {
+              // Subtle pixel dungeon floor checkerboard
+              ctx.fillStyle = (r + c) % 2 === 0 ? "#181f2c" : "#1d2535";
+              ctx.fillRect(x, y, TILE, TILE);
+              // Tiny stone crack / moss pixel detail
+              const h = (r * 31 + c * 17) % 13;
+              if (h === 0) {
+                ctx.fillStyle = "#263345";
+                ctx.fillRect(x + 4, y + 6, 4, 2);
+                ctx.fillRect(x + 14, y + 16, 4, 2);
+              } else if (h === 4) {
+                ctx.fillStyle = "#243b2c";
+                ctx.fillRect(x + 16, y + 4, 3, 3);
+              }
+            } else {
+              // Raised 3D-style pixel stone brick wall
+              ctx.fillStyle = "#111622";
+              ctx.fillRect(x, y, TILE, TILE);
+              // Top face
+              ctx.fillStyle = "#3a4660";
+              ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 7);
+              // Top highlight edge
+              ctx.fillStyle = "#526387";
+              ctx.fillRect(x + 1, y + 1, TILE - 2, 3);
+              // Brick mortar lines
+              ctx.fillStyle = "#283247";
+              ctx.fillRect(x + 1, y + 9, TILE - 2, 2);
+              ctx.fillRect(x + 11, y + 1, 2, 8);
+              ctx.fillRect(x + 5, y + 11, 2, 6);
+              ctx.fillRect(x + 17, y + 11, 2, 6);
+              // Lower front bevel
+              ctx.fillStyle = "#232c40";
+              ctx.fillRect(x + 1, y + TILE - 6, TILE - 2, 5);
+            }
+          }
+        }
+
+        // ENTRY portal at bottom center
+        const ex = ENTRY_COL * TILE;
+        const ey = ENTRY_ROW * TILE;
+        ctx.fillStyle = "#2e2416";
+        ctx.fillRect(ex + 2, ey + 2, TILE - 4, TILE - 2);
+        ctx.fillStyle = "#e09f3e";
+        ctx.fillRect(ex + 4, ey + 15, TILE - 8, 4);
+        ctx.fillStyle = "#ffd84a";
+        const arrowShift = Math.floor(animTime * 4) % 2;
+        ctx.fillRect(ex + 10, ey + 5 - arrowShift, 4, 4);
+        ctx.fillRect(ex + 8, ey + 9 - arrowShift, 8, 3);
+
+        // EXIT glowing escape gate at top center
+        const ox = EXIT_COL * TILE;
+        const oy = EXIT_ROW * TILE;
+        const pulse = 0.72 + Math.sin(animTime * 6) * 0.28;
+        ctx.fillStyle = `rgba(56, 232, 255, ${0.28 * pulse})`;
+        ctx.fillRect(ox, oy, TILE, TILE);
+        ctx.fillStyle = "#0b3d4c";
+        ctx.fillRect(ox + 2, oy, TILE - 4, TILE - 2);
+        ctx.fillStyle = "#38e8ff";
+        ctx.fillRect(ox + 4, oy + 2, TILE - 8, 4);
+        ctx.fillStyle = "#58d658";
+        ctx.fillRect(ox + 7, oy + 9, 10, 10);
+        ctx.fillStyle = "#d8ffff";
+        ctx.fillRect(ox + 10, oy + 12 - (Math.floor(animTime * 5) % 2), 4, 4);
+      }
+
+      function drawSwordPickup() {
+        if (!sword || !sword.active) return;
+        const cx = (sword.col + 0.5) * TILE;
+        const cy = (sword.row + 0.5) * TILE + Math.sin(animTime * 5.5) * 2;
+
+        // Soft glowing pixel floor aura
+        ctx.fillStyle = `rgba(56, 232, 255, ${0.18 + Math.sin(animTime * 7) * 0.08})`;
+        ctx.fillRect(sword.col * TILE + 2, sword.row * TILE + 2, TILE - 4, TILE - 4);
+
+        drawPixelMatrix(ctx, SWORD_SPRITE, SWORD_PALETTE, cx - 10, cy - 10, 1.45);
+      }
+
+      function drawHeartPickup() {
+        if (!heart) return;
+        // No timer or bar displayed — player spots and grabs it before it disappears in 5s
+        const cx = (heart.col + 0.5) * TILE;
+        const cy = (heart.row + 0.5) * TILE + Math.sin(animTime * 7) * 1.8;
+
+        ctx.fillStyle = `rgba(255, 46, 84, ${0.18 + Math.sin(animTime * 8) * 0.08})`;
+        ctx.fillRect(heart.col * TILE + 2, heart.row * TILE + 2, TILE - 4, TILE - 4);
+
+        drawPixelMatrix(ctx, HEART_SPRITE, HEART_PALETTE, cx - 8.5, cy - 8, 1.55);
+      }
+
+      function drawSurvivor() {
+        if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 14) % 2 === 0) {
+          return;
+        }
+        const px = player.x * TILE;
+        const py = player.y * TILE;
+        const bob = player.moving ? Math.sin(player.walkTime * 16) * 1.3 : 0;
+
+        // Shadow
+        ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+        ctx.fillRect(Math.round(px - 7), Math.round(py + 7), 14, 4);
+
+        const sprite = player.facing === "up" ? SURVIVOR_UP : SURVIVOR_DOWN;
+        drawPixelMatrix(ctx, sprite, SURVIVOR_PALETTE, px - 10.5, py - 11 + bob, 1.5);
+
+        // Equipped blue pixel sword pointing in facing direction!
+        if (player.hasSword) {
+          const dir = DIRS[player.facing];
+          ctx.save();
+          ctx.translate(Math.round(px + dir.dx * 11), Math.round(py + dir.dy * 11 + bob * 0.5));
+          let rot = 0;
+          if (player.facing === "up") rot = -Math.PI * 0.25;
+          else if (player.facing === "right") rot = Math.PI * 0.25;
+          else if (player.facing === "down") rot = Math.PI * 0.75;
+          else if (player.facing === "left") rot = -Math.PI * 0.75;
+          ctx.rotate(rot);
+          drawPixelMatrix(ctx, SWORD_SPRITE, SWORD_PALETTE, -7, -7, 1.0);
+          ctx.restore();
+        }
+
+        // Animated frontal slash arc when killing a zombie
+        if (player.slashTimer > 0) {
+          const dir = DIRS[player.facing];
+          const p = 1 - player.slashTimer / SWORD_SLASH_VISUAL_TIME;
+          const sx = px + dir.dx * 17;
+          const sy = py + dir.dy * 17;
+          ctx.save();
+          ctx.globalAlpha = 1 - p;
+          ctx.strokeStyle = "#d8ffff";
+          ctx.lineWidth = 4;
+          let ang = 0;
+          if (player.facing === "up") ang = -Math.PI * 0.5;
+          else if (player.facing === "down") ang = Math.PI * 0.5;
+          else if (player.facing === "left") ang = Math.PI;
+          ctx.beginPath();
+          ctx.arc(px + dir.dx * 6, py + dir.dy * 6, 16, ang - 0.72, ang + 0.72);
+          ctx.stroke();
+          ctx.strokeStyle = "#38e8ff";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(Math.round(sx - 5), Math.round(sy - 5), 10, 10);
+          ctx.restore();
+        }
+      }
+
+      function drawZombies() {
+        const enraged = player.hasSword;
+        const zPalette = enraged
+          ? { O: "#21050b", Z: "#6ac948", E: "#ff2e4c", M: "#2b090e", C: "#7d2536", P: "#3c1c28", B: "#140407" }
+          : { O: "#0a0e16", Z: "#59b84a", E: "#ffe066", M: "#162413", C: "#46586e", P: "#2f3542", B: "#1b2029" };
+
+        for (let i = 0; i < zombies.length; i++) {
+          const z = zombies[i];
+          if (!z.alive || !z.spawned) continue;
+          const zx = z.x * TILE;
+          const zy = z.y * TILE;
+          const bob = Math.sin(z.walkTime * 11) * 1.4;
+
+          // Rage aura when sword is equipped (2× speed!)
+          if (enraged) {
+            ctx.fillStyle = `rgba(255, 46, 84, ${0.22 + Math.sin(animTime * 14 + i) * 0.1})`;
+            ctx.fillRect(Math.round(zx - 11), Math.round(zy - 11), 22, 22);
+          }
+
+          ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+          ctx.fillRect(Math.round(zx - 7), Math.round(zy + 7), 14, 4);
+          drawPixelMatrix(ctx, ZOMBIE_SPRITE, zPalette, zx - 10.5, zy - 11 + bob, 1.5);
+        }
+      }
+
+      function drawParticlesAndPopups() {
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.font = "900 11px 'Courier New', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < popups.length; i++) {
+          const pop = popups[i];
+          const a = Math.max(0, pop.life / pop.maxLife);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = "#05070c";
+          ctx.fillText(pop.text, Math.round(pop.x) + 1, Math.round(pop.y) + 1);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, Math.round(pop.x), Math.round(pop.y));
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function render() {
+        ctx.save();
+        if (screenShake > 0.1) {
+          ctx.translate(
+            Math.round((Math.random() * 2 - 1) * screenShake),
+            Math.round((Math.random() * 2 - 1) * screenShake)
+          );
+        }
+
+        drawMaze();
+        drawSwordPickup();
+        drawHeartPickup();
+        drawZombies();
+        drawSurvivor();
+        drawParticlesAndPopups();
+
+        // Subtle crimson edge pulse when sword rage doubles zombie speed OR final 10s!
+        if ((player.hasSword || waveTimeLeft <= 10) && mode === MODE.PLAYING) {
+          ctx.strokeStyle = `rgba(255, 46, 84, ${0.32 + Math.sin(animTime * 9) * 0.16})`;
+          ctx.lineWidth = 6;
+          ctx.strokeRect(3, 3, CANVAS_W - 6, CANVAS_H - 6);
+        }
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 13. MAIN LOOP (FIXED TIMESTEP ACCUMULATOR)
+      // ============================================================
+      let lastPerf = 0;
+      let accumulator = 0;
+
+      function frameLoop(now) {
+        if (lastPerf === 0) lastPerf = now;
+        let dt = (now - lastPerf) / 1000;
+        lastPerf = now;
+        if (dt > MAX_FRAME_DT) dt = MAX_FRAME_DT;
+        if (dt < 0) dt = 0;
+
+        accumulator += dt;
+        while (accumulator >= FIXED_DT) {
+          stepSimulation(FIXED_DT);
+          accumulator -= FIXED_DT;
+        }
+
+        render();
+        requestAnimationFrame(frameLoop);
+      }
+
+      // Boot
+      syncStartRankCard();
+      syncHud();
+      if (window.RageQuitArcade) {
+        window.RageQuitArcade.syncSession().then(({ scores }) => {
+          const remoteBest = Number(scores?.zombiescape || 0);
+          if (remoteBest > bestScore) {
+            bestScore = remoteBest;
+            saveVal(STORAGE_BEST_SCORE_KEY, bestScore);
+            syncStartRankCard();
+          }
+        });
+      }
+      requestAnimationFrame(frameLoop);
+    })();
+  </script>
+</body>
+</html>

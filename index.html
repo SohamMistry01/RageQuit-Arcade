@@ -336,8 +336,82 @@
 
     .account-chip.hidden,
     .account-btn.hidden,
-    .auth-modal.hidden {
+    .auth-modal.hidden,
+    .signup-hint.hidden {
       display: none;
+    }
+
+    @keyframes authNudge {
+      0%, 100% { box-shadow: 0 4px 0 #0e8d71, 4px 7px 0 var(--ink), 0 0 0 0 rgba(216, 255, 56, 0.0); }
+      50% { box-shadow: 0 4px 0 #0e8d71, 4px 7px 0 var(--ink), 0 0 0 6px rgba(216, 255, 56, 0.45); }
+    }
+
+    .account-btn.hint-pulse {
+      animation: authNudge 1.7s ease-in-out infinite;
+    }
+
+    .signup-hint {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 12px;
+      max-width: 640px;
+      margin: -18px auto 24px;
+      padding: 10px 12px 10px 15px;
+      background: linear-gradient(90deg, rgba(36, 12, 56, 0.96) 0%, rgba(20, 7, 32, 0.96) 100%);
+      border: 2.5px solid var(--lime);
+      border-radius: 10px;
+      box-shadow: 5px 5px 0 var(--ink);
+      color: var(--cream);
+      font-family: var(--font-crt);
+      font-size: 1.24rem;
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+
+    .signup-hint-text strong {
+      color: var(--lime);
+      font-weight: 400;
+    }
+
+    .signup-hint-cta {
+      appearance: none;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 2px solid var(--ink);
+      background: var(--lime);
+      color: var(--ink);
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+      white-space: nowrap;
+    }
+
+    .signup-hint-cta:hover {
+      filter: brightness(1.06);
+    }
+
+    .signup-hint-close {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 2px solid rgba(201, 178, 232, 0.45);
+      background: transparent;
+      color: var(--lavender);
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .signup-hint-close:hover {
+      color: var(--cream);
+      border-color: var(--cream);
     }
 
     .sync-dot {
@@ -962,7 +1036,8 @@
       .marquee-track,
       .doodle,
       .blink-dot,
-      .mystery-screen {
+      .mystery-screen,
+      .account-btn.hint-pulse {
         animation: none;
       }
     }
@@ -1023,7 +1098,7 @@
     </header>
 
     <section class="status-bar" aria-label="Arcade status">
-      <div class="stat-chip">GAMES: <strong>03</strong></div>
+      <div class="stat-chip">GAMES: <strong>04</strong></div>
       <div class="stat-chip">CREDITS: <strong id="creditCount">00</strong></div>
       <button type="button" class="coin-btn" id="coinBtn">
         <span>+ INSERT COIN</span>
@@ -1037,6 +1112,12 @@
         <button type="button" class="logout-mini-btn" id="logoutBtn">OUT</button>
       </div>
     </section>
+
+    <div class="signup-hint hidden" id="signupHint" role="region" aria-label="Account sign-up reminder">
+      <span class="signup-hint-text">★ <strong>Sign up now</strong> and save your progress &amp; ranks across devices!</span>
+      <button type="button" class="signup-hint-cta" id="signupHintBtn">SIGN UP</button>
+      <button type="button" class="signup-hint-close" id="signupHintClose" aria-label="Dismiss sign-up hint">&times;</button>
+    </div>
 
     <div class="coin-quip" id="coinQuip" role="status" aria-live="polite"></div>
 
@@ -1401,6 +1482,177 @@
         </div>
       </a>
 
+      <!-- Zombiescape Cartridge -->
+      <a class="game-card" href="./zombiescape/index.html" id="zombieCard">
+        <div class="cart-top" style="background: #58d658; color: var(--ink);">
+          <span>CART #004</span>
+          <span class="screws" aria-hidden="true">
+            <span class="screw"></span>
+            <span class="screw"></span>
+          </span>
+        </div>
+
+        <div class="card-art" style="background: #101520;">
+          <svg viewBox="0 0 320 176" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">
+            <rect width="320" height="176" fill="#181f2c" />
+
+            <!-- Subtle checkerboard floor -->
+            <g fill="#1d2535">
+              <rect x="0" y="0" width="32" height="22" />
+              <rect x="64" y="0" width="32" height="22" />
+              <rect x="128" y="0" width="32" height="22" />
+              <rect x="192" y="0" width="32" height="22" />
+              <rect x="256" y="0" width="32" height="22" />
+              <rect x="32" y="22" width="32" height="22" />
+              <rect x="96" y="22" width="32" height="22" />
+              <rect x="160" y="22" width="32" height="22" />
+              <rect x="224" y="22" width="32" height="22" />
+              <rect x="288" y="22" width="32" height="22" />
+              <rect x="0" y="44" width="32" height="22" />
+              <rect x="64" y="44" width="32" height="22" />
+              <rect x="128" y="44" width="32" height="22" />
+              <rect x="192" y="44" width="32" height="22" />
+              <rect x="256" y="44" width="32" height="22" />
+              <rect x="32" y="66" width="32" height="22" />
+              <rect x="96" y="66" width="32" height="22" />
+              <rect x="160" y="66" width="32" height="22" />
+              <rect x="224" y="66" width="32" height="22" />
+              <rect x="288" y="66" width="32" height="22" />
+              <rect x="0" y="88" width="32" height="22" />
+              <rect x="64" y="88" width="32" height="22" />
+              <rect x="128" y="88" width="32" height="22" />
+              <rect x="192" y="88" width="32" height="22" />
+              <rect x="256" y="88" width="32" height="22" />
+              <rect x="32" y="110" width="32" height="22" />
+              <rect x="96" y="110" width="32" height="22" />
+              <rect x="160" y="110" width="32" height="22" />
+              <rect x="224" y="110" width="32" height="22" />
+              <rect x="288" y="110" width="32" height="22" />
+              <rect x="0" y="132" width="32" height="22" />
+              <rect x="64" y="132" width="32" height="22" />
+              <rect x="128" y="132" width="32" height="22" />
+              <rect x="192" y="132" width="32" height="22" />
+              <rect x="256" y="132" width="32" height="22" />
+              <rect x="32" y="154" width="32" height="22" />
+              <rect x="96" y="154" width="32" height="22" />
+              <rect x="160" y="154" width="32" height="22" />
+              <rect x="224" y="154" width="32" height="22" />
+              <rect x="288" y="154" width="32" height="22" />
+            </g>
+
+            <!-- Raised pixel stone maze walls -->
+            <g fill="#3a4660" stroke="#111622" stroke-width="2">
+              <rect x="1" y="1" width="132" height="18" />
+              <rect x="187" y="1" width="132" height="18" />
+              <rect x="1" y="157" width="132" height="18" />
+              <rect x="187" y="157" width="132" height="18" />
+              <rect x="1" y="19" width="22" height="138" />
+              <rect x="297" y="19" width="22" height="138" />
+              <rect x="52" y="42" width="64" height="20" />
+              <rect x="204" y="42" width="64" height="20" />
+              <rect x="122" y="80" width="22" height="46" />
+              <rect x="204" y="96" width="64" height="20" />
+              <rect x="52" y="108" width="44" height="20" />
+            </g>
+            <!-- Wall top highlights -->
+            <g fill="#526387">
+              <rect x="2" y="2" width="130" height="4" />
+              <rect x="188" y="2" width="130" height="4" />
+              <rect x="53" y="43" width="62" height="4" />
+              <rect x="205" y="43" width="62" height="4" />
+              <rect x="205" y="97" width="62" height="4" />
+              <rect x="53" y="109" width="42" height="4" />
+            </g>
+
+            <!-- Glowing top EXIT gate -->
+            <rect x="135" y="0" width="50" height="20" fill="#0b3d4c" />
+            <rect x="140" y="2" width="40" height="5" fill="#38e8ff" />
+            <rect x="146" y="9" width="28" height="9" fill="#58d658" />
+            <rect x="155" y="12" width="10" height="4" fill="#d8ffff" />
+
+            <!-- Bottom ENTRY tile -->
+            <rect x="135" y="156" width="50" height="20" fill="#2e2416" />
+            <rect x="142" y="169" width="36" height="4" fill="#e09f3e" />
+            <rect x="156" y="158" width="8" height="5" fill="#ffd84a" />
+            <rect x="152" y="163" width="16" height="4" fill="#ffd84a" />
+
+            <!-- Pixel zombie 1 (left, normal) -->
+            <g transform="translate(64 68)">
+              <rect x="4" y="0" width="20" height="16" fill="#59b84a" stroke="#0a0e16" stroke-width="2" />
+              <rect x="7" y="5" width="4" height="4" fill="#ffe066" />
+              <rect x="17" y="5" width="4" height="4" fill="#ffe066" />
+              <rect x="0" y="16" width="28" height="14" fill="#46586e" stroke="#0a0e16" stroke-width="2" />
+              <rect x="6" y="30" width="6" height="8" fill="#2f3542" />
+              <rect x="16" y="30" width="6" height="8" fill="#2f3542" />
+            </g>
+
+            <!-- Pixel zombie 2 (right, enraged red eyes!) -->
+            <g transform="translate(222 60)">
+              <rect x="-4" y="-4" width="36" height="46" fill="#ff2e4c" opacity="0.22" />
+              <rect x="4" y="0" width="20" height="16" fill="#6ac948" stroke="#21050b" stroke-width="2" />
+              <rect x="7" y="5" width="4" height="4" fill="#ff2e4c" />
+              <rect x="17" y="5" width="4" height="4" fill="#ff2e4c" />
+              <rect x="0" y="16" width="28" height="14" fill="#7d2536" stroke="#21050b" stroke-width="2" />
+              <rect x="6" y="30" width="6" height="8" fill="#3c1c28" />
+              <rect x="16" y="30" width="6" height="8" fill="#3c1c28" />
+            </g>
+
+            <!-- Human survivor with equipped blue pixel sword -->
+            <g transform="translate(152 104)">
+              <rect x="4" y="0" width="18" height="10" fill="#4f3222" stroke="#0a0e16" stroke-width="2" />
+              <rect x="4" y="8" width="18" height="10" fill="#f2c6a0" stroke="#0a0e16" stroke-width="2" />
+              <rect x="8" y="11" width="3" height="3" fill="#161d29" />
+              <rect x="15" y="11" width="3" height="3" fill="#161d29" />
+              <rect x="2" y="18" width="22" height="16" fill="#2c82c9" stroke="#0a0e16" stroke-width="2" />
+              <rect x="9" y="21" width="8" height="6" fill="#f5c451" />
+              <rect x="5" y="34" width="6" height="8" fill="#334155" />
+              <rect x="15" y="34" width="6" height="8" fill="#334155" />
+              <!-- Minecraft-style blue diamond sword -->
+              <rect x="24" y="22" width="6" height="6" fill="#8d5b32" />
+              <rect x="28" y="16" width="6" height="6" fill="#1c5a6c" />
+              <rect x="31" y="10" width="6" height="8" fill="#38e8ff" />
+              <rect x="35" y="4" width="6" height="8" fill="#38e8ff" />
+              <rect x="38" y="0" width="5" height="6" fill="#d8ffff" />
+            </g>
+
+            <!-- Red pixel heart lifeline -->
+            <g transform="translate(152 38)">
+              <rect x="2" y="0" width="6" height="4" fill="#ff2e54" />
+              <rect x="10" y="0" width="6" height="4" fill="#ff2e54" />
+              <rect x="0" y="4" width="18" height="6" fill="#ff2e54" />
+              <rect x="2" y="10" width="14" height="4" fill="#ff2e54" />
+              <rect x="6" y="14" width="6" height="4" fill="#ff2e54" />
+              <rect x="2" y="3" width="3" height="3" fill="#ffadc0" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="card-body">
+          <h2 class="card-title">ZOMBIESCAPE</h2>
+          <p class="card-desc">
+            Outrun up to 11 zombies through a 9:16 pixel maze. Grab the blue sword for lethal cuts — if you dare double their speed!
+          </p>
+          <div class="card-tags" id="zombieTags">
+            <span class="tag mint">PHONE &amp; PC</span>
+            <span class="tag">10 WAVES</span>
+            <span class="tag">PIXEL MAZE</span>
+          </div>
+          <div class="cart-rank-row" id="zombieRankRow">
+            <div class="cart-rank-left">
+              <span class="cart-rank-kicker">YOUR RANK</span>
+              <span class="cart-rank-name" id="zombieRankName">Unranked Rookie</span>
+            </div>
+            <span class="cart-rank-best" id="zombieRankBest">BEST 0</span>
+          </div>
+          <div class="play-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M5 3.5v17l15-8.5L5 3.5Z" />
+            </svg>
+            PLAY NOW
+          </div>
+        </div>
+      </a>
+
       <!-- Mystery Cabinet #2 -->
       <div class="mystery-card" aria-label="Mystery game coming soon">
         <div class="caution-tape">
@@ -1498,6 +1750,17 @@
         { minLevel: 1,  name: "Spark Starter",    color: "#38bdf8" },
       ];
 
+      const ZOMBIE_RANKS = [
+        { minCleared: 10, name: "Zombiescape Legend", color: "#fde047" },
+        { minCleared: 9,  name: "Deadzone Ghost",     color: "#c084fc" },
+        { minCleared: 7,  name: "Undead Slayer",      color: "#fb923c" },
+        { minCleared: 5,  name: "Blade Survivor",     color: "#fbbf24" },
+        { minCleared: 3,  name: "Maze Outrunner",     color: "#34d399" },
+        { minCleared: 1,  name: "Alley Sprinter",     color: "#38bdf8" },
+        { minCleared: 0,  name: "Unranked Rookie",    color: "#94a3b8" },
+      ];
+      const ZOMBIE_SECRET_RANK = { name: "Immortal Phantom ★", color: "#38e8ff" };
+
       function readSavedScore(key) {
         try {
           const val = parseInt(localStorage.getItem(key) || "0", 10);
@@ -1533,6 +1796,14 @@
         const mathLevel = Math.floor(mathBest / 10) + 1;
         const mathRank = MATH_RANKS.find((r) => mathLevel >= r.minLevel) || MATH_RANKS[MATH_RANKS.length - 1];
         applyCartRank("mathRankRow", "mathRankName", "mathRankBest", mathRank, mathBest, `LV ${mathLevel} • ${mathBest}`);
+
+        const zombieBest = readSavedScore("zombiescape_best_score_v1");
+        const zombieWaves = readSavedScore("zombiescape_best_waves_v1");
+        const zombieSecret = readSavedScore("zombiescape_secret_unlocked_v1") === 1;
+        const zombieRank = zombieSecret
+          ? ZOMBIE_SECRET_RANK
+          : (ZOMBIE_RANKS.find((r) => zombieWaves >= r.minCleared) || ZOMBIE_RANKS[ZOMBIE_RANKS.length - 1]);
+        applyCartRank("zombieRankRow", "zombieRankName", "zombieRankBest", zombieRank, zombieBest, `BEST ${zombieBest}`);
       }
       refreshCartRanks();
 
@@ -1541,6 +1812,10 @@
       const accountChip = document.getElementById("accountChip");
       const accountUsername = document.getElementById("accountUsername");
       const logoutBtn = document.getElementById("logoutBtn");
+      const signupHint = document.getElementById("signupHint");
+      const signupHintBtn = document.getElementById("signupHintBtn");
+      const signupHintClose = document.getElementById("signupHintClose");
+      const HINT_DISMISS_KEY = "rq_signup_hint_dismissed";
       const authModal = document.getElementById("authModal");
       const closeAuthBtn = document.getElementById("closeAuthBtn");
       const authForm = document.getElementById("authForm");
@@ -1579,19 +1854,42 @@
         authMsg.textContent = "";
       }
 
+      let authChecked = false;
+
+      function isHintDismissed() {
+        try {
+          return sessionStorage.getItem(HINT_DISMISS_KEY) === "1";
+        } catch {
+          return false;
+        }
+      }
+
       function renderAccountUI(user) {
         if (user && user.username) {
           openAuthBtn.classList.add("hidden");
+          openAuthBtn.classList.remove("hint-pulse");
           accountChip.classList.remove("hidden");
           accountUsername.textContent = `@${user.username}`;
+          if (signupHint) signupHint.classList.add("hidden");
         } else {
           openAuthBtn.classList.remove("hidden");
           accountChip.classList.add("hidden");
+          const showHint = authChecked && !isHintDismissed();
+          if (signupHint) signupHint.classList.toggle("hidden", !showHint);
+          openAuthBtn.classList.toggle("hint-pulse", authChecked && !isHintDismissed());
         }
         refreshCartRanks();
       }
 
       if (openAuthBtn) openAuthBtn.addEventListener("click", () => openAuthModal("login"));
+      if (signupHintBtn) signupHintBtn.addEventListener("click", () => openAuthModal("signup"));
+      if (signupHintClose) {
+        signupHintClose.addEventListener("click", () => {
+          try { sessionStorage.setItem(HINT_DISMISS_KEY, "1"); } catch {}
+          if (signupHint) signupHint.classList.add("hidden");
+          openAuthBtn.classList.remove("hint-pulse");
+        });
+      }
       if (closeAuthBtn) closeAuthBtn.addEventListener("click", closeAuthModal);
       if (authModal) {
         authModal.addEventListener("click", (e) => {
@@ -1652,8 +1950,12 @@
 
       if (window.RageQuitArcade) {
         window.RageQuitArcade.syncSession().then(({ user }) => {
+          authChecked = true;
           renderAccountUI(user);
         });
+      } else {
+        authChecked = true;
+        renderAccountUI(null);
       }
 
       // Playful imaginary coin button with retro chime

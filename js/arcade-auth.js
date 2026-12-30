@@ -10,6 +10,7 @@
     flappy_bird: "flappy_bird_high_score_v1",
     cricket_sapiens: "cricket_sapiens_high_score_v1",
     mindstorm_math: "mindstorm_math_best_streak_v1",
+    zombiescape: "zombiescape_best_score_v1",
   };
 
   let currentUser = null;

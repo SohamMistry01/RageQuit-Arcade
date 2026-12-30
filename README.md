@@ -6,6 +6,7 @@ A collection of fast, lightweight, single-file browser mini games built with **v
 - **Flappy Bird:** https://ragequit-arcade.vercel.app/flappy_bird/
 - **Cricket Sapiens:** https://ragequit-arcade.vercel.app/cricket_sapiens/
 - **MindStorm Math:** https://ragequit-arcade.vercel.app/mindstorm_math/
+- **Zombiescape:** https://ragequit-arcade.vercel.app/zombiescape/
 
 ---
 
@@ -158,13 +159,61 @@ Your **best rank** is shown on the MindStorm Math launch screen (with emblem, pr
 
 ---
 
+### 4. Zombiescape (`zombiescape/index.html`)
+A 9:16 pixel-art maze escape game with **10 escalating waves** of chasing zombies, a risky blue diamond sword, hidden heart lifelines, and wave escape timers. Built in a single self-contained HTML file with zero external assets or libraries.
+
+#### Controls
+| Action | Desktop | Mobile |
+|---|---|---|
+| Move Survivor (4-way) | `Arrow keys` or `WASD` | Transparent on-screen D-pad (`▲ ◀ ▼ ▶`) |
+| Pause / Resume | `P`, `Esc`, or **Pause** button | **Pause** button |
+| Toggle Sound | Speaker button | Speaker button |
+| Return to Arcade Hub | **Home** button (Launch / HUD / Pause / End) | **Home** button (Launch / HUD / Pause / End) |
+
+#### Waves, Zombies & Escape Timers
+Every wave spawns you at the bottom **ENTRY**, pours zombies from the top **EXIT** (`Wave w` spawns `w + 1` zombies), and gives you a countdown clock (`TIME: Xs`) to escape. Alerts fire once per wave at **`60s`** (amber), **`30s`** (orange), and **`10s`** (pulsing red with border pulse & shake); running out of time ends the run.
+
+| Waves | Zombies per Wave | Escape Timer |
+|---|---|---|
+| **Waves 1 – 5** | `2` → `6` zombies | **`100s`** |
+| **Waves 6 – 7** | `7` → `8` zombies | **`120s`** |
+| **Waves 8 – 9** | `9` → `10` zombies | **`150s`** |
+| **Wave 10** | `11` zombies | **`180s`** |
+
+#### Sword Twist & Hidden Lifelines
+- **Blue Pixel Sword (1 per wave):** Spawns at a random maze tile and auto-equips on contact. **Twist:** equipping it **doubles zombie speed (`2×`)** and turns their eyes glowing red! The sword automatically slashes **only the single closest zombie strictly in front of you**—zombies approaching from the sides or behind can still hit you.
+- **Heart Lifelines (carried across waves):** Every run starts with **`1` life** (up to a maximum of **`5`**; extra pickups have no effect at 5). While zombies remain alive, a red pixel heart appears every **`10s`** and stays visible for **`5s`** with **no timer or countdown displayed** so you have to spot and grab it quickly. Once **all zombies in a wave are slain**, hearts stop spawning and any active heart is cleared (`ALL SLAIN! HEAD TO EXIT!`) so you head straight for the door.
+- **Pause vs. Game Over:** The **Pause** menu includes **Resume**, **Restart Current Wave** (restores wave-start lives and score), **Restart From Wave 1**, and **Home**. Getting caught or timing out only offers **Play Again (Wave 1)** and **Home**—no mid-wave retry on Game Over.
+
+#### Scoring Rules
+- **Kill a zombie:** `+wave` points (`+1` in Wave 1, `+2` in Wave 2, …, `+10` in Wave 10).
+- **Escape a wave:** `+10 × wave` points (`+10` in Wave 1, `+20` in Wave 2, …, `+100` in Wave 10).
+- **Max theoretical score:** **`990`** (`440` from clearing all 65 zombies + `550` from all 10 escapes).
+
+#### Wave Ranks & Secret Rank
+Your best rank appears on the Zombiescape launch screen and inside its cartridge on the RAGEQUIT ARCADE hub.
+
+| Waves Cleared | Rank |
+|---|---|
+| `0` | **Unranked Rookie** |
+| `1 – 2` | **Alley Sprinter** |
+| `3 – 4` | **Maze Outrunner** |
+| `5 – 6` | **Blade Survivor** |
+| `7 – 8` | **Undead Slayer** |
+| `9` | **Deadzone Ghost** |
+| `10` | **Zombiescape Legend** |
+| **`10` with `0` lives lost** | **Immortal Phantom ★** *(Secret Rank)* |
+
+---
+
 ## 🌐 Landing Page Hub (`index.html`)
 - Retro **RAGEQUIT ARCADE** aesthetic featuring a deep plum palette with acid lime, bubblegum pink, electric mint, and butterscotch gold accents.
 - Fonts: **Press Start 2P**, **VT323**, and **Chakra Petch** (loaded via Google Fonts with safe monospace/system fallbacks).
 - Perspective horizon grid, subtle CRT scanlines, scrolling marquee ticker, and floating geometric doodles (with `prefers-reduced-motion` support).
 - Interactive **`+ INSERT COIN`** button with a synthesized Web Audio coin chime, floating popups, and rotating quips.
-- Live **Cabinet Status Bar** showing `GAMES: 03`, `CREDITS: 00`, `+ INSERT COIN`, and a **`LOG IN` / `@username • OUT`** account button powered by a retro **Log In / Sign Up** modal (username, password, optional email) that syncs high scores across devices.
-- **Clean game cartridges** (`CART #001` Flappy Bird, `CART #002` Cricket Sapiens, `CART #003` MindStorm Math), each displaying its own **individual color-coded Rank & Best strip** fetched from `localStorage` (`NEWBIE` / `GULLY ROOKIE` / `SPARK STARTER` before your first score).
+- Live **Cabinet Status Bar** showing `GAMES: 04`, `CREDITS: 00`, `+ INSERT COIN`, and a **`LOG IN` / `@username • OUT`** account button powered by a retro **Log In / Sign Up** modal (username, password, optional email) that syncs high scores across devices.
+- **Sign-up reminder for guests:** Signed-out visitors see a dismissible **Sign Up** hint banner (*"Sign up now and save your progress & ranks across devices!"*, dismissed per session in `sessionStorage` key `rq_signup_hint_dismissed`) paired with a pulsing **`LOG IN`** button.
+- **Clean game cartridges** (`CART #001` Flappy Bird, `CART #002` Cricket Sapiens, `CART #003` MindStorm Math, `CART #004` Zombiescape), each displaying its own **individual color-coded Rank & Best strip** fetched from `localStorage` (`Newbie` / `Gully Rookie` / `Spark Starter` / `Unranked Rookie` before your first score).
 - Includes a **Mystery Cabinet** teaser card ready to be replaced as new games are added.
 
 ---
@@ -194,8 +243,10 @@ Vibe-Coded Games/
 │   └── index.html          # Single-file Flappy Bird game (Canvas + vanilla JS)
 ├── cricket_sapiens/
 │   └── index.html          # Single-file Cricket Sapiens game (Canvas + vanilla JS)
-└── mindstorm_math/
-    └── index.html          # Single-file MindStorm Math game (DOM + CSS + vanilla JS)
+├── mindstorm_math/
+│   └── index.html          # Single-file MindStorm Math game (DOM + CSS + vanilla JS)
+└── zombiescape/
+    └── index.html          # Single-file Zombiescape pixel maze game (Canvas + vanilla JS)
 ```
 
 ---
@@ -225,6 +276,12 @@ Vibe-Coded Games/
 - **Zero-scroll responsive layout** — fits inside `100dvh` using flexbox/grid and `clamp()` sizing with `touch-action: manipulation` (no double-tap zoom), keypad buttons at least `48px` tall, fast `pointerdown` handling, and a **side-by-side** question + keypad layout on short landscape screens (`@media (orientation: landscape) and (max-height: 540px)`).
 - **Procedural Web Audio** — synthesized tap, correct, level-up, and wrong/timeout cues, safely wrapped in `try/catch`.
 
+### Zombiescape Architecture
+- **100% self-contained single HTML file** — zero external images, fonts, audio files, or libraries; includes an inline SVG data-URI favicon and crisp pixel-art matrices rendered onto a `15 × 27` (`360 × 648`, ≈ `9:16`) logical Canvas with `image-rendering: pixelated`.
+- **Loop-rich maze & BFS AI** — procedural recursive backtracker with braided loops guarantees every maze is solvable while giving multiple escape routes. Zombies pour from the top `EXIT` in staggered bursts and track the survivor via BFS distance fields with subtle flanking biases and separation so waves of up to 11 zombies don't collapse into a single sprite.
+- **Fixed-timestep loop & feel** — `60 Hz` fixed timestep (`FIXED_DT = 1 / 60`, clamped `MAX_FRAME_DT = 0.05`) with corner-assist sliding around wall edges, brief hit-stop and screen shake on strikes, pixel particle bursts, floating score popups, and procedural 8-bit Web Audio (`swordEquip`, `slash`, `heartPickup`, `timeAlert`, `allSlain`, `waveClear`, `victory`).
+- **Dual input** — `Arrow keys` / `WASD` on desktop plus a transparent multi-touch D-pad on mobile portrait & landscape layouts, with wave-start snapshots enabling Pause-only wave retries.
+
 ### Accounts & Cloud High-Score Sync (Vercel + Neon Postgres)
 - **Optional accounts:** Players can play immediately as guests (`localStorage`-only), or sign up with a **username**, **password**, and **optional email** to sync high scores and ranks across devices.
 - **Database schema (2 tables in Neon):**
@@ -246,8 +303,12 @@ Progress is cached locally per browser/origin and synced to Neon Postgres whenev
 | `cricket_sapiens_muted_v1` | Cricket Sapiens sound mute preference (`0` / `1`) |
 | `mindstorm_math_best_streak_v1` | MindStorm Math saved best streak (drives launch & cartridge rank) |
 | `mindstorm_math_muted_v1` | MindStorm Math sound mute preference (`0` / `1`) |
+| `zombiescape_best_score_v1` | Zombiescape saved best score (synced to Neon Postgres when logged in) |
+| `zombiescape_best_waves_v1` | Zombiescape highest waves cleared (drives launch & cartridge rank; local to browser) |
+| `zombiescape_secret_unlocked_v1` | Zombiescape **Immortal Phantom ★** secret rank unlock flag (`0` / `1`; local to browser) |
+| `zombiescape_muted_v1` | Zombiescape sound mute preference (`0` / `1`) |
 
-> **Note:** Guest progress stays on the current browser and origin. Log in via the **RAGEQUIT ARCADE** hub to carry high scores and ranks across phones, tablets, and desktops.
+> **Note:** Guest progress stays on the current browser and origin. Log in via the **RAGEQUIT ARCADE** hub to carry high scores across phones, tablets, and desktops (`zombiescape` best score syncs to Neon; its wave-count rank and secret flag are currently stored per browser in `localStorage`).
 
 ---
 
@@ -266,6 +327,7 @@ The arcade is deployed on **Vercel** with **Neon Serverless Postgres** (both fre
 - **Flappy Bird:** https://ragequit-arcade.vercel.app/flappy_bird/
 - **Cricket Sapiens:** https://ragequit-arcade.vercel.app/cricket_sapiens/
 - **MindStorm Math:** https://ragequit-arcade.vercel.app/mindstorm_math/
+- **Zombiescape:** https://ragequit-arcade.vercel.app/zombiescape/
 
 ### Environment Variables
 | Variable | Purpose |
