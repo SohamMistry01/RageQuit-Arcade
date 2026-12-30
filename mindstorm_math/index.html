@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>MindStorm Math</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1226'/%3E%3Cpath d='M36 8L14 36h15l-3 20 24-30H35l1-18Z' fill='%2322d3ee' stroke='%23fbbf24' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+  <style>
+    :root {
+      --bg-top: #111936;
+      --bg-mid: #0c1228;
+      --bg-bot: #070a18;
+      --surface: rgba(20, 29, 58, 0.86);
+      --surface-strong: rgba(15, 22, 46, 0.96);
+      --surface-well: rgba(8, 12, 26, 0.82);
+      --border: rgba(148, 184, 255, 0.2);
+      --border-bright: rgba(34, 211, 238, 0.45);
+      --text: #f8fafc;
+      --muted: #94a9cc;
+      --cyan: #22d3ee;
+      --cyan-dark: #0891b2;
+      --amber: #fbbf24;
+      --amber-dark: #d97706;
+      --green: #10b981;
+      --green-bright: #34d399;
+      --green-dark: #059669;
+      --red: #ef4444;
+      --red-bright: #f87171;
+      --key-bg: #1e2a50;
+      --key-bg-hover: #273766;
+      --key-shadow: #0d142b;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(34, 211, 238, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 82% 84%, rgba(251, 191, 36, 0.1) 0%, transparent 38%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Subtle storm grid background (pure CSS, no assets) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148, 184, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 184, 255, 0.045) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.85) 0%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.85) 0%, transparent 82%);
+    }
+
+    /* Brief full-viewport green flash on correct answer */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.34) 0%, rgba(16, 185, 129, 0.14) 60%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.12s ease-out;
+    }
+
+    .flash-overlay.active {
+      opacity: 1;
+      transition: none;
+    }
+
+    /* App frame fits cleanly inside 100dvh with zero scrolling */
+    .app {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      max-width: 520px;
+      min-height: 0;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ============================================================
+       START & GAME OVER CARDS
+       ============================================================ */
+    .center-screen {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: var(--surface-strong);
+      border: 1.5px solid var(--border-bright);
+      border-radius: 24px;
+      padding: clamp(18px, 4vw, 30px) clamp(16px, 4vw, 28px);
+      text-align: center;
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      animation: cardIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .bolt-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: var(--cyan);
+      font-size: clamp(0.68rem, 2.2vw, 0.76rem);
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: clamp(8px, 2vh, 14px);
+    }
+
+    .bolt-icon {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    .title {
+      font-size: clamp(2rem, 8.5vw, 3rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 10%, #67e8f9 55%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: clamp(6px, 1.5vh, 10px);
+    }
+
+    .subtitle {
+      font-size: clamp(0.88rem, 2.9vw, 1rem);
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: clamp(14px, 2.5vh, 20px);
+    }
+
+    .ops-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: clamp(12px, 2.4vh, 18px);
+    }
+
+    .op-chip {
+      padding: clamp(8px, 1.6vh, 12px) 6px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-size: clamp(1.15rem, 4vw, 1.45rem);
+      font-weight: 900;
+      color: var(--cyan);
+      line-height: 1;
+    }
+
+    .op-chip span {
+      display: block;
+      margin-top: 4px;
+      font-size: clamp(0.62rem, 2vw, 0.7rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .start-rules {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: clamp(14px, 2.6vh, 22px);
+      font-size: clamp(0.72rem, 2.3vw, 0.8rem);
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .start-rules span {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Rank showcase card on launch screen */
+    .rank-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      margin-bottom: clamp(12px, 2.2vh, 18px);
+      padding: clamp(9px, 1.5vh, 12px) 13px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(12, 18, 40, 0.72) 100%);
+      border: 1.5px solid var(--rank-color, var(--cyan));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--rank-color, var(--cyan)) 22%, transparent);
+      text-align: left;
+    }
+
+    .rank-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.35), transparent 62%), var(--rank-color, var(--cyan));
+      color: #091224;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(255, 255, 255, 0.18) inset;
+    }
+
+    .rank-emblem svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .rank-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rank-eyebrow {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.1;
+    }
+
+    .rank-name {
+      font-size: clamp(0.98rem, 3.4vw, 1.15rem);
+      font-weight: 900;
+      color: var(--rank-color, var(--cyan));
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-next {
+      font-size: clamp(0.68rem, 2.1vw, 0.74rem);
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    .rank-bar {
+      width: 100%;
+      height: 5px;
+      margin-top: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--rank-color, var(--cyan));
+      transition: width 0.25s ease;
+    }
+
+    .rank-best-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      flex-shrink: 0;
+      padding-left: 8px;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .rank-best-label {
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .rank-best-num {
+      font-size: 1.25rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--amber);
+      line-height: 1.05;
+    }
+
+    .go-rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: clamp(10px, 1.8vh, 14px);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid var(--rank-color, var(--cyan));
+      color: var(--rank-color, var(--cyan));
+      font-size: clamp(0.76rem, 2.4vw, 0.84rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    .go-rank-pill svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    .new-rank-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--rank-color, var(--cyan));
+      color: #061322;
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .primary-btn {
+      appearance: none;
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 20px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(180deg, #22d3ee 0%, #06b6d4 100%);
+      color: #061423;
+      font-size: clamp(1rem, 3.2vw, 1.12rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--cyan-dark), 0 12px 24px rgba(6, 182, 212, 0.25);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--cyan-dark), 0 5px 12px rgba(6, 182, 212, 0.2);
+    }
+
+    .primary-btn:focus-visible,
+    .key:focus-visible,
+    .icon-btn:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    a.icon-btn {
+      text-decoration: none;
+    }
+
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 42px;
+      margin-top: 9px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: clamp(0.8rem, 2.5vw, 0.88rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .home-link:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--text);
+      border-color: var(--border-bright);
+    }
+
+    .home-link:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    .home-link svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .kbd-hint {
+      margin-top: 10px;
+      font-size: clamp(0.7rem, 2.1vw, 0.78rem);
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       GAME SCREEN
+       ============================================================ */
+    .game-screen {
+      justify-content: space-between;
+      gap: clamp(8px, 1.6vh, 14px);
+    }
+
+    /* Top HUD */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 4px clamp(8px, 2.2vw, 14px);
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: clamp(0.58rem, 1.8vw, 0.66rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.1;
+    }
+
+    .stat-val {
+      font-size: clamp(1rem, 3.6vw, 1.25rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .stat.streak .stat-val {
+      color: var(--cyan);
+    }
+
+    .stat.level .stat-val {
+      color: var(--amber);
+    }
+
+    .stat.best .stat-val {
+      color: var(--green-bright);
+    }
+
+    .level-sub {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-left: 3px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(34, 48, 88, 0.92);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn svg {
+      width: 19px;
+      height: 19px;
+      display: block;
+    }
+
+    /* Timer bar + numeric countdown */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .timer-track {
+      flex: 1;
+      height: clamp(11px, 2vh, 15px);
+      border-radius: 999px;
+      background: rgba(8, 12, 26, 0.9);
+      border: 1px solid rgba(148, 184, 255, 0.22);
+      overflow: hidden;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.4);
+    }
+
+    .timer-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      transform-origin: left center;
+      transform: scaleX(1);
+      background: linear-gradient(90deg, var(--cyan) 0%, var(--green-bright) 100%);
+      will-change: transform;
+      transition: background 0.18s ease;
+    }
+
+    .timer-row.warning .timer-fill {
+      background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+    }
+
+    .timer-row.danger .timer-fill {
+      background: linear-gradient(90deg, #dc2626 0%, #f87171 100%);
+      animation: barPulse 0.45s ease-in-out infinite alternate;
+    }
+
+    @keyframes barPulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.3); }
+    }
+
+    .timer-text {
+      min-width: clamp(50px, 12vw, 60px);
+      text-align: right;
+      font-size: clamp(0.95rem, 3.2vw, 1.15rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      line-height: 1;
+      transition: color 0.15s ease;
+    }
+
+    .timer-row.warning .timer-text {
+      color: var(--amber);
+    }
+
+    .timer-row.danger .timer-text {
+      color: var(--red-bright);
+    }
+
+    /* Main play area (stacks vertically on portrait, side-by-side on short landscape) */
+    .play-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.6vh, 14px);
+    }
+
+    /* Question & answer panel */
+    .question-panel {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 2.2vh, 20px);
+      padding: clamp(12px, 2.4vh, 26px) clamp(12px, 3vw, 24px);
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+
+    .question-panel.correct-flash {
+      border-color: var(--green-bright);
+      background: rgba(16, 185, 129, 0.2);
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.35);
+    }
+
+    .question-panel.empty-shake {
+      animation: subtleShake 0.24s ease;
+    }
+
+    @keyframes subtleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .question-meta {
+      font-size: clamp(0.68rem, 2.2vw, 0.78rem);
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .equation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 2.2vw, 14px);
+      font-size: clamp(2.15rem, 10vw, 4.1rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .equation .op {
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .equation .eq-sign {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .answer-box {
+      width: min(260px, 100%);
+      min-height: clamp(50px, 7.6vh, 66px);
+      padding: 6px 16px;
+      border-radius: 14px;
+      background: var(--surface-well);
+      border: 2px solid rgba(34, 211, 238, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.7rem, 6.6vw, 2.4rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      letter-spacing: 0.04em;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.42);
+    }
+
+    .answer-box.placeholder .answer-text {
+      color: rgba(148, 169, 204, 0.45);
+    }
+
+    .caret {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.05em;
+      margin-left: 3px;
+      border-radius: 2px;
+      background: var(--cyan);
+      animation: caretBlink 0.9s steps(2, start) infinite;
+    }
+
+    @keyframes caretBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* +1 & Level Up overlays anchored cleanly inside question panel */
+    .plus-one {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: clamp(1.1rem, 3.6vw, 1.4rem);
+      font-weight: 900;
+      color: var(--green-bright);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .plus-one.show {
+      animation: popFloat 0.45s ease-out forwards;
+    }
+
+    @keyframes popFloat {
+      0% { opacity: 1; transform: translateY(6px) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-14px) scale(1.15); }
+    }
+
+    .level-up-banner {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(10, 16, 36, 0.92);
+      border-radius: 20px;
+      border: 2px solid var(--amber);
+      box-shadow: inset 0 0 36px rgba(251, 191, 36, 0.25);
+      pointer-events: none;
+      animation: levelPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes levelPop {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .level-up-title {
+      font-size: clamp(1.6rem, 7vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--amber);
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+
+    .level-up-sub {
+      font-size: clamp(0.85rem, 2.8vw, 1.05rem);
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    /* On-screen numeric keypad */
+    .keypad {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(7px, 1.3vh, 11px);
+      padding: clamp(8px, 1.4vh, 12px);
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .key {
+      appearance: none;
+      min-height: clamp(50px, 8.2vh, 66px);
+      min-width: 48px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 184, 255, 0.16);
+      background: var(--key-bg);
+      color: var(--text);
+      font-size: clamp(1.3rem, 4.8vw, 1.65rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--key-shadow);
+      transition: transform 0.05s ease, box-shadow 0.05s ease, background-color 0.08s ease;
+    }
+
+    .key:hover {
+      background: var(--key-bg-hover);
+    }
+
+    .key:active,
+    .key.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--key-shadow);
+      background: #2e4075;
+    }
+
+    .key.key-back {
+      background: #293354;
+      color: #fde68a;
+      font-size: clamp(1.1rem, 3.8vw, 1.35rem);
+    }
+
+    .key.key-back:hover {
+      background: #35426b;
+    }
+
+    .key.key-enter {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #042117;
+      box-shadow: 0 4px 0 var(--green-dark);
+      font-size: clamp(0.88rem, 2.8vw, 1.05rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .key.key-enter:hover {
+      filter: brightness(1.06);
+    }
+
+    .key.key-enter:active,
+    .key.key-enter.pressed {
+      box-shadow: 0 1px 0 var(--green-dark);
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+    }
+
+    /* ============================================================
+       GAME OVER DETAILS
+       ============================================================ */
+    .reason-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: var(--red-bright);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .new-best-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #1f1400;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+
+    .go-title {
+      font-size: clamp(1.7rem, 6.2vw, 2.25rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: clamp(10px, 2vh, 14px);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: clamp(10px, 2vh, 16px);
+    }
+
+    .summary-box {
+      padding: clamp(9px, 1.8vh, 12px) 6px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .summary-box .label {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .summary-box .val {
+      font-size: clamp(1.35rem, 5vw, 1.8rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .summary-box.streak .val {
+      color: var(--cyan);
+    }
+
+    .summary-box.best .val {
+      color: var(--amber);
+    }
+
+    .summary-box.lvl .val {
+      color: var(--green-bright);
+    }
+
+    .review-box {
+      padding: clamp(10px, 1.9vh, 14px) 14px;
+      border-radius: 14px;
+      background: var(--surface-well);
+      border: 1px solid rgba(239, 68, 68, 0.34);
+      margin-bottom: clamp(14px, 2.5vh, 20px);
+    }
+
+    .review-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .review-eq {
+      font-size: clamp(1.35rem, 5vw, 1.8rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .review-eq .ans {
+      color: var(--green-bright);
+    }
+
+    .review-user {
+      margin-top: 4px;
+      font-size: clamp(0.78rem, 2.5vw, 0.88rem);
+      font-weight: 700;
+      color: var(--red-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============================================================
+       SHORT LANDSCAPE: SIDE-BY-SIDE QUESTION & KEYPAD
+       ============================================================ */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .app {
+        padding:
+          max(6px, env(safe-area-inset-top))
+          max(12px, env(safe-area-inset-right))
+          max(6px, env(safe-area-inset-bottom))
+          max(12px, env(safe-area-inset-left));
+      }
+
+      .screen {
+        max-width: 920px;
+      }
+
+      .game-screen {
+        gap: 7px;
+      }
+
+      .stat {
+        min-height: 36px;
+        flex-direction: row;
+        gap: 6px;
+        padding: 4px 10px;
+      }
+
+      .icon-btn {
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+      }
+
+      .timer-track {
+        height: 10px;
+      }
+
+      .play-area {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .question-panel {
+        flex: 1.15;
+        gap: 10px;
+        padding: 10px 16px;
+      }
+
+      .equation {
+        font-size: clamp(2rem, 6.2vw, 3.3rem);
+      }
+
+      .answer-box {
+        min-height: 48px;
+        font-size: clamp(1.5rem, 4.2vw, 2rem);
+      }
+
+      .keypad {
+        flex: 0.95;
+        max-width: 360px;
+        gap: 6px;
+        padding: 7px;
+        grid-template-rows: repeat(4, minmax(48px, 1fr));
+      }
+
+      .key {
+        min-height: 48px;
+        font-size: clamp(1.15rem, 3vw, 1.45rem);
+      }
+
+      .card {
+        max-width: 560px;
+        padding: 14px 20px;
+      }
+
+      .ops-row {
+        margin-bottom: 10px;
+      }
+
+      .op-chip {
+        padding: 6px 4px;
+      }
+
+      .start-rules {
+        margin-bottom: 8px;
+      }
+
+      .rank-card {
+        margin-bottom: 10px;
+        padding: 7px 11px;
+      }
+
+      .rank-emblem {
+        width: 36px;
+        height: 36px;
+      }
+
+      .rank-emblem svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .subtitle {
+        margin-bottom: 10px;
+      }
+
+      .home-link {
+        min-height: 36px;
+        margin-top: 6px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .stats-strip {
+        gap: 4px;
+      }
+
+      .stat {
+        padding: 4px 5px;
+      }
+
+      .icon-btn {
+        width: 38px;
+        min-width: 38px;
+        height: 40px;
+      }
+
+      .level-sub {
+        font-size: 0.56rem;
+      }
+
+      .keypad {
+        gap: 6px;
+        padding: 7px;
+      }
+
+      .key {
+        min-height: 48px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .caret,
+      .timer-row.danger .timer-fill,
+      .card,
+      .level-up-banner,
+      .plus-one.show {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="flash-overlay" id="flashOverlay" aria-hidden="true"></div>
+
+  <main class="app">
+    <!-- START SCREEN -->
+    <section class="screen center-screen active" id="startScreen" aria-label="Start MindStorm Math">
+      <div class="card">
+        <div class="bolt-badge">
+          <svg class="bolt-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13 2L4 14h6l-1 8 10-12h-6l1-8Z"></path>
+          </svg>
+          Fast-Paced Arithmetic
+        </div>
+
+        <h1 class="title">MindStorm Math</h1>
+        <p class="subtitle">
+          Beat the 10-second clock. One wrong answer or timeout ends your streak.
+        </p>
+
+        <div class="ops-row" aria-hidden="true">
+          <div class="op-chip">+<span>Add</span></div>
+          <div class="op-chip">&minus;<span>Sub</span></div>
+          <div class="op-chip">&times;<span>Mul</span></div>
+          <div class="op-chip">&divide;<span>Div</span></div>
+        </div>
+
+        <div class="start-rules">
+          <span>10s per question</span>
+          <span>Level up every 10</span>
+          <span>Whole answers &ge; 0</span>
+        </div>
+
+        <div class="rank-card" id="startRankCard" aria-label="Current rank">
+          <div class="rank-emblem" id="startRankEmblem" aria-hidden="true"></div>
+          <div class="rank-info">
+            <div class="rank-eyebrow" id="startRankEyebrow">Starter Rank &bull; Lv 1</div>
+            <div class="rank-name" id="startRankName">Spark Starter</div>
+            <div class="rank-next" id="startRankNext">Ignite the storm &bull; Lv 2: Bolt Chaser</div>
+            <div class="rank-bar" aria-hidden="true">
+              <div class="rank-bar-fill" id="startRankBar"></div>
+            </div>
+          </div>
+          <div class="rank-best-col">
+            <span class="rank-best-label">Best</span>
+            <span class="rank-best-num" id="startBestVal">0</span>
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn" id="startBtn">Start Game</button>
+        <a class="home-link" href="../index.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5.5 9.5V20a1 1 0 0 0 1 1h4.2v-5.5a1 1 0 0 1 1-1h.6a1 1 0 0 1 1 1V21h4.2a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+          Back to Arcade
+        </a>
+        <div class="kbd-hint">Use the on-screen keypad or your keyboard &bull; Enter submits</div>
+      </div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section class="screen game-screen" id="gameScreen" aria-label="MindStorm Math gameplay">
+      <header class="hud">
+        <a class="icon-btn" id="homeBtn" href="../index.html" title="Back to RAGEQUIT ARCADE" aria-label="Back to arcade home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5.5 9.5V20a1 1 0 0 0 1 1h4.2v-5.5a1 1 0 0 1 1-1h.6a1 1 0 0 1 1 1V21h4.2a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+        </a>
+
+        <div class="stats-strip">
+          <div class="stat streak">
+            <span class="stat-label">Streak</span>
+            <span class="stat-val" id="streakVal">0</span>
+          </div>
+          <div class="stat level">
+            <span class="stat-label">Level</span>
+            <span class="stat-val"><span id="levelVal">1</span><span class="level-sub" id="levelProg">0/10</span></span>
+          </div>
+          <div class="stat best">
+            <span class="stat-label">Best</span>
+            <span class="stat-val" id="bestVal">0</span>
+          </div>
+        </div>
+
+        <button type="button" class="icon-btn" id="muteBtn" title="Toggle Sound" aria-label="Toggle sound">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"></path>
+          </svg>
+          <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="timer-row" id="timerRow" aria-label="Time remaining">
+        <div class="timer-track">
+          <div class="timer-fill" id="timerFill"></div>
+        </div>
+        <div class="timer-text" id="timerText">10.0s</div>
+      </div>
+
+      <div class="play-area">
+        <div class="question-panel" id="questionPanel">
+          <div class="plus-one" id="plusOne">+1</div>
+
+          <div class="level-up-banner hidden" id="levelUpBanner" role="status" aria-live="polite">
+            <div class="level-up-title">Level Up!</div>
+            <div class="level-up-sub" id="levelUpSub">Level 2 &bull; Ranges increased</div>
+          </div>
+
+          <div class="question-meta" id="questionMeta">Question 1</div>
+
+          <div class="equation" id="equation" aria-live="polite">
+            <span id="eqLeft">0</span>
+            <span class="op" id="eqOp">+</span>
+            <span id="eqRight">0</span>
+            <span class="eq-sign">=</span>
+          </div>
+
+          <div class="answer-box placeholder" id="answerBox" role="status" aria-live="polite" aria-label="Your answer">
+            <span class="answer-text" id="answerText">?</span>
+            <span class="caret" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="keypad" id="keypad" role="group" aria-label="Number keypad">
+          <button type="button" class="key" data-key="7">7</button>
+          <button type="button" class="key" data-key="8">8</button>
+          <button type="button" class="key" data-key="9">9</button>
+          <button type="button" class="key" data-key="4">4</button>
+          <button type="button" class="key" data-key="5">5</button>
+          <button type="button" class="key" data-key="6">6</button>
+          <button type="button" class="key" data-key="1">1</button>
+          <button type="button" class="key" data-key="2">2</button>
+          <button type="button" class="key" data-key="3">3</button>
+          <button type="button" class="key key-back" data-key="Backspace" aria-label="Backspace">&#9003;</button>
+          <button type="button" class="key" data-key="0">0</button>
+          <button type="button" class="key key-enter" data-key="Enter" aria-label="Submit answer">Enter</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER SCREEN -->
+    <section class="screen center-screen" id="gameOverScreen" aria-label="Game over summary">
+      <div class="card">
+        <div>
+          <span class="reason-badge" id="goReason">Wrong Answer</span>
+          <span class="new-best-pill hidden" id="newBestPill">New Best!</span>
+        </div>
+
+        <h2 class="go-title">Game Over</h2>
+
+        <div class="go-rank-pill" id="goRankPill">
+          <span id="goRankIcon" aria-hidden="true"></span>
+          <span id="goRankName">Spark Starter</span>
+          <span class="new-rank-tag hidden" id="goNewRankTag">New Rank!</span>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-box streak">
+            <div class="label">Streak</div>
+            <div class="val" id="goStreak">0</div>
+          </div>
+          <div class="summary-box best">
+            <div class="label">Best</div>
+            <div class="val" id="goBest">0</div>
+          </div>
+          <div class="summary-box lvl">
+            <div class="label">Level</div>
+            <div class="val" id="goLevel">1</div>
+          </div>
+        </div>
+
+        <div class="review-box">
+          <div class="review-label">Missed Question</div>
+          <div class="review-eq" id="goQuestion">0 + 0 = <span class="ans">0</span></div>
+          <div class="review-user hidden" id="goUserAnswer">You entered: 0</div>
+        </div>
+
+        <button type="button" class="primary-btn" id="playAgainBtn">Play Again</button>
+        <a class="home-link" href="../index.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5.5 9.5V20a1 1 0 0 0 1 1h4.2v-5.5a1 1 0 0 1 1-1h.6a1 1 0 0 1 1 1V21h4.2a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+          Back to Arcade
+        </a>
+        <div class="kbd-hint">Press Enter or tap Play Again for another round</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ============================================================
+      // CONSTANTS & DIFFICULTY CONFIG
+      // ============================================================
+      const TIME_LIMIT_MS = 10000;          // 10 seconds per question
+      const DANGER_THRESHOLD_MS = 3000;     // red timer in the final 3 seconds
+      const WARNING_THRESHOLD_MS = 5000;    // amber warning at 5 seconds
+      const QUESTIONS_PER_LEVEL = 10;       // level increases after every 10 correct answers
+      const CORRECT_FLASH_MS = 240;         // brief green flash (does NOT eat into next 10s)
+      const LEVEL_UP_BANNER_MS = 950;       // short Level Up pause (does NOT eat into next 10s)
+      const MAX_INPUT_DIGITS = 8;
+      const GAME_OVER_ENTER_GUARD_MS = 380; // prevent accidental instant restart on Enter
+      const STORAGE_BEST_KEY = "mindstorm_math_best_streak_v1";
+      const STORAGE_MUTE_KEY = "mindstorm_math_muted_v1";
+
+      const OPS = ["+", "-", "×", "÷"];
+
+      // Level-based ranking ladder (10 motivating tiers; level = floor(streak / 10) + 1)
+      const RANKS = [
+        { minLevel: 1,  name: "Spark Starter",    color: "#38bdf8", tagline: "Ignite the storm",        icon: "spark" },
+        { minLevel: 2,  name: "Bolt Chaser",      color: "#22d3ee", tagline: "Catching the current",    icon: "bolt" },
+        { minLevel: 3,  name: "Pulse Runner",     color: "#34d399", tagline: "Locked in rhythm",        icon: "chevron" },
+        { minLevel: 4,  name: "Circuit Surge",    color: "#a3e635", tagline: "Powering past the pack",  icon: "double" },
+        { minLevel: 5,  name: "Thunder Mind",     color: "#fbbf24", tagline: "Sharp as lightning",      icon: "star" },
+        { minLevel: 6,  name: "Storm Breaker",    color: "#fb923c", tagline: "Crushing every clock",    icon: "shield" },
+        { minLevel: 7,  name: "Apex Calculator",  color: "#fb7185", tagline: "Built different",         icon: "diamond" },
+        { minLevel: 8,  name: "Vortex Genius",    color: "#c084fc", tagline: "Bending the numbers",     icon: "burst" },
+        { minLevel: 9,  name: "Quantum Overlord", color: "#f472b6", tagline: "Pure mental overdrive",   icon: "crown" },
+        { minLevel: 10, name: "Stormborn Legend", color: "#fde047", tagline: "Unstoppable legend",      icon: "crown" },
+      ];
+
+      function getRankIconSvg(icon) {
+        switch (icon) {
+          case "spark":
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2Z"/></svg>`;
+          case "bolt":
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 10-12h-6l1-8Z"/></svg>`;
+          case "chevron":
+            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>`;
+          case "double":
+            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17l6-6 6 6"/><path d="M6 11l6-6 6 6"/></svg>`;
+          case "star":
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z"/></svg>`;
+          case "shield":
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3.5V11c0 5.1-3.4 9.7-8 11-4.6-1.3-8-5.9-8-11V5.5L12 2Z"/></svg>`;
+          case "diamond":
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l9 10-9 10L3 12 12 2Z"/></svg>`;
+          case "burst":
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5l2.6 5.9 6.4-.8-3.8 5.2 3.8 5.2-6.4-.8L12 22.5l-2.6-6.3-6.4.8 3.8-5.2L3 6.6l6.4.8L12 1.5Z"/></svg>`;
+          case "crown":
+          default:
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18L2 7l5.5 4.5L12 5l4.5 6.5L22 7l-1 11H3Zm0 2h18v2H3v-2Z"/></svg>`;
+        }
+      }
+
+      function levelFromStreak(s) {
+        return Math.floor(Math.max(0, s) / QUESTIONS_PER_LEVEL) + 1;
+      }
+
+      function getRankForLevel(lvl) {
+        let matched = RANKS[0];
+        let matchedIdx = 0;
+        for (let i = 0; i < RANKS.length; i++) {
+          if (lvl >= RANKS[i].minLevel) {
+            matched = RANKS[i];
+            matchedIdx = i;
+          }
+        }
+        const next = matchedIdx < RANKS.length - 1 ? RANKS[matchedIdx + 1] : null;
+        return { current: matched, next, index: matchedIdx };
+      }
+
+      /**
+       * Return operand and table bounds for any level (>= 1).
+       *  Level 1: + / - with 1-20;  × / ÷ tables up to 5
+       *  Level 2: + / - up to 50;   × / ÷ tables up to 10
+       *  Level 3: + / - up to 200;  × / ÷ tables up to 12
+       *  Level 4+: gradual expansion of both ranges and tables
+       */
+      function getDifficultyRanges(level) {
+        if (level <= 1) {
+          return {
+            level: 1,
+            addSubMin: 1,
+            addSubMax: 20,
+            mulMin: 1,
+            mulTableMax: 5,
+            mulOtherMax: 10,
+            divMin: 1,
+            divTableMax: 5,
+            divQuotientMax: 10,
+          };
+        }
+        if (level === 2) {
+          return {
+            level: 2,
+            addSubMin: 1,
+            addSubMax: 50,
+            mulMin: 2,
+            mulTableMax: 10,
+            mulOtherMax: 10,
+            divMin: 2,
+            divTableMax: 10,
+            divQuotientMax: 10,
+          };
+        }
+        if (level === 3) {
+          return {
+            level: 3,
+            addSubMin: 1,
+            addSubMax: 200,
+            mulMin: 2,
+            mulTableMax: 12,
+            mulOtherMax: 12,
+            divMin: 2,
+            divTableMax: 12,
+            divQuotientMax: 12,
+          };
+        }
+        const extra = level - 3;
+        const addSubMax = 200 + extra * 100;
+        const addSubMin = Math.min(1 + extra * 10, Math.floor(addSubMax * 0.25));
+        return {
+          level,
+          addSubMin,
+          addSubMax,
+          mulMin: 2,
+          mulTableMax: 12 + extra * 2,
+          mulOtherMax: 12 + extra,
+          divMin: 2,
+          divTableMax: 12 + extra * 2,
+          divQuotientMax: 12 + extra,
+        };
+      }
+
+      // ============================================================
+      // QUESTION GENERATOR (WHOLE, NON-NEGATIVE, NO REPEATS)
+      // ============================================================
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function questionSignature(q) {
+        if (q.op === "+" || q.op === "×") {
+          const lo = Math.min(q.a, q.b);
+          const hi = Math.max(q.a, q.b);
+          return `${q.op}:${lo}:${hi}`;
+        }
+        return `${q.op}:${q.a}:${q.b}`;
+      }
+
+      function generateSingleQuestion(level) {
+        const cfg = getDifficultyRanges(level);
+        const op = OPS[randInt(0, OPS.length - 1)];
+        let a = 0;
+        let b = 0;
+        let answer = 0;
+
+        if (op === "+") {
+          a = randInt(cfg.addSubMin, cfg.addSubMax);
+          b = randInt(cfg.addSubMin, cfg.addSubMax);
+          answer = a + b;
+        } else if (op === "-") {
+          a = randInt(cfg.addSubMin, cfg.addSubMax);
+          b = randInt(cfg.addSubMin, cfg.addSubMax);
+          if (a < b) {
+            const tmp = a;
+            a = b;
+            b = tmp;
+          }
+          answer = a - b; // always whole and >= 0
+        } else if (op === "×") {
+          const f1 = randInt(cfg.mulMin, cfg.mulTableMax);
+          const f2 = randInt(cfg.mulMin, cfg.mulOtherMax);
+          if (Math.random() < 0.5) {
+            a = f1;
+            b = f2;
+          } else {
+            a = f2;
+            b = f1;
+          }
+          answer = a * b;
+        } else {
+          // Exact division: divisor >= 1, whole non-negative quotient, zero remainder
+          const divisor = randInt(cfg.divMin, cfg.divTableMax);
+          const quotient = randInt(cfg.divMin, cfg.divQuotientMax);
+          a = divisor * quotient;
+          b = divisor;
+          answer = quotient;
+        }
+
+        return { a, b, op, answer };
+      }
+
+      function generateNextQuestion(level, prevQuestion) {
+        const prevSig = prevQuestion ? questionSignature(prevQuestion) : null;
+        let q = generateSingleQuestion(level);
+        for (let attempt = 0; attempt < 40; attempt++) {
+          if (!prevSig || questionSignature(q) !== prevSig) break;
+          q = generateSingleQuestion(level);
+        }
+        return q;
+      }
+
+      function displayOpSymbol(op) {
+        if (op === "-") return "−";
+        return op;
+      }
+
+      // ============================================================
+      // SAFE STORAGE & PROCEDURAL WEB AUDIO
+      // ============================================================
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, String(value));
+        } catch {
+          // Ignore blocked or unavailable localStorage
+        }
+      }
+
+      const AudioFX = (() => {
+        let ac = null;
+        let muted = safeGetStorage(STORAGE_MUTE_KEY) === "1";
+
+        function ensureContext() {
+          if (muted) return null;
+          try {
+            if (!ac) {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (!Ctx) return null;
+              ac = new Ctx();
+            }
+            if (ac.state === "suspended") ac.resume().catch(() => {});
+            return ac;
+          } catch {
+            return null;
+          }
+        }
+
+        function tone(type, startFreq, endFreq, dur, vol, delay = 0) {
+          const c = ensureContext();
+          if (!c) return;
+          try {
+            const t0 = c.currentTime + delay;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(startFreq, t0);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + dur);
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
+          } catch {
+            // ignore audio errors
+          }
+        }
+
+        return {
+          unlock: ensureContext,
+          isMuted: () => muted,
+          toggleMute() {
+            muted = !muted;
+            safeSetStorage(STORAGE_MUTE_KEY, muted ? "1" : "0");
+            if (!muted) tone("sine", 540, 680, 0.06, 0.06);
+            return muted;
+          },
+          tap() {
+            tone("sine", 420, 480, 0.035, 0.035);
+          },
+          correct() {
+            tone("triangle", 523.25, 659.25, 0.09, 0.11);
+            tone("triangle", 783.99, 783.99, 0.14, 0.1, 0.055);
+          },
+          levelUp() {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((f, idx) => tone("triangle", f, f, idx === 3 ? 0.28 : 0.11, 0.12, idx * 0.07));
+          },
+          wrong() {
+            tone("sawtooth", 210, 118, 0.22, 0.11);
+            tone("square", 155, 92, 0.25, 0.07, 0.06);
+          },
+        };
+      })();
+
+      // ============================================================
+      // DOM REFERENCES
+      // ============================================================
+      const startScreen = document.getElementById("startScreen");
+      const gameScreen = document.getElementById("gameScreen");
+      const gameOverScreen = document.getElementById("gameOverScreen");
+
+      const startBtn = document.getElementById("startBtn");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+      const startRankCard = document.getElementById("startRankCard");
+      const startRankEmblem = document.getElementById("startRankEmblem");
+      const startRankEyebrow = document.getElementById("startRankEyebrow");
+      const startRankName = document.getElementById("startRankName");
+      const startRankNext = document.getElementById("startRankNext");
+      const startRankBar = document.getElementById("startRankBar");
+      const startBestVal = document.getElementById("startBestVal");
+
+      const streakVal = document.getElementById("streakVal");
+      const levelVal = document.getElementById("levelVal");
+      const levelProg = document.getElementById("levelProg");
+      const bestVal = document.getElementById("bestVal");
+
+      const muteBtn = document.getElementById("muteBtn");
+      const soundOnIcon = document.getElementById("soundOnIcon");
+      const soundOffIcon = document.getElementById("soundOffIcon");
+
+      const timerRow = document.getElementById("timerRow");
+      const timerFill = document.getElementById("timerFill");
+      const timerText = document.getElementById("timerText");
+
+      const flashOverlay = document.getElementById("flashOverlay");
+      const questionPanel = document.getElementById("questionPanel");
+      const plusOne = document.getElementById("plusOne");
+      const levelUpBanner = document.getElementById("levelUpBanner");
+      const levelUpSub = document.getElementById("levelUpSub");
+      const questionMeta = document.getElementById("questionMeta");
+      const eqLeft = document.getElementById("eqLeft");
+      const eqOp = document.getElementById("eqOp");
+      const eqRight = document.getElementById("eqRight");
+      const answerBox = document.getElementById("answerBox");
+      const answerText = document.getElementById("answerText");
+      const keypad = document.getElementById("keypad");
+
+      const goReason = document.getElementById("goReason");
+      const newBestPill = document.getElementById("newBestPill");
+      const goRankPill = document.getElementById("goRankPill");
+      const goRankIcon = document.getElementById("goRankIcon");
+      const goRankName = document.getElementById("goRankName");
+      const goNewRankTag = document.getElementById("goNewRankTag");
+      const goStreak = document.getElementById("goStreak");
+      const goBest = document.getElementById("goBest");
+      const goLevel = document.getElementById("goLevel");
+      const goQuestion = document.getElementById("goQuestion");
+      const goUserAnswer = document.getElementById("goUserAnswer");
+
+      // ============================================================
+      // GAME STATE
+      // ============================================================
+      const STATE = {
+        START: "start",
+        PLAYING: "playing",
+        FEEDBACK: "feedback", // brief green flash or Level Up pause (timer frozen!)
+        GAME_OVER: "game_over",
+      };
+
+      let state = STATE.START;
+      let streak = 0;
+      let level = 1;
+      let bestStreak = Math.max(0, parseInt(safeGetStorage(STORAGE_BEST_KEY) || "0", 10) || 0);
+      let currentQuestion = null;
+      let inputStr = "";
+      let questionDeadline = 0; // timestamp from performance.now()
+      let rafId = null;
+      let transitionTimeoutId = null;
+      let gameOverAtMs = 0;
+
+      // ============================================================
+      // UI HELPERS
+      // ============================================================
+      function syncMuteIcons() {
+        const muted = AudioFX.isMuted();
+        soundOnIcon.style.display = muted ? "none" : "block";
+        soundOffIcon.style.display = muted ? "block" : "none";
+      }
+
+      function syncBestDisplays() {
+        bestVal.textContent = String(bestStreak);
+        startBestVal.textContent = String(bestStreak);
+
+        const bestLevel = levelFromStreak(bestStreak);
+        const { current, next } = getRankForLevel(bestLevel);
+        startRankCard.style.setProperty("--rank-color", current.color);
+        startRankEmblem.innerHTML = getRankIconSvg(current.icon);
+        startRankEyebrow.textContent = bestStreak > 0
+          ? `Best Rank • Lv ${bestLevel}`
+          : `Starter Rank • Lv 1`;
+        startRankName.textContent = current.name;
+
+        if (next) {
+          const streakInLevel = bestStreak % QUESTIONS_PER_LEVEL;
+          const pct = Math.max(8, (streakInLevel / QUESTIONS_PER_LEVEL) * 100);
+          const need = next.minLevel * QUESTIONS_PER_LEVEL - QUESTIONS_PER_LEVEL - bestStreak;
+          startRankNext.textContent = `Next: ${next.name} (${need} more to Lv ${next.minLevel})`;
+          startRankBar.style.width = `${bestStreak > 0 ? pct : 0}%`;
+        } else {
+          startRankNext.textContent = `${current.tagline} • Max Rank!`;
+          startRankBar.style.width = "100%";
+        }
+      }
+
+      function syncHud() {
+        streakVal.textContent = String(streak);
+        levelVal.textContent = String(level);
+        levelProg.textContent = `${streak % QUESTIONS_PER_LEVEL}/${QUESTIONS_PER_LEVEL}`;
+        bestVal.textContent = String(bestStreak);
+      }
+
+      function renderAnswer() {
+        if (inputStr.length === 0) {
+          answerBox.classList.add("placeholder");
+          answerText.textContent = "?";
+        } else {
+          answerBox.classList.remove("placeholder");
+          answerText.textContent = inputStr;
+        }
+      }
+
+      function setScreen(target) {
+        startScreen.classList.toggle("active", target === startScreen);
+        gameScreen.classList.toggle("active", target === gameScreen);
+        gameOverScreen.classList.toggle("active", target === gameOverScreen);
+      }
+
+      function updateTimerVisual(remainingMs) {
+        const clamped = Math.max(0, Math.min(TIME_LIMIT_MS, remainingMs));
+        const ratio = clamped / TIME_LIMIT_MS;
+        timerFill.style.transform = `scaleX(${ratio})`;
+        timerText.textContent = `${(clamped / 1000).toFixed(1)}s`;
+        timerRow.classList.toggle("danger", clamped <= DANGER_THRESHOLD_MS);
+        timerRow.classList.toggle("warning", clamped > DANGER_THRESHOLD_MS && clamped <= WARNING_THRESHOLD_MS);
+      }
+
+      function stopTimers() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (transitionTimeoutId !== null) {
+          clearTimeout(transitionTimeoutId);
+          transitionTimeoutId = null;
+        }
+      }
+
+      // Timestamp-based timer loop (never relies on counting intervals)
+      function startTimerLoop() {
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        questionDeadline = performance.now() + TIME_LIMIT_MS;
+        updateTimerVisual(TIME_LIMIT_MS);
+
+        function tick(now) {
+          if (state !== STATE.PLAYING) {
+            rafId = null;
+            return;
+          }
+          const remainingMs = questionDeadline - now;
+          if (remainingMs <= 0) {
+            updateTimerVisual(0);
+            rafId = null;
+            endGame("timeout", null);
+            return;
+          }
+          updateTimerVisual(remainingMs);
+          rafId = requestAnimationFrame(tick);
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function presentNextQuestion() {
+        currentQuestion = generateNextQuestion(level, currentQuestion);
+        inputStr = "";
+        questionMeta.textContent = `Question ${streak + 1}`;
+        eqLeft.textContent = String(currentQuestion.a);
+        eqOp.textContent = displayOpSymbol(currentQuestion.op);
+        eqRight.textContent = String(currentQuestion.b);
+        renderAnswer();
+
+        questionPanel.classList.remove("correct-flash");
+        levelUpBanner.classList.add("hidden");
+
+        state = STATE.PLAYING;
+        // Start the fresh 10.0s timestamp timer strictly AFTER any flash/level-up pause ends
+        startTimerLoop();
+      }
+
+      function startGame() {
+        AudioFX.unlock();
+        stopTimers();
+        streak = 0;
+        level = 1;
+        currentQuestion = null;
+        inputStr = "";
+        flashOverlay.classList.remove("active");
+        levelUpBanner.classList.add("hidden");
+        plusOne.classList.remove("show");
+        syncHud();
+        setScreen(gameScreen);
+        presentNextQuestion();
+      }
+
+      function endGame(reason, submittedValue) {
+        stopTimers();
+        state = STATE.GAME_OVER;
+        gameOverAtMs = performance.now();
+        flashOverlay.classList.remove("active");
+        levelUpBanner.classList.add("hidden");
+        AudioFX.wrong();
+
+        const prevBestLevel = levelFromStreak(bestStreak);
+        const isNewBest = streak > 0 && streak > bestStreak;
+        if (isNewBest) {
+          bestStreak = streak;
+          safeSetStorage(STORAGE_BEST_KEY, bestStreak);
+        }
+        const unlockedNewRank = streak > 0 && level > prevBestLevel &&
+          getRankForLevel(level).index > getRankForLevel(prevBestLevel).index;
+        syncBestDisplays();
+
+        const runRank = getRankForLevel(level).current;
+        goRankPill.style.setProperty("--rank-color", runRank.color);
+        goRankIcon.innerHTML = getRankIconSvg(runRank.icon);
+        goRankName.textContent = `${runRank.name} • Lv ${level}`;
+        goNewRankTag.classList.toggle("hidden", !unlockedNewRank);
+
+        goReason.textContent = reason === "timeout" ? "Time's Up!" : "Wrong Answer";
+        newBestPill.classList.toggle("hidden", !isNewBest);
+        goStreak.textContent = String(streak);
+        goBest.textContent = String(bestStreak);
+        goLevel.textContent = String(level);
+
+        const opSym = displayOpSymbol(currentQuestion.op);
+        goQuestion.innerHTML =
+          `${currentQuestion.a} ${opSym} ${currentQuestion.b} = <span class="ans">${currentQuestion.answer}</span>`;
+
+        if (reason === "wrong" && submittedValue !== null) {
+          goUserAnswer.textContent = `You entered: ${submittedValue}`;
+          goUserAnswer.classList.remove("hidden");
+        } else {
+          goUserAnswer.classList.add("hidden");
+        }
+
+        setScreen(gameOverScreen);
+      }
+
+      function triggerCorrectFeedback(didLevelUp) {
+        state = STATE.FEEDBACK;
+        stopTimers();
+
+        // Keep timer bar visually reset while feedback plays so player sees full 10.0s ready
+        updateTimerVisual(TIME_LIMIT_MS);
+
+        // Brief green flash
+        flashOverlay.classList.add("active");
+        questionPanel.classList.add("correct-flash");
+        plusOne.classList.remove("show");
+        void plusOne.offsetWidth; // restart CSS animation cleanly
+        plusOne.classList.add("show");
+
+        setTimeout(() => {
+          flashOverlay.classList.remove("active");
+          questionPanel.classList.remove("correct-flash");
+        }, CORRECT_FLASH_MS);
+
+        if (didLevelUp) {
+          AudioFX.levelUp();
+          const cfg = getDifficultyRanges(level);
+          const { current: rankNow } = getRankForLevel(level);
+          levelUpSub.textContent = `Rank: ${rankNow.name} • Lv ${level} (+/− to ${cfg.addSubMax}, × to ${cfg.mulTableMax})`;
+          levelUpBanner.classList.remove("hidden");
+          transitionTimeoutId = setTimeout(() => {
+            transitionTimeoutId = null;
+            if (state === STATE.FEEDBACK) presentNextQuestion();
+          }, LEVEL_UP_BANNER_MS);
+        } else {
+          AudioFX.correct();
+          transitionTimeoutId = setTimeout(() => {
+            transitionTimeoutId = null;
+            if (state === STATE.FEEDBACK) presentNextQuestion();
+          }, CORRECT_FLASH_MS);
+        }
+      }
+
+      // ============================================================
+      // INPUT HANDLING (ON-SCREEN KEYPAD + PHYSICAL KEYBOARD)
+      // ============================================================
+      function handleDigit(digit) {
+        if (state !== STATE.PLAYING) return;
+        AudioFX.tap();
+        if (inputStr === "0") {
+          inputStr = digit;
+        } else if (inputStr.length < MAX_INPUT_DIGITS) {
+          inputStr += digit;
+        }
+        renderAnswer();
+      }
+
+      function handleBackspace() {
+        if (state !== STATE.PLAYING) return;
+        if (inputStr.length === 0) return;
+        AudioFX.tap();
+        inputStr = inputStr.slice(0, -1);
+        renderAnswer();
+      }
+
+      function handleSubmit() {
+        if (state !== STATE.PLAYING) return;
+
+        // Guard against submitting after deadline timestamp
+        if (performance.now() >= questionDeadline) {
+          endGame("timeout", null);
+          return;
+        }
+
+        if (inputStr.length === 0) {
+          // Shake gently on empty Enter instead of penalizing accidental tap
+          questionPanel.classList.remove("empty-shake");
+          void questionPanel.offsetWidth;
+          questionPanel.classList.add("empty-shake");
+          return;
+        }
+
+        const submitted = Number(inputStr);
+        if (submitted === currentQuestion.answer) {
+          const prevLevel = level;
+          streak += 1;
+          level = Math.floor(streak / QUESTIONS_PER_LEVEL) + 1;
+          syncHud();
+          triggerCorrectFeedback(level > prevLevel);
+        } else {
+          endGame("wrong", submitted);
+        }
+      }
+
+      function dispatchKey(key) {
+        if (key >= "0" && key <= "9") handleDigit(key);
+        else if (key === "Backspace") handleBackspace();
+        else if (key === "Enter") handleSubmit();
+      }
+
+      // Highlight matching on-screen button for tactile keyboard feedback
+      function flashVisualKey(keyVal) {
+        const btn = keypad.querySelector(`[data-key="${keyVal}"]`);
+        if (!btn) return;
+        btn.classList.add("pressed");
+        setTimeout(() => btn.classList.remove("pressed"), 90);
+      }
+
+      // Fast pointer handling (zero 300ms delay, no duplicate click firing)
+      keypad.addEventListener("pointerdown", (e) => {
+        const btn = e.target.closest(".key");
+        if (!btn) return;
+        e.preventDefault();
+        AudioFX.unlock();
+        dispatchKey(btn.dataset.key);
+      });
+
+      // Fallback for assistive tech / Space-or-Enter button clicks where detail === 0
+      keypad.addEventListener("click", (e) => {
+        if (e.detail !== 0) return;
+        const btn = e.target.closest(".key");
+        if (!btn) return;
+        AudioFX.unlock();
+        dispatchKey(btn.dataset.key);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.repeat) return;
+
+        if (state === STATE.START) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            startGame();
+          }
+          return;
+        }
+
+        if (state === STATE.GAME_OVER) {
+          if (e.key === "Enter" && performance.now() - gameOverAtMs >= GAME_OVER_ENTER_GUARD_MS) {
+            e.preventDefault();
+            startGame();
+          }
+          return;
+        }
+
+        if (state !== STATE.PLAYING) return;
+
+        if (e.key >= "0" && e.key <= "9") {
+          e.preventDefault();
+          flashVisualKey(e.key);
+          handleDigit(e.key);
+        } else if (e.key === "Backspace") {
+          e.preventDefault();
+          flashVisualKey("Backspace");
+          handleBackspace();
+        } else if (e.key === "Delete") {
+          e.preventDefault();
+          if (inputStr.length > 0) {
+            inputStr = "";
+            AudioFX.tap();
+            renderAnswer();
+          }
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          flashVisualKey("Enter");
+          handleSubmit();
+        }
+      });
+
+      startBtn.addEventListener("click", startGame);
+      playAgainBtn.addEventListener("click", startGame);
+
+      muteBtn.addEventListener("click", () => {
+        AudioFX.toggleMute();
+        syncMuteIcons();
+      });
+
+      // Initial render
+      syncMuteIcons();
+      syncBestDisplays();
+      syncHud();
+    })();
+  </script>
+</body>
+</html>

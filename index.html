@@ -430,21 +430,6 @@
       height: 100%;
     }
 
-    .hot-sticker {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      padding: 5px 8px;
-      background: var(--lime);
-      color: var(--ink);
-      border: 2.5px solid var(--ink);
-      border-radius: 6px;
-      font-family: var(--font-pixel);
-      font-size: 8px;
-      transform: rotate(7deg);
-      box-shadow: 3px 3px 0 var(--ink);
-    }
-
     .card-body {
       display: flex;
       flex-direction: column;
@@ -503,6 +488,64 @@
       font-size: 8px;
       padding: 6px 9px;
       box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* Per-cartridge Rank strip */
+    .cart-rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 2px solid var(--rank-color, var(--mint));
+      background: rgba(10, 3, 18, 0.78);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .cart-rank-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .cart-rank-kicker {
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      letter-spacing: 0.08em;
+      color: var(--lavender);
+      line-height: 1.1;
+    }
+
+    .cart-rank-name {
+      font-family: var(--font-crt);
+      font-size: 1.28rem;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      color: var(--rank-color, var(--mint));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cart-rank-best {
+      font-family: var(--font-pixel);
+      font-size: 7.5px;
+      line-height: 1.15;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      color: var(--cream);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cart-rank-best.has-score {
+      background: var(--gold);
+      border-color: var(--ink);
+      color: var(--ink);
     }
 
     .play-btn {
@@ -739,9 +782,8 @@
     </header>
 
     <section class="status-bar" aria-label="Arcade status">
-      <div class="stat-chip">GAMES: <strong>02</strong></div>
+      <div class="stat-chip">GAMES: <strong>03</strong></div>
       <div class="stat-chip">CREDITS: <strong id="creditCount">00</strong></div>
-      <div class="stat-chip">RANK: <strong id="playerRank">FRESH MEAT</strong></div>
       <button type="button" class="coin-btn" id="coinBtn">
         <span>+ INSERT COIN</span>
       </button>
@@ -839,7 +881,6 @@
             <line x1="0" y1="148" x2="320" y2="148" stroke="#3e2b15" stroke-width="2.4" />
             <line x1="0" y1="159" x2="320" y2="159" stroke="#3e2b15" stroke-width="2.4" />
           </svg>
-          <span class="hot-sticker">FAN FAV</span>
         </div>
 
         <div class="card-body">
@@ -851,6 +892,13 @@
             <span class="tag mint">PHONE &amp; PC</span>
             <span class="tag">4 BIRD SKINS</span>
             <span class="tag">6 RANKS</span>
+          </div>
+          <div class="cart-rank-row" id="flappyRankRow">
+            <div class="cart-rank-left">
+              <span class="cart-rank-kicker">YOUR RANK</span>
+              <span class="cart-rank-name" id="flappyRankName">Newbie</span>
+            </div>
+            <span class="cart-rank-best" id="flappyRankBest">BEST 0</span>
           </div>
           <div class="play-btn">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -958,7 +1006,6 @@
               <path d="M-10 -20 Q-4 -14 2 -20" fill="none" stroke="#1b4332" stroke-width="2" stroke-linecap="round" />
             </g>
           </svg>
-          <span class="hot-sticker" style="background: var(--mint);">NEW!</span>
         </div>
 
         <div class="card-body">
@@ -970,6 +1017,131 @@
             <span class="tag mint">PHONE &amp; PC</span>
             <span class="tag">5 CREATURES</span>
             <span class="tag">BOY / GIRL</span>
+          </div>
+          <div class="cart-rank-row" id="cricketRankRow">
+            <div class="cart-rank-left">
+              <span class="cart-rank-kicker">YOUR RANK</span>
+              <span class="cart-rank-name" id="cricketRankName">Gully Rookie</span>
+            </div>
+            <span class="cart-rank-best" id="cricketRankBest">BEST 0</span>
+          </div>
+          <div class="play-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M5 3.5v17l15-8.5L5 3.5Z" />
+            </svg>
+            PLAY NOW
+          </div>
+        </div>
+      </a>
+
+      <!-- MindStorm Math Cartridge -->
+      <a class="game-card" href="./mindstorm_math/index.html" id="mathCard">
+        <div class="cart-top" style="background: #22d3ee; color: var(--ink);">
+          <span>CART #003</span>
+          <span class="screws" aria-hidden="true">
+            <span class="screw"></span>
+            <span class="screw"></span>
+          </span>
+        </div>
+
+        <div class="card-art" style="background: #0d1226;">
+          <svg viewBox="0 0 320 176" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="mBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#141e42" />
+                <stop offset="55%" stop-color="#0b1024" />
+                <stop offset="100%" stop-color="#081529" />
+              </linearGradient>
+              <linearGradient id="mBar" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#22d3ee" />
+                <stop offset="100%" stop-color="#34d399" />
+              </linearGradient>
+              <linearGradient id="mBolt" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="100%" stop-color="#f59e0b" />
+              </linearGradient>
+            </defs>
+
+            <rect width="320" height="176" fill="url(#mBg)" />
+
+            <!-- Subtle neon grid -->
+            <g stroke="#22d3ee" stroke-opacity="0.14" stroke-width="1">
+              <line x1="0" y1="35" x2="320" y2="35" />
+              <line x1="0" y1="70" x2="320" y2="70" />
+              <line x1="0" y1="105" x2="320" y2="105" />
+              <line x1="0" y1="140" x2="320" y2="140" />
+              <line x1="53" y1="0" x2="53" y2="176" />
+              <line x1="106" y1="0" x2="106" y2="176" />
+              <line x1="160" y1="0" x2="160" y2="176" />
+              <line x1="213" y1="0" x2="213" y2="176" />
+              <line x1="266" y1="0" x2="266" y2="176" />
+            </g>
+
+            <!-- Soft ambient glows -->
+            <circle cx="64" cy="40" r="54" fill="#22d3ee" opacity="0.12" />
+            <circle cx="258" cy="142" r="58" fill="#fbbf24" opacity="0.1" />
+
+            <!-- Floating operator glyphs -->
+            <g font-family="ui-monospace, monospace" font-weight="900" font-size="22" opacity="0.32">
+              <text x="20" y="34" fill="#22d3ee">+</text>
+              <text x="278" y="38" fill="#fbbf24">&divide;</text>
+              <text x="24" y="156" fill="#34d399">&minus;</text>
+              <text x="282" y="154" fill="#22d3ee">&times;</text>
+            </g>
+
+            <!-- Timer bar -->
+            <rect x="42" y="24" width="204" height="10" rx="5" fill="#060914" stroke="#334a7a" stroke-width="1.5" />
+            <rect x="44" y="26" width="142" height="6" rx="3" fill="url(#mBar)" />
+            <text x="254" y="33" font-family="ui-monospace, monospace" font-weight="900" font-size="11" fill="#22d3ee">7.1s</text>
+
+            <!-- Equation card -->
+            <rect x="36" y="48" width="174" height="102" rx="14" fill="#131d3d" stroke="#22d3ee" stroke-width="2" />
+            <text x="123" y="92" text-anchor="middle" font-family="-apple-system, Segoe UI, sans-serif" font-weight="900" font-size="30" fill="#f8fafc">
+              18 <tspan fill="#22d3ee">&times;</tspan> 7
+            </text>
+            <rect x="64" y="106" width="118" height="30" rx="8" fill="#070c1c" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.6" />
+            <text x="123" y="127" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="900" font-size="18" fill="#34d399">126</text>
+
+            <!-- Mini keypad preview -->
+            <g transform="translate(222 50)">
+              <rect x="0" y="0" width="66" height="98" rx="10" fill="#131d3d" stroke="#475569" stroke-width="1.5" />
+              <g fill="#1e2a50">
+                <rect x="6" y="7" width="16" height="18" rx="4" />
+                <rect x="25" y="7" width="16" height="18" rx="4" />
+                <rect x="44" y="7" width="16" height="18" rx="4" />
+                <rect x="6" y="29" width="16" height="18" rx="4" />
+                <rect x="25" y="29" width="16" height="18" rx="4" />
+                <rect x="44" y="29" width="16" height="18" rx="4" />
+                <rect x="6" y="51" width="16" height="18" rx="4" />
+                <rect x="25" y="51" width="16" height="18" rx="4" />
+                <rect x="44" y="51" width="16" height="18" rx="4" />
+                <rect x="6" y="73" width="16" height="18" rx="4" fill="#293354" />
+                <rect x="25" y="73" width="16" height="18" rx="4" />
+                <rect x="44" y="73" width="16" height="18" rx="4" fill="#10b981" />
+              </g>
+            </g>
+
+            <!-- Lightning bolt accent -->
+            <polygon points="36,36 22,56 32,56 28,74 44,50 34,50" fill="url(#mBolt)" stroke="#0d1226" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="card-body">
+          <h2 class="card-title">MINDSTORM MATH</h2>
+          <p class="card-desc">
+            Beat the 10-second clock on rapid-fire arithmetic. One wrong answer or timeout ends your streak — level up every 10!
+          </p>
+          <div class="card-tags" id="mathTags">
+            <span class="tag mint">PHONE &amp; PC</span>
+            <span class="tag">+ &minus; &times; &divide;</span>
+            <span class="tag">10s BLITZ</span>
+          </div>
+          <div class="cart-rank-row" id="mathRankRow">
+            <div class="cart-rank-left">
+              <span class="cart-rank-kicker">YOUR RANK</span>
+              <span class="cart-rank-name" id="mathRankName">Spark Starter</span>
+            </div>
+            <span class="cart-rank-best" id="mathRankBest">BEST 0</span>
           </div>
           <div class="play-btn">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1006,41 +1178,71 @@
     (() => {
       "use strict";
 
-      const RANKS = [
-        { min: 100, name: "LEGENDARY" },
-        { min: 50, name: "CHAMPION" },
-        { min: 25, name: "VETERAN" },
-        { min: 10, name: "CONTENDER" },
-        { min: 5, name: "ROOKIE" },
-        { min: 0, name: "NEWBIE" },
+      const FLAPPY_RANKS = [
+        { min: 100, name: "Legendary", color: "#c084fc" },
+        { min: 50,  name: "Champion",  color: "#ffd43b" },
+        { min: 25,  name: "Veteran",   color: "#2ef2c4" },
+        { min: 10,  name: "Contender", color: "#cbd5e1" },
+        { min: 5,   name: "Rookie",    color: "#e6a15c" },
+        { min: 0,   name: "Newbie",    color: "#94a3b8" },
       ];
 
-      // Read player's saved Flappy Bird progress on the same site
-      const rankEl = document.getElementById("playerRank");
-      const flappyTags = document.getElementById("flappyTags");
-      const cricketTags = document.getElementById("cricketTags");
-      try {
-        const best = parseInt(localStorage.getItem("flappy_bird_high_score_v1") || "0", 10);
-        if (Number.isFinite(best) && best > 0) {
-          const rank = RANKS.find((r) => best >= r.min) || RANKS[RANKS.length - 1];
-          if (rankEl) rankEl.textContent = rank.name;
-          if (flappyTags) {
-            const bestPill = document.createElement("span");
-            bestPill.className = "tag best";
-            bestPill.textContent = `BEST ${best} ★`;
-            flappyTags.prepend(bestPill);
-          }
+      const CRICKET_RANKS = [
+        { min: 600, name: "Sapiens GOAT",    color: "#ffd43b" },
+        { min: 300, name: "Stadium Titan",   color: "#c084fc" },
+        { min: 150, name: "Pitch Dominator", color: "#ff922b" },
+        { min: 75,  name: "Boundary Beast",  color: "#4dabf7" },
+        { min: 25,  name: "Crease Crusher",  color: "#38e2b5" },
+        { min: 0,   name: "Gully Rookie",    color: "#94a3b8" },
+      ];
+
+      const MATH_RANKS = [
+        { minLevel: 10, name: "Stormborn Legend", color: "#fde047" },
+        { minLevel: 9,  name: "Quantum Overlord", color: "#f472b6" },
+        { minLevel: 8,  name: "Vortex Genius",    color: "#c084fc" },
+        { minLevel: 7,  name: "Apex Calculator",  color: "#fb7185" },
+        { minLevel: 6,  name: "Storm Breaker",    color: "#fb923c" },
+        { minLevel: 5,  name: "Thunder Mind",     color: "#fbbf24" },
+        { minLevel: 4,  name: "Circuit Surge",    color: "#a3e635" },
+        { minLevel: 3,  name: "Pulse Runner",     color: "#34d399" },
+        { minLevel: 2,  name: "Bolt Chaser",      color: "#22d3ee" },
+        { minLevel: 1,  name: "Spark Starter",    color: "#38bdf8" },
+      ];
+
+      function readSavedScore(key) {
+        try {
+          const val = parseInt(localStorage.getItem(key) || "0", 10);
+          return Number.isFinite(val) && val > 0 ? val : 0;
+        } catch {
+          return 0;
         }
-        const cricketBest = parseInt(localStorage.getItem("cricket_sapiens_high_score_v1") || "0", 10);
-        if (Number.isFinite(cricketBest) && cricketBest > 0 && cricketTags) {
-          const bestPill = document.createElement("span");
-          bestPill.className = "tag best";
-          bestPill.textContent = `BEST ${cricketBest} ★`;
-          cricketTags.prepend(bestPill);
-        }
-      } catch {
-        // Ignore blocked storage
       }
+
+      function applyCartRank(rowId, nameId, bestId, rank, score, bestText) {
+        const row = document.getElementById(rowId);
+        const nameEl = document.getElementById(nameId);
+        const bestEl = document.getElementById(bestId);
+        if (row) row.style.setProperty("--rank-color", rank.color);
+        if (nameEl) nameEl.textContent = rank.name.toUpperCase();
+        if (bestEl) {
+          bestEl.textContent = score > 0 ? `${bestText} ★` : "BEST 0";
+          bestEl.classList.toggle("has-score", score > 0);
+        }
+      }
+
+      // Render each game's individual saved rank inside its cartridge
+      const flappyBest = readSavedScore("flappy_bird_high_score_v1");
+      const flappyRank = FLAPPY_RANKS.find((r) => flappyBest >= r.min) || FLAPPY_RANKS[FLAPPY_RANKS.length - 1];
+      applyCartRank("flappyRankRow", "flappyRankName", "flappyRankBest", flappyRank, flappyBest, `BEST ${flappyBest}`);
+
+      const cricketBest = readSavedScore("cricket_sapiens_high_score_v1");
+      const cricketRank = CRICKET_RANKS.find((r) => cricketBest >= r.min) || CRICKET_RANKS[CRICKET_RANKS.length - 1];
+      applyCartRank("cricketRankRow", "cricketRankName", "cricketRankBest", cricketRank, cricketBest, `BEST ${cricketBest}`);
+
+      const mathBest = readSavedScore("mindstorm_math_best_streak_v1");
+      const mathLevel = Math.floor(mathBest / 10) + 1;
+      const mathRank = MATH_RANKS.find((r) => mathLevel >= r.minLevel) || MATH_RANKS[MATH_RANKS.length - 1];
+      applyCartRank("mathRankRow", "mathRankName", "mathRankBest", mathRank, mathBest, `LV ${mathLevel} • ${mathBest}`);
 
       // Playful imaginary coin button with retro chime
       const coinBtn = document.getElementById("coinBtn");

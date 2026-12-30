@@ -610,6 +610,151 @@
       margin-bottom: 14px;
     }
 
+    /* Rank Showcase Card (Start screen) & Run Rank Pill (Game Over) */
+    .rank-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(12, 24, 40, 0.65) 100%);
+      border: 1.5px solid var(--rank-color, var(--mint));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--rank-color, var(--mint)) 20%, transparent);
+      text-align: left;
+    }
+
+    .rank-emblem {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.36), transparent 62%), var(--rank-color, var(--mint));
+      color: #0e1c2b;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(255, 255, 255, 0.2) inset;
+    }
+
+    .rank-emblem svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .rank-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rank-eyebrow {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.1;
+    }
+
+    .rank-name {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: var(--rank-color, var(--mint));
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-next {
+      font-size: 11px;
+      font-weight: 700;
+      color: #dbe8f5;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    .rank-bar {
+      width: 100%;
+      height: 5px;
+      margin-top: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--rank-color, var(--mint));
+      transition: width 0.25s ease;
+    }
+
+    .rank-best-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      flex-shrink: 0;
+      padding-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .rank-best-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .rank-best-num {
+      font-size: 19px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      line-height: 1.05;
+    }
+
+    .go-rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 2px 0 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1.5px solid var(--rank-color, var(--mint));
+      color: var(--rank-color, var(--mint));
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    .go-rank-pill svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    .new-rank-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--rank-color, var(--mint));
+      color: #0e1c2b;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .new-rank-tag.hidden {
+      display: none;
+    }
+
     @media (max-width: 720px) {
       .hud-bar {
         display: grid;
@@ -885,7 +1030,30 @@
           <span>86–115ms = <b>1</b></span>
         </div>
 
+        <div class="rank-card" id="startRankCard" aria-label="Your best rank">
+          <div class="rank-emblem" id="startRankEmblem" aria-hidden="true"></div>
+          <div class="rank-info">
+            <div class="rank-eyebrow" id="startRankEyebrow">Starter Rank</div>
+            <div class="rank-name" id="startRankName">Gully Rookie</div>
+            <div class="rank-next" id="startRankNext">Warming up • 25 runs to Crease Crusher</div>
+            <div class="rank-bar" aria-hidden="true">
+              <div class="rank-bar-fill" id="startRankBar"></div>
+            </div>
+          </div>
+          <div class="rank-best-col">
+            <span class="rank-best-label">Best</span>
+            <span class="rank-best-num" id="startBestVal">0</span>
+          </div>
+        </div>
+
         <button type="button" class="primary-btn" id="playBtn">Play Match</button>
+        <a class="secondary-btn" href="../index.html" style="margin-top: 9px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5.5 9.5V20a1 1 0 0 0 1 1h4.2v-5.5a1 1 0 0 1 1-1h.6a1 1 0 0 1 1 1V21h4.2a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+          Back to Arcade
+        </a>
         <div class="hint-line">Press <strong>D</strong> anytime to show the exact hitting point</div>
       </div>
     </section>
@@ -895,6 +1063,11 @@
       <div class="modal-card">
         <div class="new-best-badge hidden" id="newBestBadge">New High Score!</div>
         <h2 class="modal-title" id="gameOverTitle">All Out!</h2>
+        <div class="go-rank-pill" id="goRankPill">
+          <span id="goRankIcon" aria-hidden="true"></span>
+          <span id="goRankName">Gully Rookie</span>
+          <span class="new-rank-tag hidden" id="goNewRankTag">New Rank!</span>
+        </div>
         <p class="modal-subtitle" id="gameOverSubtitle">
           The creatures took all 3 wickets. Ready for another knock?
         </p>
@@ -1053,6 +1226,45 @@
       const BALLS_PER_OVER = 6;
       const MILESTONE_STEP = 50;             // celebrate at 50, 100, 150, 200, ...
       const CENTURY_STEP = 100;              // grand extra-confetti celebration on centuries
+
+      // Run-based ranking brackets
+      const RANKS = [
+        { minRuns: 0,   maxRuns: 24,       name: "Gully Rookie",    color: "#94a3b8", tagline: "Warming up at the crease",    icon: "spark" },
+        { minRuns: 25,  maxRuns: 74,       name: "Crease Crusher",  color: "#38e2b5", tagline: "Finding the middle",          icon: "bolt" },
+        { minRuns: 75,  maxRuns: 149,      name: "Boundary Beast",  color: "#4dabf7", tagline: "Sending creatures chasing",   icon: "star" },
+        { minRuns: 150, maxRuns: 299,      name: "Pitch Dominator", color: "#ff922b", tagline: "Ruling the alien attack",     icon: "shield" },
+        { minRuns: 300, maxRuns: 599,      name: "Stadium Titan",   color: "#c084fc", tagline: "Shaking the floodlights",     icon: "diamond" },
+        { minRuns: 600, maxRuns: Infinity, name: "Sapiens GOAT",    color: "#ffd43b", tagline: "Greatest of all species",     icon: "crown" },
+      ];
+
+      function getRankForRuns(runs) {
+        const val = Math.max(0, Math.floor(runs));
+        let idx = 0;
+        for (let i = 0; i < RANKS.length; i++) {
+          if (val >= RANKS[i].minRuns) idx = i;
+        }
+        const current = RANKS[idx];
+        const next = idx < RANKS.length - 1 ? RANKS[idx + 1] : null;
+        return { current, next, index: idx };
+      }
+
+      function getRankIconSvg(icon) {
+        switch (icon) {
+          case "spark":
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2Z"/></svg>`;
+          case "bolt":
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 10-12h-6l1-8Z"/></svg>`;
+          case "star":
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z"/></svg>`;
+          case "shield":
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3.5V11c0 5.1-3.4 9.7-8 11-4.6-1.3-8-5.9-8-11V5.5L12 2Z"/></svg>`;
+          case "diamond":
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l9 10-9 10L3 12 12 2Z"/></svg>`;
+          case "crown":
+          default:
+            return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18L2 7l5.5 4.5L12 5l4.5 6.5L22 7l-1 11H3Zm0 2h18v2H3v-2Z"/></svg>`;
+        }
+      }
       const RUNUP_DURATION = 0.72;
       const WINDUP_DURATION = 0.30;
       const BETWEEN_BALLS_WAIT = 0.48;
@@ -1515,11 +1727,22 @@
       const pauseRestartBtn = document.getElementById("pauseRestartBtn");
 
       const startOverlay = document.getElementById("startOverlay");
+      const startRankCard = document.getElementById("startRankCard");
+      const startRankEmblem = document.getElementById("startRankEmblem");
+      const startRankEyebrow = document.getElementById("startRankEyebrow");
+      const startRankName = document.getElementById("startRankName");
+      const startRankNext = document.getElementById("startRankNext");
+      const startRankBar = document.getElementById("startRankBar");
+      const startBestVal = document.getElementById("startBestVal");
       const playBtn = document.getElementById("playBtn");
       const startAvatarButtons = Array.from(document.querySelectorAll("#startAvatarPicker .avatar-choice"));
 
       const gameOverOverlay = document.getElementById("gameOverOverlay");
       const newBestBadge = document.getElementById("newBestBadge");
+      const goRankPill = document.getElementById("goRankPill");
+      const goRankIcon = document.getElementById("goRankIcon");
+      const goRankName = document.getElementById("goRankName");
+      const goNewRankTag = document.getElementById("goNewRankTag");
       const goScore = document.getElementById("goScore");
       const goBest = document.getElementById("goBest");
       const goBalls = document.getElementById("goBalls");
@@ -1579,6 +1802,7 @@
       let ballsFaced = 0;
       let currentOver = 1;
       let newBestAchieved = false;
+      let matchStartHighScore = highScore;
       let variationNoticeShown = false;
       let lastMilestoneCelebrated = 0;
       let statsSixes = 0;
@@ -1760,6 +1984,24 @@
         scoreVal.textContent = String(score);
         ballsVal.textContent = String(ballsFaced);
         bestVal.textContent = String(highScore);
+
+        // Sync Launch Screen Rank Card
+        const { current: bestRank, next: nextRank } = getRankForRuns(highScore);
+        startRankCard.style.setProperty("--rank-color", bestRank.color);
+        startRankEmblem.innerHTML = getRankIconSvg(bestRank.icon);
+        startRankEyebrow.textContent = highScore > 0 ? "Best Rank" : "Starter Rank";
+        startRankName.textContent = bestRank.name;
+        startBestVal.textContent = String(highScore);
+        if (nextRank) {
+          const span = nextRank.minRuns - bestRank.minRuns;
+          const pct = Math.max(0, Math.min(100, ((highScore - bestRank.minRuns) / span) * 100));
+          const need = nextRank.minRuns - highScore;
+          startRankNext.textContent = `Next: ${nextRank.name} (+${need} run${need === 1 ? "" : "s"})`;
+          startRankBar.style.width = `${highScore > 0 ? Math.max(6, pct) : 0}%`;
+        } else {
+          startRankNext.textContent = `${bestRank.tagline} • Max Rank!`;
+          startRankBar.style.width = "100%";
+        }
 
         wicketPips.forEach((pip, i) => {
           pip.classList.toggle("lost", i >= wicketsLeft);
@@ -1975,6 +2217,7 @@
         ballsFaced = 0;
         currentOver = 1;
         newBestAchieved = false;
+        matchStartHighScore = highScore;
         variationNoticeShown = false;
         lastMilestoneCelebrated = 0;
         isPaused = false;
@@ -2140,6 +2383,15 @@
 
       function openGameOver() {
         newBestBadge.classList.toggle("hidden", !newBestAchieved);
+
+        const runRankInfo = getRankForRuns(score);
+        const startRankInfo = getRankForRuns(matchStartHighScore);
+        const unlockedNewRank = score > 0 && runRankInfo.index > startRankInfo.index;
+        goRankPill.style.setProperty("--rank-color", runRankInfo.current.color);
+        goRankIcon.innerHTML = getRankIconSvg(runRankInfo.current.icon);
+        goRankName.textContent = `${runRankInfo.current.name} • ${score} run${score === 1 ? "" : "s"}`;
+        goNewRankTag.classList.toggle("hidden", !unlockedNewRank);
+
         goScore.textContent = String(score);
         goBest.textContent = String(highScore);
         goBalls.textContent = String(ballsFaced);
@@ -2172,7 +2424,12 @@
         ball.prevY = ball.y;
 
         // Scoring & stats
+        const prevRankInfo = getRankForRuns(score);
         score += evalResult.runs;
+        const newRankInfo = getRankForRuns(score);
+        if (newRankInfo.index > prevRankInfo.index) {
+          spawnWorldPopup(BATTER_X + 18, GROUND_Y - 166, `RANK UP: ${newRankInfo.current.name.toUpperCase()}!`, newRankInfo.current.color, 1.05);
+        }
         if (score > highScore) {
           highScore = score;
           newBestAchieved = true;

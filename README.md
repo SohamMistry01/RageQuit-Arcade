@@ -1,10 +1,11 @@
 # RAGEQUIT ARCADE 🕹️
 
-A collection of fast, lightweight, single-file browser mini games built with **HTML5 Canvas** and **vanilla JavaScript**. Zero installs, zero ads, works on both mobile and desktop, and hosted under one GitHub Pages hub.
+A collection of fast, lightweight, single-file browser mini games built with **vanilla HTML, CSS, and JavaScript** (HTML5 Canvas & pure DOM). Zero installs, zero ads, works on both mobile and desktop, and hosted under one GitHub Pages hub.
 
 **Play live:** https://sohammistry01.github.io/RageQuit-Arcade/
 - **Flappy Bird:** https://sohammistry01.github.io/RageQuit-Arcade/flappy_bird/
 - **Cricket Sapiens:** https://sohammistry01.github.io/RageQuit-Arcade/cricket_sapiens/
+- **MindStorm Math:** https://sohammistry01.github.io/RageQuit-Arcade/mindstorm_math/
 
 ---
 
@@ -32,7 +33,7 @@ A polished, shape-rendered Flappy Bird clone with smooth physics, progressive ra
 > **Live Skin Preview:** Tap any locked skin on the Ready or Game Over screen to open a **2.15× animated preview card** showing the live flapping bird and your unlock progress (`Best X / Y`).
 
 #### Run Ranks
-Every run is ranked on the Game Over card, and your **best score rank** is displayed on both the Flappy Bird title screen and the RAGEQUIT ARCADE hub.
+Every run is ranked on the Game Over card, and your **best score rank** is displayed on both the Flappy Bird title screen and inside its cartridge on the RAGEQUIT ARCADE hub.
 
 | Score | Rank | Badge |
 |---|---|---|
@@ -57,7 +58,7 @@ A side-view cricket batting game where a human batter (**Boy** or **Girl**) face
 | Switch Batter Avatar | **Boy / Girl** button | **Boy / Girl** button |
 | Toggle Sound | Speaker button | Speaker button |
 | Restart Match | **Restart** button | **Restart** button |
-| Return to Arcade Hub | **Home** button (HUD / Pause / Game Over) | **Home** button (HUD / Pause / Game Over) |
+| Return to Arcade Hub | **Home** button (Launch / HUD / Pause / Game Over) | **Home** button (Launch / HUD / Pause / Game Over) |
 
 #### Timing & Scoring
 Each delivery's exact arrival time at the bat's hitting point is compared against `swing start + bat travel time` (`85 ms`), displaying **Early**, **Late**, or **Perfect** with the error in milliseconds and a visual timing gauge:
@@ -88,6 +89,64 @@ Each delivery's exact arrival time at the bat's hitting point is compared agains
   - **Every 50 runs (`50`, `150`, `250`, …):** `68` tumbling confetti ribbons, firework rings, golden sky glow, crowd jump, fanfare, and milestone banner.
   - **Centuries (`100`, `200`, `300`, …):** Grand celebration with **`220` confetti ribbons & golden stars** launched in **3 staggered cannon waves**, `5` firework rings, stronger glow & shake, and a longer brassy fanfare.
 
+#### Run Ranks
+Your **best rank** appears on the Cricket Sapiens launch screen (with progress bar to the next tier) and inside its cartridge on the RAGEQUIT ARCADE hub. Crossing a new tier mid-innings triggers a floating `RANK UP` popup and a `NEW RANK!` tag on Game Over.
+
+| Runs | Rank |
+|---|---|
+| 0 – 24 | **Gully Rookie** |
+| 25 – 74 | **Crease Crusher** |
+| 75 – 149 | **Boundary Beast** |
+| 150 – 299 | **Pitch Dominator** |
+| 300 – 599 | **Stadium Titan** |
+| 600+ | **Sapiens GOAT** |
+
+---
+
+### 3. MindStorm Math (`mindstorm_math/index.html`)
+A fast-paced arithmetic blitz built with pure DOM elements (no Canvas, libraries, or external assets). Answer one `+`, `−`, `×`, or `÷` problem at a time against a strict `10.0s` clock—one wrong answer or timeout ends your streak.
+
+#### Controls
+| Action | Desktop | Mobile |
+|---|---|---|
+| Enter digits | `0–9` keys or on-screen keypad | On-screen `4×3` keypad (no native keyboard) |
+| Delete last digit | `Backspace` or `⌫` button | `⌫` button |
+| Clear input | `Delete` key | — |
+| Submit answer | `Enter` key or **Enter** button | **Enter** button (submit only on Enter) |
+| Toggle Sound | Speaker button | Speaker button |
+| Return to Arcade Hub | **Home** button (Launch / HUD / Game Over) | **Home** button (Launch / HUD / Game Over) |
+
+#### Difficulty Progression (Levels Up Every 10 Questions)
+All answers are guaranteed **whole, non-negative integers**; division is always exact (zero remainder, never divides by zero); and the same question (including commutative `+` / `×` pairs) never repeats back-to-back.
+
+| Level | Streak | `+` and `−` Range | `×` and `÷` Tables |
+|---|---|---|---|
+| **Level 1** | `0 – 9` | `1 – 20` | Up to `5` (`1–5 × 1–10`) |
+| **Level 2** | `10 – 19` | `1 – 50` | Up to `10` (`2–10 × 2–10`) |
+| **Level 3** | `20 – 29` | `1 – 200` | Up to `12` (`2–12 × 2–12`) |
+| **Level 4+** | `30+` | Grows gradually (`+100` max per level, rising min) | Expands gradually (`+2` / `+1` per level) |
+
+#### Level Ranks
+Your **best rank** is shown on the MindStorm Math launch screen (with emblem, progress bar, and streak needed for the next rank) and inside its cartridge on the RAGEQUIT ARCADE hub.
+
+| Level | Streak | Rank |
+|---|---|---|
+| **Lv 1** | `0+` | **Spark Starter** |
+| **Lv 2** | `10+` | **Bolt Chaser** |
+| **Lv 3** | `20+` | **Pulse Runner** |
+| **Lv 4** | `30+` | **Circuit Surge** |
+| **Lv 5** | `40+` | **Thunder Mind** |
+| **Lv 6** | `50+` | **Storm Breaker** |
+| **Lv 7** | `60+` | **Apex Calculator** |
+| **Lv 8** | `70+` | **Vortex Genius** |
+| **Lv 9** | `80+` | **Quantum Overlord** |
+| **Lv 10+** | `90+` | **Stormborn Legend** *(Max)* |
+
+#### Feedback & End Screen
+- **Brief green flash** (`240 ms`) with `+1` popup on each correct answer, plus a **Level Up!** banner (`950 ms`) every 10 questions showing the unlocked rank and new ranges—**neither eats into the next question's `10.0s` timer**.
+- Empty `Enter` shakes the card gently instead of ending the game.
+- **Game Over** displays whether you missed or timed out, final streak, best streak, level & rank achieved (`NEW BEST!` / `NEW RANK!` when earned), the missed question with its correct answer (and your submitted answer on a wrong guess), and **Play Again** (with a `380 ms` Enter guard).
+
 ---
 
 ## 🌐 Landing Page Hub (`index.html`)
@@ -95,7 +154,8 @@ Each delivery's exact arrival time at the bat's hitting point is compared agains
 - Fonts: **Press Start 2P**, **VT323**, and **Chakra Petch** (loaded via Google Fonts with safe monospace/system fallbacks).
 - Perspective horizon grid, subtle CRT scanlines, scrolling marquee ticker, and floating geometric doodles (with `prefers-reduced-motion` support).
 - Interactive **`+ INSERT COIN`** button with a synthesized Web Audio coin chime, floating popups, and rotating quips.
-- Live **Cabinet Status Bar** showing `GAMES: 02` and pulling your saved Flappy Bird rank & best score from `localStorage` (defaults to `FRESH MEAT`), plus a saved `BEST X ★` badge on the **Cricket Sapiens** cartridge (`CART #002`).
+- Live **Cabinet Status Bar** showing `GAMES: 03` and `CREDITS: 00`.
+- **Clean game cartridges** (`CART #001` Flappy Bird, `CART #002` Cricket Sapiens, `CART #003` MindStorm Math), each displaying its own **individual color-coded Rank & Best strip** fetched from `localStorage` (`NEWBIE` / `GULLY ROOKIE` / `SPARK STARTER` before your first score).
 - Includes a **Mystery Cabinet** teaser card ready to be replaced as new games are added.
 
 ---
@@ -109,8 +169,10 @@ Vibe-Coded Games/
 ├── README.md               # Project & game documentation
 ├── flappy_bird/
 │   └── index.html          # Single-file Flappy Bird game (Canvas + vanilla JS)
-└── cricket_sapiens/
-    └── index.html          # Single-file Cricket Sapiens game (Canvas + vanilla JS)
+├── cricket_sapiens/
+│   └── index.html          # Single-file Cricket Sapiens game (Canvas + vanilla JS)
+└── mindstorm_math/
+    └── index.html          # Single-file MindStorm Math game (DOM + CSS + vanilla JS)
 ```
 
 ---
@@ -134,16 +196,24 @@ Vibe-Coded Games/
 - **Responsive desktop & mobile portrait layout** — DPR-aware `960 × 540` side view on desktop/landscape; tighter `860 px` active playfield framing on portrait phones with a 2-tier broadcast HUD scoreboard, crisp screen-space feedback/milestone banners, visual ball boost (`1.28×` on narrow screens), stylized floodlights, dashed 30-yard oval, and a canvas-rendered bottom dock showing per-ball over badges, a pulsing `TAP ANYWHERE TO SWING` cue, and timing legend.
 - **Procedural Web Audio** — synthesized swing whoosh, pitch bounce, timing-scaled bat knocks, timber stump rattle, new-over chime, and 50-run / century fanfares, all wrapped in `try/catch`.
 
+### MindStorm Math Architecture
+- **100% self-contained single HTML file** — normal DOM elements only (no `<canvas>`, no `<input>` / `<textarea>`, zero external libraries, fonts, images, or audio files), with an inline SVG data-URI favicon and SVG rank emblems.
+- **Timestamp-based `10.0s` timer** — shrinking GPU-composited bar (`transform: scaleX(...)`) and numeric countdown driven by `performance.now()` deadlines rather than counting intervals, turning amber at `≤ 5s` and pulsing red in the final `3s`. Submissions are checked against the deadline timestamp, and feedback pauses never consume the next question's timer.
+- **Zero-scroll responsive layout** — fits inside `100dvh` using flexbox/grid and `clamp()` sizing with `touch-action: manipulation` (no double-tap zoom), keypad buttons at least `48px` tall, fast `pointerdown` handling, and a **side-by-side** question + keypad layout on short landscape screens (`@media (orientation: landscape) and (max-height: 540px)`).
+- **Procedural Web Audio** — synthesized tap, correct, level-up, and wrong/timeout cues, safely wrapped in `try/catch`.
+
 ### Local Persistence (`localStorage`)
 Progress is stored locally per browser/origin (no backend required):
 
 | Key | Purpose |
 |---|---|
-| `flappy_bird_high_score_v1` | Flappy Bird saved best score (drives skin unlocks & hub rank display) |
+| `flappy_bird_high_score_v1` | Flappy Bird saved best score (drives skin unlocks & cartridge rank) |
 | `flappy_bird_skin_v1` | Flappy Bird last equipped unlocked bird skin (`yellow`, `red`, `blue`, `galaxy`) |
-| `cricket_sapiens_high_score_v1` | Cricket Sapiens saved best score (also shown on the arcade hub card) |
+| `cricket_sapiens_high_score_v1` | Cricket Sapiens saved best score (drives launch & cartridge rank) |
 | `cricket_sapiens_avatar_v1` | Cricket Sapiens selected human batter avatar (`boy`, `girl`) |
 | `cricket_sapiens_muted_v1` | Cricket Sapiens sound mute preference (`0` / `1`) |
+| `mindstorm_math_best_streak_v1` | MindStorm Math saved best streak (drives launch & cartridge rank) |
+| `mindstorm_math_muted_v1` | MindStorm Math sound mute preference (`0` / `1`) |
 
 > **Note:** High scores and unlocked skins stay on the current browser and origin. Clearing site data, using Incognito mode, switching browsers/devices, or moving between URLs (`file://` vs `http://localhost` vs GitHub Pages) starts with a fresh `0`.
 
@@ -161,6 +231,8 @@ GitHub Pages hosts **one site per repository**, with every game served from its 
 
 - **Arcade Hub:** https://sohammistry01.github.io/RageQuit-Arcade/
 - **Flappy Bird:** https://sohammistry01.github.io/RageQuit-Arcade/flappy_bird/
+- **Cricket Sapiens:** https://sohammistry01.github.io/RageQuit-Arcade/cricket_sapiens/
+- **MindStorm Math:** https://sohammistry01.github.io/RageQuit-Arcade/mindstorm_math/
 
 ### Steps
 1. Push this folder to a **public** GitHub repository (GitHub Free requires public repos for Pages).
