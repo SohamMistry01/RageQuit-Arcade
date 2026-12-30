@@ -233,7 +233,7 @@
     .alert-toast {
       position: absolute;
       left: 50%;
-      top: 34px;
+      top: 12px;
       transform: translateX(-50%);
       z-index: 20;
       padding: 5px 10px;
@@ -276,7 +276,7 @@
     }
 
     /* ============================================================
-       9:16 MAZE STAGE
+       9:16 MAZE STAGE (PC full fit / Mobile scrolling camera)
        ============================================================ */
     .stage-wrap {
       position: relative;
@@ -286,6 +286,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
     }
 
     .maze-frame {
@@ -301,9 +302,49 @@
     }
 
     @media (max-aspect-ratio: 15 / 27) {
-      .maze-frame {
+      body:not(.mobile-mode) .maze-frame {
         height: auto;
         width: 100%;
+      }
+    }
+
+    /* Mobile: fill available middle viewport without forcing 15:27 shrink */
+    body.mobile-mode .app {
+      padding:
+        max(6px, env(safe-area-inset-top))
+        max(6px, env(safe-area-inset-right))
+        max(6px, env(safe-area-inset-bottom))
+        max(6px, env(safe-area-inset-left));
+      gap: 5px;
+    }
+
+    body.mobile-mode .stage-wrap {
+      flex-direction: column;
+      align-items: center;
+      justify-content: stretch;
+      gap: 6px;
+    }
+
+    body.mobile-mode .maze-frame {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+      aspect-ratio: auto;
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      body.mobile-mode .stage-wrap {
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: center;
+      }
+      body.mobile-mode .maze-frame {
+        flex: 1 1 auto;
+        max-width: none;
+        height: 100%;
+        width: auto;
       }
     }
 
@@ -317,77 +358,215 @@
     }
 
     /* ============================================================
-       TRANSPARENT MOBILE D-PAD OVERLAY
+       DEDICATED BOTTOM JOYSTICK DOCK (MOBILE ONLY — NEVER ON PC)
        ============================================================ */
-    .dpad {
-      position: absolute;
-      left: 50%;
-      bottom: 10px;
-      transform: translateX(-50%);
-      z-index: 12;
-      display: grid;
-      grid-template-columns: repeat(3, 52px);
-      grid-template-rows: repeat(3, 46px);
+    .joystick-dock {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      flex: 0 0 clamp(128px, 19.5vh, 166px);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
       gap: 4px;
+      padding: 6px 12px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(56, 232, 255, 0.08) 0%, transparent 65%),
+        var(--panel-dark);
+      border: 2px solid var(--border);
+      box-shadow: inset 0 2px 0 rgba(100, 122, 166, 0.25), 0 0 0 2px #05070c;
+      position: relative;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body.mobile-mode .joystick-dock:not(.hidden) {
+      display: flex;
+    }
+
+    .joystick-dock.disabled {
+      opacity: 0.45;
       pointer-events: none;
     }
 
-    .dpad.hidden {
-      display: none;
+    @media (orientation: landscape) and (max-height: 540px) {
+      .joystick-dock {
+        flex: 0 0 clamp(132px, 24vw, 168px);
+        width: auto;
+        height: 100%;
+        max-width: none;
+        padding: 8px;
+      }
     }
 
-    .dpad-btn {
-      appearance: none;
-      pointer-events: auto;
+    .joystick-base {
+      position: relative;
+      width: clamp(102px, 15.5vh, 128px);
+      height: clamp(102px, 15.5vh, 128px);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(35, 49, 74, 0.92) 0%, rgba(15, 22, 34, 0.96) 72%);
+      border: 3px solid var(--border-hi);
+      box-shadow:
+        inset 0 0 18px rgba(0, 0, 0, 0.72),
+        0 0 0 3px #05070c,
+        0 4px 14px rgba(0, 0, 0, 0.5);
+      touch-action: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(20, 29, 46, 0.34);
-      border: 2px solid rgba(200, 224, 255, 0.42);
-      color: rgba(255, 255, 255, 0.85);
-      font-family: var(--font-px);
-      font-size: 18px;
+    }
+
+    .joystick-base::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(147, 166, 200, 0.28);
+      pointer-events: none;
+    }
+
+    .joy-dir {
+      position: absolute;
+      font-size: 13px;
       font-weight: 900;
-      cursor: pointer;
-      backdrop-filter: blur(1px);
-      -webkit-backdrop-filter: blur(1px);
-      touch-action: none;
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      line-height: 1;
+      color: rgba(180, 205, 240, 0.45);
+      pointer-events: none;
+      transition: color 0.08s ease, transform 0.08s ease, text-shadow 0.08s ease;
     }
 
-    .dpad-btn.active,
-    .dpad-btn:active {
-      background: rgba(56, 232, 255, 0.34);
-      border-color: rgba(56, 232, 255, 0.92);
-      color: #ffffff;
+    .joy-dir.up    { top: 6px;    left: 50%; transform: translateX(-50%); }
+    .joy-dir.down  { bottom: 6px; left: 50%; transform: translateX(-50%); }
+    .joy-dir.left  { left: 7px;   top: 50%;  transform: translateY(-50%); }
+    .joy-dir.right { right: 7px;  top: 50%;  transform: translateY(-50%); }
+
+    .joy-dir.active {
+      color: var(--cyan);
+      text-shadow: 0 0 8px rgba(56, 232, 255, 0.95);
     }
 
-    .dpad-up    { grid-column: 2; grid-row: 1; }
-    .dpad-left  { grid-column: 1; grid-row: 2; }
-    .dpad-right { grid-column: 3; grid-row: 2; }
-    .dpad-down  { grid-column: 2; grid-row: 3; }
+    .joy-dir.up.active    { transform: translateX(-50%) scale(1.22); }
+    .joy-dir.down.active  { transform: translateX(-50%) scale(1.22); }
+    .joy-dir.left.active  { transform: translateY(-50%) scale(1.22); }
+    .joy-dir.right.active { transform: translateY(-50%) scale(1.22); }
 
-    /* Show D-pad prominently on touch/narrow viewports, subtly toggleable/usable on desktop too */
-    @media (hover: hover) and (pointer: fine) and (min-width: 780px) {
-      .dpad {
-        opacity: 0.42;
-        transition: opacity 0.15s ease;
+    .joystick-knob {
+      position: relative;
+      z-index: 2;
+      width: clamp(44px, 6.8vh, 54px);
+      height: clamp(44px, 6.8vh, 54px);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 34% 30%, #99f6ff 0%, #38e8ff 26%, #0ea5c6 72%, #0a586d 100%);
+      border: 3px solid #05070c;
+      box-shadow:
+        0 0 0 2px rgba(216, 255, 255, 0.35),
+        0 5px 12px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.08s ease-out;
+    }
+
+    .joystick-base.dragging .joystick-knob {
+      transition: none;
+      box-shadow:
+        0 0 0 2px rgba(216, 255, 255, 0.72),
+        0 0 14px rgba(56, 232, 255, 0.55),
+        0 5px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    .joystick-hint {
+      position: absolute;
+      bottom: 4px;
+      right: 9px;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(147, 166, 200, 0.52);
+      pointer-events: none;
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      .joystick-hint {
+        position: static;
+        text-align: center;
       }
-      .dpad:hover {
-        opacity: 0.88;
+      .joystick-base {
+        width: clamp(96px, 28vh, 118px);
+        height: clamp(96px, 28vh, 118px);
+      }
+      .joystick-knob {
+        width: 42px;
+        height: 42px;
       }
     }
 
-    @media (max-height: 640px) {
-      .dpad {
-        grid-template-columns: repeat(3, 46px);
-        grid-template-rows: repeat(3, 40px);
-        bottom: 6px;
-        gap: 3px;
-      }
-      .dpad-btn {
-        font-size: 15px;
-      }
+    /* ============================================================
+       PRE-WAVE 5s COUNTDOWN (TRANSLUCENT SO FULL MAZE IS CLEAR!)
+       ============================================================ */
+    .countdown-hud {
+      position: absolute;
+      inset: 0;
+      z-index: 21;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      gap: 4px;
+    }
+
+    .countdown-hud.hidden {
+      display: none;
+    }
+
+    .countdown-pill {
+      padding: 4px 10px;
+      background: rgba(12, 18, 30, 0.86);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 0 2px #05070c;
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      text-shadow: 1px 1px 0 #05070c;
+    }
+
+    .countdown-num {
+      font-size: clamp(56px, 15vw, 84px);
+      font-weight: 900;
+      line-height: 0.95;
+      color: var(--gold);
+      text-shadow:
+        0 0 18px rgba(255, 216, 74, 0.55),
+        4px 4px 0 #05070c,
+        -2px -2px 0 #05070c,
+        2px -2px 0 #05070c,
+        -2px 2px 0 #05070c;
+      opacity: 0.92;
+      animation: cdPop 0.95s ease-out;
+    }
+
+    .countdown-hint {
+      padding: 3px 9px;
+      background: rgba(12, 18, 30, 0.82);
+      border: 1.5px solid rgba(255, 216, 74, 0.65);
+      color: #f8fafc;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    @keyframes cdPop {
+      0% { transform: scale(1.28); opacity: 1; }
+      35% { transform: scale(0.98); opacity: 0.94; }
+      100% { transform: scale(0.92); opacity: 0.84; }
     }
 
     /* ============================================================
@@ -681,7 +860,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .status-chip.rage { animation: none; }
+      .status-chip.rage,
+      .countdown-num { animation: none; }
     }
   </style>
 </head>
@@ -742,23 +922,22 @@
       <span class="status-chip" id="timerChip">TIME: 100s</span>
     </div>
 
-    <!-- 9:16 MAZE STAGE -->
+    <!-- 9:16 MAZE STAGE (PC: full fit / Mobile: scrolling maze + dedicated joystick dock) -->
     <div class="stage-wrap">
       <div class="maze-frame" id="mazeFrame">
         <canvas id="gameCanvas" width="360" height="648" aria-label="Zombiescape pixel maze"></canvas>
 
-        <!-- Non-blocking alert toast for 60s / 30s / 10s / wave cleared of zombies -->
+        <!-- Non-blocking alert toast for 60s / 30s / 10s / GO / wave cleared of zombies -->
         <div class="alert-toast hidden" id="alertToast" role="status" aria-live="polite"></div>
 
-        <!-- Transparent Mobile D-Pad -->
-        <div class="dpad hidden" id="dpad" role="group" aria-label="Directional movement controls">
-          <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Move up">&#9650;</button>
-          <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Move left">&#9664;</button>
-          <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Move right">&#9654;</button>
-          <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Move down">&#9660;</button>
+        <!-- Pre-wave 5s translucent countdown (keeps full maze visible!) -->
+        <div class="countdown-hud hidden" id="countdownHud" role="status" aria-live="assertive">
+          <div class="countdown-pill" id="countdownPill">WAVE 1 &bull; 2 ZOMBIES</div>
+          <div class="countdown-num" id="countdownNum">5</div>
+          <div class="countdown-hint" id="countdownHint">STUDY THE MAZE!</div>
         </div>
 
-        <!-- Wave Clear / Start Banner -->
+        <!-- Wave Clear Banner -->
         <div class="wave-banner hidden" id="waveBanner" role="status" aria-live="polite">
           <div class="wb-top" id="wbTop">WAVE 1 CLEARED!</div>
           <div class="wb-main" id="wbMain">+10 BONUS</div>
@@ -796,7 +975,8 @@
               <div>&#9658; <span class="warn">Sword twist:</span> equips auto &amp; slices <strong>1 zombie in front</strong>, but <strong>doubles zombie speed!</strong></div>
               <div>&#9658; Escape before the timer ends: <strong>100s</strong> (W1–5), <strong>120s</strong> (W6–7), <strong>150s</strong> (W8–9), <strong>180s</strong> (W10).</div>
               <div>&#9658; <strong>Heart lifelines</strong> spawn randomly every 10s for 5s while zombies remain (max 5).</div>
-              <div>&#9658; Move: <strong>Arrows / WASD</strong> or on-screen D-pad.</div>
+              <div>&#9658; Every wave starts with a <strong>5s countdown</strong> — memorize the maze on mobile before zooming in!</div>
+              <div>&#9658; Move: <strong>Arrows / WASD</strong> (PC) or bottom <strong>Joystick</strong> (mobile).</div>
             </div>
 
             <div class="rank-box" id="startRankBox">
@@ -875,6 +1055,18 @@
           </div>
         </section>
       </div>
+
+      <!-- Dedicated Mobile Joystick Area (completely below maze; hidden on PC) -->
+      <div class="joystick-dock hidden" id="joystickDock" aria-label="Touch joystick movement control">
+        <div class="joystick-base" id="joystickBase">
+          <span class="joy-dir up" id="joyDirUp" aria-hidden="true">&#9650;</span>
+          <span class="joy-dir left" id="joyDirLeft" aria-hidden="true">&#9664;</span>
+          <span class="joy-dir right" id="joyDirRight" aria-hidden="true">&#9654;</span>
+          <span class="joy-dir down" id="joyDirDown" aria-hidden="true">&#9660;</span>
+          <div class="joystick-knob" id="joystickKnob"></div>
+        </div>
+        <span class="joystick-hint">SLIDE TO MOVE</span>
+      </div>
     </div>
   </main>
 
@@ -915,14 +1107,25 @@
       const SWORD_COOLDOWN = 0.28;           // seconds between single-target strikes
       const SWORD_SLASH_VISUAL_TIME = 0.20;  // slash arc render duration
 
-      // Waves, escape timers & lifelines
+      // Waves, countdown, escape timers & lifelines
       const MAX_WAVES = 10;                  // Wave 1 = 2 zombies ... Wave 10 = 11 zombies
+      const PRE_WAVE_COUNTDOWN_SEC = 5;      // 5s preview before every wave (PC & mobile)
       const WAVE_TIME_ALERTS = [60, 30, 10]; // alert thresholds in seconds remaining
       const STARTING_LIVES = 1;
       const MAX_LIVES = 5;
       const HEART_INTERVAL_SEC = 10;         // appears every 10 seconds while zombies are alive
       const HEART_LIFETIME_SEC = 5;          // stays visible for just 5 seconds (no timer shown!)
       const WAVE_BANNER_DURATION = 1.45;
+
+      // Mobile scrolling camera tuning (bigger crisp sprites + zoomed chase suspense!)
+      const MOBILE_VISIBLE_COLS = 10.5;      // ~36px tiles on 390px phones (+60% larger!)
+      const MOBILE_MAX_VISIBLE_ROWS = 16.5;  // keeps sprites readable on tall phones
+      const MOBILE_MIN_VISIBLE_ROWS = 9.5;   // keeps enough vertical view on short/landscape screens
+      const MOBILE_CAM_LOOKAHEAD_Y = 0.56;   // show slightly more ahead toward top EXIT
+      const CAM_ZOOM_TRANSITION_SEC = 0.48;  // smooth ease-out zoom when countdown ends
+      const JOY_DEADZONE_RATIO = 0.16;       // thumb deadzone relative to ring radius
+      const JOY_HYSTERESIS = 1.14;           // prevents diagonal flicker on rapid slides
+      const JOY_MAX_TRAVEL_RATIO = 0.62;     // knob travel inside joystick base
 
       function getWaveTimeLimit(waveNum) {
         if (waveNum >= 10) return 180;       // Wave 10: 180s
@@ -1186,6 +1389,14 @@
             tone("triangle", 523, 659, 0.09, 0.09, 0);
             tone("triangle", 784, 1046, 0.16, 0.1, 0.08);
           },
+          countdownTick(sec) {
+            const f = sec <= 1 ? 660 : sec === 2 ? 523 : 440;
+            tone("triangle", f, f * 0.94, 0.09, sec <= 3 ? 0.09 : 0.06, 0);
+          },
+          waveGo() {
+            tone("square", 523, 659, 0.08, 0.09, 0);
+            tone("square", 784, 1046, 0.16, 0.1, 0.06);
+          },
           hurt() {
             tone("sawtooth", 220, 72, 0.24, 0.14);
             tone("square", 130, 58, 0.22, 0.08, 0.05);
@@ -1413,6 +1624,7 @@
       // 5. DOM REFERENCES & PERSISTENCE
       // ============================================================
       const canvas = document.getElementById("gameCanvas");
+      const mazeFrame = document.getElementById("mazeFrame");
       const ctx = canvas.getContext("2d");
       ctx.imageSmoothingEnabled = false;
 
@@ -1423,11 +1635,24 @@
       const swordChip = document.getElementById("swordChip");
       const timerChip = document.getElementById("timerChip");
       const alertToast = document.getElementById("alertToast");
+      const countdownHud = document.getElementById("countdownHud");
+      const countdownPill = document.getElementById("countdownPill");
+      const countdownNum = document.getElementById("countdownNum");
+      const countdownHint = document.getElementById("countdownHint");
       const muteBtn = document.getElementById("muteBtn");
       const soundOnIcon = document.getElementById("soundOnIcon");
       const soundOffIcon = document.getElementById("soundOffIcon");
       const pauseBtn = document.getElementById("pauseBtn");
-      const dpad = document.getElementById("dpad");
+
+      const joystickDock = document.getElementById("joystickDock");
+      const joystickBase = document.getElementById("joystickBase");
+      const joystickKnob = document.getElementById("joystickKnob");
+      const joyDirEls = {
+        up: document.getElementById("joyDirUp"),
+        down: document.getElementById("joyDirDown"),
+        left: document.getElementById("joyDirLeft"),
+        right: document.getElementById("joyDirRight"),
+      };
 
       const waveBanner = document.getElementById("waveBanner");
       const wbTop = document.getElementById("wbTop");
@@ -1507,6 +1732,7 @@
       // ============================================================
       const MODE = {
         TITLE: "title",
+        COUNTDOWN: "countdown",
         PLAYING: "playing",
         WAVE_CLEAR: "wave_clear",
         PAUSED: "paused",
@@ -1515,6 +1741,7 @@
       };
 
       let mode = MODE.TITLE;
+      let pausedFromMode = MODE.PLAYING;
       let grid = generateMaze();
       let distToPlayer = computeBfsDistances(grid, ENTRY_COL, ENTRY_ROW);
       let lastDistPlayerTile = "";
@@ -1531,11 +1758,23 @@
       let alertedMarks = new Set();
       let alertToastTimer = 0;
       let nextHeartSpawnSec = HEART_INTERVAL_SEC;
+      let countdownRemaining = 0;
+      let lastCountdownWhole = 0;
       let waveBannerTimer = 0;
       let hitStopTimer = 0;
       let screenShake = 0;
       let animTime = 0;
       let pendingNextWave = false;
+
+      // Mobile mode & dynamic camera state
+      let isMobileMode = false;
+      let viewW = CANVAS_W;
+      let viewH = CANVAS_H;
+      let canvasDpr = 1;
+      let camZoomBlend = 0;      // 0 = full maze preview, 1 = zoomed mobile follow camera
+      let camOffsetX = 0;
+      let camOffsetY = 0;
+      let camInitialized = false;
 
       // Snapshot at start of each wave so "Restart Current Wave" is 100% fair
       let waveStartSnapshot = null;
@@ -1559,8 +1798,11 @@
       let particles = [];     // pixel particles
       let popups = [];        // floating pixel text popups
 
-      // Active directional input stack (supports simultaneous holds & snappy turns)
+      // Active directional input stack (keyboard + mobile joystick)
       const heldDirs = [];
+      let joyPointerId = null;
+      let joyActiveDir = null;
+
       function pushDir(dir) {
         if (!DIRS[dir]) return;
         const idx = heldDirs.indexOf(dir);
@@ -1571,9 +1813,140 @@
         const idx = heldDirs.indexOf(dir);
         if (idx !== -1) heldDirs.splice(idx, 1);
       }
+      function highlightJoyDir(dir) {
+        Object.keys(joyDirEls).forEach((k) => {
+          if (joyDirEls[k]) joyDirEls[k].classList.toggle("active", k === dir);
+        });
+      }
+      function resetJoystickVisual() {
+        joyPointerId = null;
+        if (joyActiveDir) {
+          releaseDir(joyActiveDir);
+          joyActiveDir = null;
+        }
+        highlightJoyDir(null);
+        if (joystickBase) joystickBase.classList.remove("dragging");
+        if (joystickKnob) joystickKnob.style.transform = "translate3d(0px, 0px, 0px)";
+      }
       function clearDirs() {
         heldDirs.length = 0;
-        document.querySelectorAll(".dpad-btn").forEach((b) => b.classList.remove("active"));
+        resetJoystickVisual();
+      }
+
+      // Responsive PC vs Mobile layout detection (mobile = touch device OR narrow viewport)
+      function detectMobileMode() {
+        const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        const noHover = window.matchMedia && window.matchMedia("(hover: none)").matches;
+        const narrow = window.innerWidth <= 768;
+        return Boolean(coarse || noHover || narrow);
+      }
+
+      function updateLayoutMode() {
+        const nextMobile = detectMobileMode();
+        if (nextMobile !== isMobileMode) {
+          isMobileMode = nextMobile;
+          document.body.classList.toggle("mobile-mode", isMobileMode);
+          if (!isMobileMode) {
+            resetJoystickVisual();
+          }
+          camInitialized = false;
+        }
+        if (countdownHint) {
+          countdownHint.textContent = isMobileMode ? "STUDY THE MAZE!" : "GET READY!";
+        }
+        syncHud();
+      }
+
+      function ensureCanvasResolution() {
+        if (!isMobileMode) {
+          if (canvas.width !== CANVAS_W || canvas.height !== CANVAS_H) {
+            canvas.width = CANVAS_W;
+            canvas.height = CANVAS_H;
+          }
+          viewW = CANVAS_W;
+          viewH = CANVAS_H;
+          canvasDpr = 1;
+          ctx.imageSmoothingEnabled = false;
+          return;
+        }
+        const rect = mazeFrame.getBoundingClientRect();
+        const w = Math.max(120, Math.round(rect.width));
+        const h = Math.max(120, Math.round(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const bw = Math.round(w * dpr);
+        const bh = Math.round(h * dpr);
+        if (canvas.width !== bw || canvas.height !== bh) {
+          canvas.width = bw;
+          canvas.height = bh;
+          camInitialized = false;
+        }
+        viewW = w;
+        viewH = h;
+        canvasDpr = dpr;
+        ctx.imageSmoothingEnabled = false;
+      }
+
+      function computeFullMazeCamera() {
+        const scale = Math.min(viewW / CANVAS_W, viewH / CANVAS_H);
+        const offsetX = (viewW - CANVAS_W * scale) * 0.5;
+        const offsetY = (viewH - CANVAS_H * scale) * 0.5;
+        return { scale, offsetX, offsetY };
+      }
+
+      function computeMobileFollowCamera() {
+        const fullScale = Math.min(viewW / CANVAS_W, viewH / CANVAS_H);
+        const desiredTileW = viewW / MOBILE_VISIBLE_COLS;
+        const minTileForRows = viewH / MOBILE_MAX_VISIBLE_ROWS;
+        const maxTileForRows = viewH / MOBILE_MIN_VISIBLE_ROWS;
+
+        let scale = Math.max(desiredTileW / TILE, minTileForRows / TILE);
+        scale = Math.min(scale, maxTileForRows / TILE);
+        if (viewW > viewH * 1.15) {
+          scale = Math.min(scale, viewW / CANVAS_W);
+        }
+        scale = Math.max(fullScale, scale);
+
+        const scaledW = CANVAS_W * scale;
+        const scaledH = CANVAS_H * scale;
+        const px = player.x * TILE * scale;
+        const py = player.y * TILE * scale;
+
+        let targetX;
+        if (scaledW <= viewW) {
+          targetX = (viewW - scaledW) * 0.5;
+        } else {
+          targetX = viewW * 0.5 - px;
+          targetX = Math.max(viewW - scaledW, Math.min(0, targetX));
+        }
+
+        let targetY;
+        if (scaledH <= viewH) {
+          targetY = (viewH - scaledH) * 0.5;
+        } else {
+          // Slight upward lookahead so the path toward the top EXIT stays prominent
+          targetY = viewH * MOBILE_CAM_LOOKAHEAD_Y - py;
+          targetY = Math.max(viewH - scaledH, Math.min(0, targetY));
+        }
+
+        return { scale, offsetX: targetX, offsetY: targetY };
+      }
+
+      function syncCountdownUi() {
+        if (mode !== MODE.COUNTDOWN) {
+          countdownHud.classList.add("hidden");
+          return;
+        }
+        const whole = Math.max(1, Math.ceil(countdownRemaining));
+        countdownPill.textContent = `WAVE ${wave} • ${wave + 1} ZOMBIES`;
+        countdownHint.textContent = isMobileMode ? "STUDY THE MAZE!" : "GET READY!";
+        if (countdownNum.textContent !== String(whole)) {
+          countdownNum.textContent = String(whole);
+          // Re-trigger pop animation cleanly on each second tick
+          countdownNum.style.animation = "none";
+          void countdownNum.offsetWidth;
+          countdownNum.style.animation = "";
+        }
+        countdownHud.classList.remove("hidden");
       }
 
       // ============================================================
@@ -1621,9 +1994,18 @@
         soundOnIcon.style.display = muted ? "none" : "block";
         soundOffIcon.style.display = muted ? "block" : "none";
 
-        const showControls = mode === MODE.PLAYING || mode === MODE.WAVE_CLEAR;
-        pauseBtn.classList.toggle("hidden", !(mode === MODE.PLAYING || mode === MODE.PAUSED));
-        dpad.classList.toggle("hidden", !showControls);
+        const canPause = mode === MODE.PLAYING || mode === MODE.COUNTDOWN || mode === MODE.PAUSED;
+        pauseBtn.classList.toggle("hidden", !canPause);
+
+        // Mobile-only dedicated joystick dock (hidden on PC, hidden on Title/End to keep cards roomy)
+        const showDock = isMobileMode && (
+          mode === MODE.COUNTDOWN ||
+          mode === MODE.PLAYING ||
+          mode === MODE.WAVE_CLEAR ||
+          mode === MODE.PAUSED
+        );
+        joystickDock.classList.toggle("hidden", !showDock);
+        joystickDock.classList.toggle("disabled", mode === MODE.PAUSED || mode === MODE.WAVE_CLEAR);
       }
 
       function saveBestRecords(finalWavesCleared, lostAnyLife) {
@@ -1767,7 +2149,16 @@
         clearDirs();
         snapshotWaveStart();
         pendingNextWave = false;
-        mode = MODE.PLAYING;
+
+        // Pre-wave 5s countdown on BOTH PC and mobile (mobile shows whole maze preview!)
+        countdownRemaining = PRE_WAVE_COUNTDOWN_SEC;
+        lastCountdownWhole = PRE_WAVE_COUNTDOWN_SEC;
+        camZoomBlend = 0;
+        camInitialized = false;
+        waveBanner.classList.add("hidden");
+        mode = MODE.COUNTDOWN;
+        syncCountdownUi();
+        AudioFX.countdownTick(PRE_WAVE_COUNTDOWN_SEC);
         syncHud();
       }
 
@@ -1782,8 +2173,6 @@
         pauseOverlay.classList.add("hidden");
         endOverlay.classList.add("hidden");
         setupWave(1, true);
-        showWaveBanner(`WAVE 1 / ${MAX_WAVES}`, "2 ZOMBIES", `${getWaveTimeLimit(1)}s to reach the EXIT!`, 1.25);
-        AudioFX.click();
       }
 
       function restartCurrentWave() {
@@ -1801,13 +2190,13 @@
         pauseOverlay.classList.add("hidden");
         endOverlay.classList.add("hidden");
         setupWave(wave, true);
-        showWaveBanner(`WAVE ${wave} RETRY`, `${wave + 1} ZOMBIES`, "Lives & score restored to wave start", 1.15);
-        AudioFX.click();
       }
 
       function openPause() {
-        if (mode !== MODE.PLAYING) return;
+        if (mode !== MODE.PLAYING && mode !== MODE.COUNTDOWN) return;
+        pausedFromMode = mode;
         mode = MODE.PAUSED;
+        countdownHud.classList.add("hidden");
         clearDirs();
         pauseScore.textContent = String(score);
         pauseWave.textContent = `${wave}/${MAX_WAVES}`;
@@ -1818,8 +2207,9 @@
 
       function closePause() {
         if (mode !== MODE.PAUSED) return;
-        mode = MODE.PLAYING;
+        mode = pausedFromMode;
         pauseOverlay.classList.add("hidden");
+        syncCountdownUi();
         AudioFX.click();
         syncHud();
       }
@@ -2302,13 +2692,46 @@
           if (alertToastTimer <= 0) hideAlertToast();
         }
 
+        if (mode === MODE.COUNTDOWN) {
+          countdownRemaining = Math.max(0, countdownRemaining - dt);
+          const whole = Math.ceil(countdownRemaining);
+          if (countdownRemaining <= 0) {
+            mode = MODE.PLAYING;
+            lastCountdownWhole = 0;
+            countdownHud.classList.add("hidden");
+            showAlertToast(`WAVE ${wave} — GO!`, "clear", 0.9);
+            AudioFX.waveGo();
+            syncHud();
+          } else if (whole < lastCountdownWhole) {
+            lastCountdownWhole = whole;
+            syncCountdownUi();
+            AudioFX.countdownTick(whole);
+          }
+          return;
+        }
+
         if (mode !== MODE.PLAYING) return;
+
+        // Smooth camera zoom transition out of the 5s full-maze preview on mobile
+        if (isMobileMode && camZoomBlend < 1) {
+          camZoomBlend = Math.min(1, camZoomBlend + dt / CAM_ZOOM_TRANSITION_SEC);
+        } else if (!isMobileMode) {
+          camZoomBlend = 1;
+        }
 
         updateWaveAndLifelineTimers(dt);
         if (mode !== MODE.PLAYING) return;
         updatePlayer(dt);
         if (mode === MODE.PLAYING) {
           updateZombies(dt);
+        }
+
+        // Smoothly follow player every step on mobile zoomed camera
+        if (isMobileMode && camInitialized) {
+          const target = computeMobileFollowCamera();
+          const smooth = 1 - Math.exp(-14 * dt);
+          camOffsetX += (target.offsetX - camOffsetX) * smooth;
+          camOffsetY += (target.offsetY - camOffsetY) * smooth;
         }
 
         // Periodic compact HUD refresh for live countdown timer
@@ -2318,7 +2741,7 @@
       }
 
       // ============================================================
-      // 11. INPUT HANDLING (WASD / ARROWS + TRANSPARENT MOBILE D-PAD)
+      // 11. INPUT HANDLING (WASD / ARROWS ON PC + JOYSTICK ON MOBILE)
       // ============================================================
       const KEY_TO_DIR = {
         ArrowUp: "up", KeyW: "up",
@@ -2330,7 +2753,7 @@
       window.addEventListener("keydown", (e) => {
         const dir = KEY_TO_DIR[e.code];
         if (dir) {
-          if (mode === MODE.PLAYING) {
+          if (mode === MODE.PLAYING || mode === MODE.COUNTDOWN) {
             e.preventDefault();
             AudioFX.unlock();
             pushDir(dir);
@@ -2341,7 +2764,7 @@
         if (e.repeat) return;
 
         if (e.code === "KeyP" || e.code === "Escape") {
-          if (mode === MODE.PLAYING) {
+          if (mode === MODE.PLAYING || mode === MODE.COUNTDOWN) {
             e.preventDefault();
             openPause();
           } else if (mode === MODE.PAUSED) {
@@ -2366,31 +2789,82 @@
 
       window.addEventListener("blur", clearDirs);
 
-      // Transparent mobile D-pad pointer events (multi-touch friendly!)
-      const activePointerDirs = new Map();
-      document.querySelectorAll(".dpad-btn").forEach((btn) => {
-        const dir = btn.dataset.dir;
-        btn.addEventListener("pointerdown", (e) => {
-          e.preventDefault();
-          AudioFX.unlock();
-          if (mode !== MODE.PLAYING) return;
-          activePointerDirs.set(e.pointerId, dir);
-          btn.classList.add("active");
-          pushDir(dir);
-          try { btn.setPointerCapture(e.pointerId); } catch {}
-        });
-        const endHandler = (e) => {
-          const boundDir = activePointerDirs.get(e.pointerId);
-          if (boundDir) {
-            activePointerDirs.delete(e.pointerId);
-            releaseDir(boundDir);
+      // Mobile virtual joystick pointer logic (continuous slide-to-turn, zero occlusion!)
+      function updateJoystickFromPointer(clientX, clientY) {
+        const rect = joystickBase.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        const radius = Math.max(24, rect.width * 0.5);
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+
+        // Position knob smoothly inside circular base
+        const maxTravel = radius * JOY_MAX_TRAVEL_RATIO;
+        const clampRatio = dist > maxTravel && dist > 0 ? maxTravel / dist : 1;
+        const kx = dx * clampRatio;
+        const ky = dy * clampRatio;
+        joystickKnob.style.transform = `translate3d(${kx.toFixed(1)}px, ${ky.toFixed(1)}px, 0)`;
+
+        // Map continuous thumb offset to crisp 4-way cardinal direction with hysteresis
+        const deadzone = radius * JOY_DEADZONE_RATIO;
+        let nextDir = null;
+        if (dist >= deadzone) {
+          const ax = Math.abs(dx);
+          const ay = Math.abs(dy);
+          if (joyActiveDir === "left" || joyActiveDir === "right") {
+            if (ay > ax * JOY_HYSTERESIS) {
+              nextDir = dy < 0 ? "up" : "down";
+            } else {
+              nextDir = dx < 0 ? "left" : "right";
+            }
+          } else if (joyActiveDir === "up" || joyActiveDir === "down") {
+            if (ax > ay * JOY_HYSTERESIS) {
+              nextDir = dx < 0 ? "left" : "right";
+            } else {
+              nextDir = dy < 0 ? "up" : "down";
+            }
+          } else {
+            nextDir = ax >= ay ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
           }
-          btn.classList.remove("active");
-        };
-        btn.addEventListener("pointerup", endHandler);
-        btn.addEventListener("pointercancel", endHandler);
-        btn.addEventListener("lostpointercapture", endHandler);
+        }
+
+        if (nextDir !== joyActiveDir) {
+          if (joyActiveDir) releaseDir(joyActiveDir);
+          joyActiveDir = nextDir;
+          if (joyActiveDir) pushDir(joyActiveDir);
+          highlightJoyDir(joyActiveDir);
+        }
+      }
+
+      joystickDock.addEventListener("pointerdown", (e) => {
+        if (!isMobileMode) return;
+        if (mode !== MODE.PLAYING && mode !== MODE.COUNTDOWN) return;
+        if (joyPointerId !== null) return;
+        e.preventDefault();
+        AudioFX.unlock();
+        joyPointerId = e.pointerId;
+        joystickBase.classList.add("dragging");
+        try { joystickDock.setPointerCapture(e.pointerId); } catch {}
+        updateJoystickFromPointer(e.clientX, e.clientY);
       });
+
+      joystickDock.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== joyPointerId) return;
+        e.preventDefault();
+        updateJoystickFromPointer(e.clientX, e.clientY);
+      });
+
+      function onJoystickPointerEnd(e) {
+        if (e.pointerId !== joyPointerId) return;
+        resetJoystickVisual();
+      }
+      joystickDock.addEventListener("pointerup", onJoystickPointerEnd);
+      joystickDock.addEventListener("pointercancel", onJoystickPointerEnd);
+      joystickDock.addEventListener("lostpointercapture", onJoystickPointerEnd);
+
+      window.addEventListener("resize", updateLayoutMode);
+      window.addEventListener("orientationchange", () => setTimeout(updateLayoutMode, 80));
 
       // UI buttons
       playBtn.addEventListener("click", startNewGame);
@@ -2415,6 +2889,10 @@
       // 12. PIXEL RENDERING
       // ============================================================
       function drawMaze() {
+        // Solid base prevents hairline sub-pixel seams at fractional mobile zoom scales
+        ctx.fillStyle = "#181f2c";
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
             const x = c * TILE;
@@ -2613,13 +3091,54 @@
       }
 
       function render() {
-        ctx.save();
-        if (screenShake > 0.1) {
-          ctx.translate(
-            Math.round((Math.random() * 2 - 1) * screenShake),
-            Math.round((Math.random() * 2 - 1) * screenShake)
-          );
+        ensureCanvasResolution();
+        ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+
+        // Fill outer frame seamlessly (visible as dark bars during mobile full-maze preview)
+        ctx.fillStyle = "#101520";
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        let scale = 1;
+        let ox = 0;
+        let oy = 0;
+
+        if (isMobileMode) {
+          const fullCam = computeFullMazeCamera();
+          const showFullOverview =
+            mode === MODE.COUNTDOWN ||
+            mode === MODE.TITLE ||
+            mode === MODE.GAME_OVER ||
+            mode === MODE.VICTORY;
+
+          if (showFullOverview) {
+            scale = fullCam.scale;
+            ox = fullCam.offsetX;
+            oy = fullCam.offsetY;
+            camOffsetX = ox;
+            camOffsetY = oy;
+            camInitialized = false;
+          } else {
+            const followCam = computeMobileFollowCamera();
+            if (!camInitialized) {
+              camOffsetX = followCam.offsetX;
+              camOffsetY = followCam.offsetY;
+              camInitialized = true;
+            }
+            const t = Math.max(0, Math.min(1, camZoomBlend));
+            const ease = 1 - Math.pow(1 - t, 3);
+            scale = fullCam.scale + (followCam.scale - fullCam.scale) * ease;
+            ox = fullCam.offsetX + (camOffsetX - fullCam.offsetX) * ease;
+            oy = fullCam.offsetY + (camOffsetY - fullCam.offsetY) * ease;
+          }
         }
+
+        const shakeX = screenShake > 0.1 ? (Math.random() * 2 - 1) * screenShake : 0;
+        const shakeY = screenShake > 0.1 ? (Math.random() * 2 - 1) * screenShake : 0;
+
+        ctx.save();
+        ctx.translate(Math.round(ox + shakeX), Math.round(oy + shakeY));
+        ctx.scale(scale, scale);
 
         drawMaze();
         drawSwordPickup();
@@ -2628,14 +3147,14 @@
         drawSurvivor();
         drawParticlesAndPopups();
 
-        // Subtle crimson edge pulse when sword rage doubles zombie speed OR final 10s!
+        ctx.restore();
+
+        // Screen-space crimson edge pulse when sword rage doubles zombie speed OR final 10s!
         if ((player.hasSword || waveTimeLeft <= 10) && mode === MODE.PLAYING) {
           ctx.strokeStyle = `rgba(255, 46, 84, ${0.32 + Math.sin(animTime * 9) * 0.16})`;
           ctx.lineWidth = 6;
-          ctx.strokeRect(3, 3, CANVAS_W - 6, CANVAS_H - 6);
+          ctx.strokeRect(3, 3, viewW - 6, viewH - 6);
         }
-
-        ctx.restore();
       }
 
       // ============================================================
@@ -2662,6 +3181,7 @@
       }
 
       // Boot
+      updateLayoutMode();
       syncStartRankCard();
       syncHud();
       if (window.RageQuitArcade) {
