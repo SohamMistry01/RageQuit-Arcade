@@ -1,11 +1,11 @@
 # RAGEQUIT ARCADE 🕹️
 
-A collection of fast, lightweight, single-file browser mini games built with **vanilla HTML, CSS, and JavaScript** (HTML5 Canvas & pure DOM). Zero installs, zero ads, works on both mobile and desktop, and hosted under one GitHub Pages hub.
+A collection of fast, lightweight, single-file browser mini games built with **vanilla HTML, CSS, and JavaScript** (HTML5 Canvas & pure DOM), deployed on **Vercel** with **Neon Postgres** for optional player accounts and cross-device high-score sync. Zero installs, zero ads, works on both mobile and desktop.
 
-**Play live:** https://sohammistry01.github.io/RageQuit-Arcade/
-- **Flappy Bird:** https://sohammistry01.github.io/RageQuit-Arcade/flappy_bird/
-- **Cricket Sapiens:** https://sohammistry01.github.io/RageQuit-Arcade/cricket_sapiens/
-- **MindStorm Math:** https://sohammistry01.github.io/RageQuit-Arcade/mindstorm_math/
+**Play live:** https://ragequit-arcade.vercel.app/
+- **Flappy Bird:** https://ragequit-arcade.vercel.app/flappy_bird/
+- **Cricket Sapiens:** https://ragequit-arcade.vercel.app/cricket_sapiens/
+- **MindStorm Math:** https://ragequit-arcade.vercel.app/mindstorm_math/
 
 ---
 
@@ -82,9 +82,18 @@ Each delivery's exact arrival time at the bat's hitting point is compared agains
 | **SPOREX** | Bouncing Shroom-Bot | Accordion spring bounce & mechanical pincer whip |
 
 #### Difficulty, Rules & Milestone Celebrations
-- **3 wickets per game** with persistent high score, score, balls faced, over/ball tracker, and end-of-innings breakdown (`6s`, `4s`, `Dots`, best timing).
-- **Speed ramp:** Pace rises gradually with score from `455 px/s` up to `695 px/s` with deterministic good-length bounce below `30` runs.
-- **30+ run variation:** Adds random pace variation (`-11%` to `+13%`, capped at `415–760 px/s`) and bounce profiles (**yorker**, **good length**, and **short bouncers** that can sail over the stumps for a dot ball if missed).
+- **3 wickets per game** with persistent high score, score, balls faced, per-ball **over tracker on both mobile and PC/desktop**, and end-of-innings breakdown (`6s`, `4s`, `Dots`, best timing).
+- **6-tier escalating difficulty (`DIFFICULTY_TIERS`):** Keeps the exact `0–115 ms` timing windows while ramping base pace, deceptive slower-ball contrast, length extremes (**yorker / good / short bouncers**), bowling tempo, and release-height jitter:
+
+| Runs | Base → Cap Speed | Pace Variation | Run-up / Wind-up | Length Mix (Y / G / S) | Release Jitter |
+|---|---|---|---|---|---|
+| `0 – 29` | `475 → 605 px/s` | Deterministic | `0.72s / 0.30s` | `0% / 100% / 0%` | `0 px` |
+| `30 – 79` | `605 → 720` (cap `785`) | `-14%` to `+15%` | `0.68s / 0.28s` | `25% / 50% / 25%` | `0 px` |
+| `80 – 159` | `720 → 790` (cap `860`) | `-22%` to `+19%` | `0.59s / 0.25s` | `30% / 40% / 30%` | `±6 px` |
+| `160 – 319` | `790 → 850` (cap `925`) | `-28%` to `+22%` | `0.50s / 0.21s` | `35% / 30% / 35%` | `±12 px` |
+| `320 – 639` | `850 → 915` (cap `985`) | `-32%` to `+24%` | `0.45s / 0.19s` | `38% / 24% / 38%` | `±16 px` |
+| `640+` | `925 → 985` (cap **`1,050`**) | `-36%` to `+26%` | `0.39s / 0.16s` | `42% / 16% / 42%` | `±20 px` |
+
 - **Milestone celebrations:**
   - **Every 50 runs (`50`, `150`, `250`, …):** `68` tumbling confetti ribbons, firework rings, golden sky glow, crowd jump, fanfare, and milestone banner.
   - **Centuries (`100`, `200`, `300`, …):** Grand celebration with **`220` confetti ribbons & golden stars** launched in **3 staggered cannon waves**, `5` firework rings, stronger glow & shake, and a longer brassy fanfare.
@@ -154,7 +163,7 @@ Your **best rank** is shown on the MindStorm Math launch screen (with emblem, pr
 - Fonts: **Press Start 2P**, **VT323**, and **Chakra Petch** (loaded via Google Fonts with safe monospace/system fallbacks).
 - Perspective horizon grid, subtle CRT scanlines, scrolling marquee ticker, and floating geometric doodles (with `prefers-reduced-motion` support).
 - Interactive **`+ INSERT COIN`** button with a synthesized Web Audio coin chime, floating popups, and rotating quips.
-- Live **Cabinet Status Bar** showing `GAMES: 03` and `CREDITS: 00`.
+- Live **Cabinet Status Bar** showing `GAMES: 03`, `CREDITS: 00`, `+ INSERT COIN`, and a **`LOG IN` / `@username • OUT`** account button powered by a retro **Log In / Sign Up** modal (username, password, optional email) that syncs high scores across devices.
 - **Clean game cartridges** (`CART #001` Flappy Bird, `CART #002` Cricket Sapiens, `CART #003` MindStorm Math), each displaying its own **individual color-coded Rank & Best strip** fetched from `localStorage` (`NEWBIE` / `GULLY ROOKIE` / `SPARK STARTER` before your first score).
 - Includes a **Mystery Cabinet** teaser card ready to be replaced as new games are added.
 
@@ -164,9 +173,23 @@ Your **best rank** is shown on the MindStorm Math launch screen (with emblem, pr
 
 ```text
 Vibe-Coded Games/
-├── index.html              # RAGEQUIT ARCADE landing page hub
+├── index.html              # RAGEQUIT ARCADE landing page hub + account modal
 ├── favicon.png             # 512×512 PNG favicon shared across tabs
+├── package.json            # ES module config & @neondatabase/serverless dependency
+├── .gitignore              # Ignores node_modules, .env*, .vercel, logs, editor files
 ├── README.md               # Project & game documentation
+├── api/                    # Vercel serverless functions (Neon Postgres backend)
+│   ├── signup.js           # POST /api/signup
+│   ├── login.js            # POST /api/login
+│   ├── logout.js           # POST /api/logout
+│   ├── me.js               # GET  /api/me
+│   ├── scores.js           # POST /api/scores
+│   └── _lib/               # Private shared helpers (not exposed as routes)
+│       ├── db.js           # Neon client, game allowlist, GREATEST() upserts
+│       ├── auth.js         # Salted scrypt hashing & signed HttpOnly cookies
+│       └── http.js         # JSON helpers, body cap, credential validation
+├── js/
+│   └── arcade-auth.js      # Shared client sync module (hub + all games)
 ├── flappy_bird/
 │   └── index.html          # Single-file Flappy Bird game (Canvas + vanilla JS)
 ├── cricket_sapiens/
@@ -202,8 +225,17 @@ Vibe-Coded Games/
 - **Zero-scroll responsive layout** — fits inside `100dvh` using flexbox/grid and `clamp()` sizing with `touch-action: manipulation` (no double-tap zoom), keypad buttons at least `48px` tall, fast `pointerdown` handling, and a **side-by-side** question + keypad layout on short landscape screens (`@media (orientation: landscape) and (max-height: 540px)`).
 - **Procedural Web Audio** — synthesized tap, correct, level-up, and wrong/timeout cues, safely wrapped in `try/catch`.
 
+### Accounts & Cloud High-Score Sync (Vercel + Neon Postgres)
+- **Optional accounts:** Players can play immediately as guests (`localStorage`-only), or sign up with a **username**, **password**, and **optional email** to sync high scores and ranks across devices.
+- **Database schema (2 tables in Neon):**
+  - `users` (`id`, `username` with case-insensitive unique index on `LOWER(username)`, `password_hash`, nullable `email`, `created_at`)
+  - `high_scores` (`user_id` FK, `game_id`, `best_score`, `updated_at`, primary key `(user_id, game_id)`)
+- **Security:** Passwords are hashed per user with random salt via Node's built-in `crypto.scrypt` and checked with `crypto.timingSafeEqual`. Sessions use HMAC-SHA256 signed `HttpOnly; SameSite=Lax; Secure` cookies (30-day TTL). All SQL queries use parameterized tagged templates (`@neondatabase/serverless`), and database credentials stay strictly server-side in Vercel environment variables.
+- **Score merging:** Signing in or signing up automatically merges any higher local guest scores into the account via atomic `GREATEST()` upserts. Logging out clears the cached local high-score keys so accounts stay isolated on shared devices.
+- **Graceful offline fallback:** `js/arcade-auth.js` quietly skips API calls when opened via `file://` or offline.
+
 ### Local Persistence (`localStorage`)
-Progress is stored locally per browser/origin (no backend required):
+Progress is cached locally per browser/origin and synced to Neon Postgres whenever logged in:
 
 | Key | Purpose |
 |---|---|
@@ -215,35 +247,41 @@ Progress is stored locally per browser/origin (no backend required):
 | `mindstorm_math_best_streak_v1` | MindStorm Math saved best streak (drives launch & cartridge rank) |
 | `mindstorm_math_muted_v1` | MindStorm Math sound mute preference (`0` / `1`) |
 
-> **Note:** High scores and unlocked skins stay on the current browser and origin. Clearing site data, using Incognito mode, switching browsers/devices, or moving between URLs (`file://` vs `http://localhost` vs GitHub Pages) starts with a fresh `0`.
+> **Note:** Guest progress stays on the current browser and origin. Log in via the **RAGEQUIT ARCADE** hub to carry high scores and ranks across phones, tablets, and desktops.
 
 ---
 
 ## 🚀 Running Locally
 No build step required:
-- Open `index.html` (or `flappy_bird/index.html`) directly in any modern browser.
-- Or serve the folder with any static server (e.g., VS Code **Live Server** or `python -m http.server 8000`) to test mobile layouts and keep a consistent origin for `localStorage`.
+- Open `index.html` (or any game's `index.html`) directly in a browser for guest/`localStorage` play.
+- Or serve the folder with any static server (e.g., VS Code **Live Server** or `python -m http.server 8000`) to test mobile layouts.
+- To test the `/api/*` auth and score-sync routes locally, run `vercel dev` with `DATABASE_URL` and `SESSION_SECRET` configured.
 
 ---
 
-## 🌍 GitHub Pages Deployment
-GitHub Pages hosts **one site per repository**, with every game served from its own subfolder:
+## ▲ Vercel Deployment
+The arcade is deployed on **Vercel** with **Neon Serverless Postgres** (both free tier):
 
-- **Arcade Hub:** https://sohammistry01.github.io/RageQuit-Arcade/
-- **Flappy Bird:** https://sohammistry01.github.io/RageQuit-Arcade/flappy_bird/
-- **Cricket Sapiens:** https://sohammistry01.github.io/RageQuit-Arcade/cricket_sapiens/
-- **MindStorm Math:** https://sohammistry01.github.io/RageQuit-Arcade/mindstorm_math/
+- **Arcade Hub:** https://ragequit-arcade.vercel.app/
+- **Flappy Bird:** https://ragequit-arcade.vercel.app/flappy_bird/
+- **Cricket Sapiens:** https://ragequit-arcade.vercel.app/cricket_sapiens/
+- **MindStorm Math:** https://ragequit-arcade.vercel.app/mindstorm_math/
+
+### Environment Variables
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Neon Postgres connection string (auto-injected via Vercel Storage integration) |
+| `SESSION_SECRET` | Random secret string (≥ 16 chars) used to sign session cookies |
 
 ### Steps
-1. Push this folder to a **public** GitHub repository (GitHub Free requires public repos for Pages).
-2. Open the repo's **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-4. Select branch **`main`** and folder **`/ (root)`**, then click **Save**.
-5. Wait ~1 minute for the live URL to appear.
+1. Import this repository into Vercel with **Framework Preset: Other**, **Root Directory: `./`**, and default empty build/output settings.
+2. In Vercel **Storage**, create/connect a free **Neon** database and run the `users` and `high_scores` schema SQL in the **Query** tab.
+3. Add `SESSION_SECRET` under **Settings → Environment Variables** (`Production`, `Preview`, `Development`).
+4. Push to `main` — Vercel automatically installs `@neondatabase/serverless`, deploys the `/api/*` functions, and updates the live site.
 
 ### Adding a New Game
-1. Create a new lowercase subfolder without spaces (e.g., `snake/index.html`).
-2. Link `../favicon.png` inside its `<head>` if you want the shared tab logo.
-3. Duplicate a `<a class="game-card">` block in the root `index.html` and set `href="./<game_folder>/index.html"`.
-4. Use unique `localStorage` key prefixes (e.g., `snake_high_score_v1`) so games don't overwrite each other's saved progress.
-5. Push to `main` — GitHub Pages updates automatically.
+1. Create a new lowercase subfolder without spaces (e.g., `snake/index.html`) and include `<script src="../js/arcade-auth.js"></script>`.
+2. Add a unique `localStorage` key (e.g., `snake_high_score_v1`) and register the game ID in `ALLOWED_GAMES` (`api/_lib/db.js`) and `GAME_STORAGE_KEYS` (`js/arcade-auth.js`).
+3. Call `window.RageQuitArcade?.syncSession()` on load and `window.RageQuitArcade?.submitScore("snake", highScore)` on new best scores.
+4. Duplicate a `<a class="game-card">` block in the root `index.html`, set `href="./<game_folder>/index.html"`, and update the `GAMES` counter.
+5. Push to `main` — Vercel deploys automatically (no database schema migration needed).

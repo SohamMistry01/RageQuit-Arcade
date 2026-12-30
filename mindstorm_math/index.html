@@ -1355,6 +1355,7 @@
     </section>
   </main>
 
+  <script src="../js/arcade-auth.js"></script>
   <script>
     (() => {
       "use strict";
@@ -1877,6 +1878,9 @@
         if (isNewBest) {
           bestStreak = streak;
           safeSetStorage(STORAGE_BEST_KEY, bestStreak);
+          if (window.RageQuitArcade) {
+            window.RageQuitArcade.submitScore("mindstorm_math", bestStreak);
+          }
         }
         const unlockedNewRank = streak > 0 && level > prevBestLevel &&
           getRankForLevel(level).index > getRankForLevel(prevBestLevel).index;
@@ -2084,6 +2088,17 @@
       syncMuteIcons();
       syncBestDisplays();
       syncHud();
+      if (window.RageQuitArcade) {
+        window.RageQuitArcade.syncSession().then(({ scores }) => {
+          const remoteBest = Number(scores?.mindstorm_math || 0);
+          if (remoteBest > bestStreak) {
+            bestStreak = remoteBest;
+            safeSetStorage(STORAGE_BEST_KEY, bestStreak);
+            syncBestDisplays();
+            syncHud();
+          }
+        });
+      }
     })();
   </script>
 </body>

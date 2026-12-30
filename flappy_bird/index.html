@@ -424,6 +424,7 @@
     </div>
   </div>
 
+  <script src="../js/arcade-auth.js"></script>
   <script>
     (() => {
       "use strict";
@@ -1073,6 +1074,10 @@
           highScore = score;
           isNewBest = true;
           saveHighScore(highScore);
+        }
+
+        if (isNewBest && window.RageQuitArcade) {
+          window.RageQuitArcade.submitScore("flappy_bird", highScore);
         }
 
         spawnCrashParticles();
@@ -2649,6 +2654,16 @@
       updateSkinUI();
       resizeCanvas();
       resetWorld();
+      if (window.RageQuitArcade) {
+        window.RageQuitArcade.syncSession().then(({ scores }) => {
+          const remoteBest = Number(scores?.flappy_bird || 0);
+          if (remoteBest > highScore) {
+            highScore = remoteBest;
+            saveHighScore(highScore);
+            updateSkinUI();
+          }
+        });
+      }
       requestAnimationFrame(loop);
     })();
   </script>

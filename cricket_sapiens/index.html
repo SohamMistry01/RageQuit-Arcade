@@ -1148,6 +1148,7 @@
     </section>
   </div>
 
+  <script src="../js/arcade-auth.js"></script>
   <script>
     (() => {
       "use strict";
@@ -1171,7 +1172,7 @@
       const GOOD_LENGTH_BOUNCE_X = 400;      // deterministic bounce spot before 30 runs
 
       // Horizontal & vertical pitch geometry
-      const STUMPS_X = 132;
+      const STUMPS_X = 120;
       const STUMPS_HEIGHT = 92;
       const STUMPS_TOP_Y = GROUND_Y - STUMPS_HEIGHT;
       const BATTER_X = 186;
@@ -1195,21 +1196,72 @@
       ];
       const MAX_HIT_WINDOW_MS = TIMING_WINDOWS[TIMING_WINDOWS.length - 1].maxMs; // 115 ms
 
-      // Difficulty & post-30 variation constants
-      const BASE_BALL_SPEED = 455;           // px/s at score 0
-      const SPEED_GAIN_PER_RUN = 4.4;        // gradual speed increase per run
-      const MAX_BASE_BALL_SPEED = 695;       // pre-variation playable cap
+      // Difficulty tiers: 0-29, 30-79, 80-159, 160-319, 320-639, 640+ (Hyperdrive!)
+      const BASE_BALL_SPEED = 475;           // px/s at score 0
+      const SPEED_GAIN_PER_RUN = 4.5;        // gradual ramp below 30 runs
+      const MAX_BASE_BALL_SPEED = 720;       // tier-1 reference cap
       const VARIATION_UNLOCK_SCORE = 30;     // random pace & bounce begin at score >= 30
-      const PACE_VARIATION_MIN = -0.11;      // -11% change-up pace
-      const PACE_VARIATION_MAX = 0.13;       // +13% express pace
-      const MIN_PLAYABLE_SPEED = 415;        // hard floor after variation
-      const HARD_MAX_BALL_SPEED = 760;       // hard playable ceiling after variation
+      const MIN_PLAYABLE_SPEED = 430;        // hard floor after variation
+      const HARD_MAX_BALL_SPEED = 1050;      // hard ceiling keeping +115ms late hits in front of stumps (124px clearance)
+
+      const DIFFICULTY_TIERS = [
+        {
+          id: 0, minScore: 0, banner: "",
+          baseMin: 475, baseMax: 605, spanEnd: 29,
+          variation: false, paceMin: 0, paceMax: 0, hardMax: 605,
+          tempo: 1.0, releaseJitterY: 0,
+          weights: { yorker: 0, good: 1, short: 0 },
+        },
+        {
+          id: 1, minScore: 30, banner: "30+ RUNS: PACE & BOUNCE VARIED!",
+          baseMin: 605, baseMax: 720, spanEnd: 79,
+          variation: true, paceMin: -0.14, paceMax: 0.15, hardMax: 785,
+          tempo: 0.94, releaseJitterY: 0,
+          weights: { yorker: 0.25, good: 0.50, short: 0.25 },
+        },
+        {
+          id: 2, minScore: 80, banner: "80+ RUNS: HEAT & CHANGE-UPS!",
+          baseMin: 720, baseMax: 790, spanEnd: 159,
+          variation: true, paceMin: -0.22, paceMax: 0.19, hardMax: 860,
+          tempo: 0.82, releaseJitterY: 6,
+          weights: { yorker: 0.30, good: 0.40, short: 0.30 },
+        },
+        {
+          id: 3, minScore: 160, banner: "160+ RUNS: EXPRESS SPELL!",
+          baseMin: 790, baseMax: 850, spanEnd: 319,
+          variation: true, paceMin: -0.28, paceMax: 0.22, hardMax: 925,
+          tempo: 0.70, releaseJitterY: 12,
+          weights: { yorker: 0.35, good: 0.30, short: 0.35 },
+        },
+        {
+          id: 4, minScore: 320, banner: "320+ RUNS: LETHAL PACE!",
+          baseMin: 850, baseMax: 915, spanEnd: 639,
+          variation: true, paceMin: -0.32, paceMax: 0.24, hardMax: 985,
+          tempo: 0.62, releaseJitterY: 16,
+          weights: { yorker: 0.38, good: 0.24, short: 0.38 },
+        },
+        {
+          id: 5, minScore: 640, banner: "640+ RUNS: HYPERDRIVE GOAT!",
+          baseMin: 925, baseMax: 985, spanEnd: 1200,
+          variation: true, paceMin: -0.36, paceMax: 0.26, hardMax: HARD_MAX_BALL_SPEED,
+          tempo: 0.54, releaseJitterY: 20,
+          weights: { yorker: 0.42, good: 0.16, short: 0.42 },
+        },
+      ];
+
+      function getDifficultyTier(currentScore) {
+        let tier = DIFFICULTY_TIERS[0];
+        for (let i = 0; i < DIFFICULTY_TIERS.length; i++) {
+          if (currentScore >= DIFFICULTY_TIERS[i].minScore) tier = DIFFICULTY_TIERS[i];
+        }
+        return tier;
+      }
 
       // Delivery length profiles used after VARIATION_UNLOCK_SCORE
       const LENGTH_PROFILES = [
-        { name: "yorker", weight: 0.25, bounceMinX: 295, bounceMaxX: 345, restMin: 0.45, restMax: 0.54 },
-        { name: "good",   weight: 0.50, bounceMinX: 365, bounceMaxX: 435, restMin: 0.52, restMax: 0.61 },
-        { name: "short",  weight: 0.25, bounceMinX: 472, bounceMaxX: 540, restMin: 0.66, restMax: 0.76 },
+        { name: "yorker", bounceMinX: 295, bounceMaxX: 345, restMin: 0.45, restMax: 0.54 },
+        { name: "good",   bounceMinX: 365, bounceMaxX: 435, restMin: 0.52, restMax: 0.61 },
+        { name: "short",  bounceMinX: 472, bounceMaxX: 540, restMin: 0.66, restMax: 0.76 },
       ];
 
       // Hit flight physics (ball travels farther for better timing)
@@ -1377,30 +1429,34 @@
 
       /**
        * Build delivery parameters for the upcoming ball based on current score.
-       * Before score 30: deterministic good-length bounce, smooth speed ramp.
-       * At/after score 30: random variation in pace and bounce length/restitution.
+       *  0-29:   deterministic good-length bounce, smooth speed ramp
+       *  30-99:  random pace & bounce length/restitution
+       *  100+:   faster base pace, bigger slower-ball change-ups, quicker run-up
+       *  250+:   express attack with sharper length extremes & release height variation
+       *  600+:   GOAT mode — widest pace contrast & rapid-fire bowling tempo
        */
       function createDeliveryParams(currentScore) {
-        const rampedSpeed = clamp(
-          BASE_BALL_SPEED + currentScore * SPEED_GAIN_PER_RUN,
-          BASE_BALL_SPEED,
-          MAX_BASE_BALL_SPEED
-        );
+        const tier = getDifficultyTier(currentScore);
+        const progress = tier.spanEnd > tier.minScore
+          ? clamp((currentScore - tier.minScore) / (tier.spanEnd - tier.minScore), 0, 1)
+          : 1;
+        const rampedSpeed = lerp(tier.baseMin, tier.baseMax, progress);
 
-        const variationActive = currentScore >= VARIATION_UNLOCK_SCORE;
+        const variationActive = tier.variation;
         let speed = rampedSpeed;
         let bounceTargetX = GOOD_LENGTH_BOUNCE_X;
         let restitution = BOUNCE_RESTITUTION;
         let lengthName = "good";
+        let releaseY = RELEASE_Y;
 
         if (variationActive) {
-          const paceFactor = 1 + randRange(PACE_VARIATION_MIN, PACE_VARIATION_MAX);
-          speed = clamp(rampedSpeed * paceFactor, MIN_PLAYABLE_SPEED, HARD_MAX_BALL_SPEED);
+          const paceFactor = 1 + randRange(tier.paceMin, tier.paceMax);
+          speed = clamp(rampedSpeed * paceFactor, MIN_PLAYABLE_SPEED, tier.hardMax);
 
           let r = Math.random();
           let profile = LENGTH_PROFILES[1];
           for (let i = 0; i < LENGTH_PROFILES.length; i++) {
-            r -= LENGTH_PROFILES[i].weight;
+            r -= tier.weights[LENGTH_PROFILES[i].name];
             if (r <= 0) {
               profile = LENGTH_PROFILES[i];
               break;
@@ -1409,17 +1465,20 @@
           lengthName = profile.name;
           bounceTargetX = randRange(profile.bounceMinX, profile.bounceMaxX);
           restitution = randRange(profile.restMin, profile.restMax);
+          if (tier.releaseJitterY > 0) {
+            releaseY = clamp(RELEASE_Y + randRange(-tier.releaseJitterY, tier.releaseJitterY), 232, 272);
+          }
         }
 
         // Solve initial vertical velocity vy0 so the ball pitches at bounceTargetX
         const vx = -speed;
         const tBounce = (RELEASE_X - bounceTargetX) / speed;
-        const dy = BALL_GROUND_Y - RELEASE_Y;
+        const dy = BALL_GROUND_Y - releaseY;
         const vy0 = (dy - 0.5 * GRAVITY * tBounce * tBounce) / tBounce;
 
         return {
           x: RELEASE_X,
-          y: RELEASE_Y,
+          y: releaseY,
           vx,
           vy: vy0,
           speed,
@@ -1428,6 +1487,10 @@
           targetBounceX: bounceTargetX,
           lengthName,
           variationActive,
+          tierId: tier.id,
+          tierBanner: tier.banner,
+          runupDuration: RUNUP_DURATION * tier.tempo,
+          windupDuration: WINDUP_DURATION * tier.tempo,
         };
       }
 
@@ -1803,7 +1866,8 @@
       let currentOver = 1;
       let newBestAchieved = false;
       let matchStartHighScore = highScore;
-      let variationNoticeShown = false;
+      let lastDifficultyTierShown = 0;
+      let variationBannerText = "";
       let lastMilestoneCelebrated = 0;
       let statsSixes = 0;
       let statsFours = 0;
@@ -2212,13 +2276,18 @@
       // 8. MATCH & DELIVERY LIFECYCLE
       // ============================================================
       function resetMatch() {
+        // Persist a mid-innings high score before resetting if player restarts early
+        if (newBestAchieved && window.RageQuitArcade) {
+          window.RageQuitArcade.submitScore("cricket_sapiens", highScore);
+        }
         score = 0;
         wicketsLeft = MAX_WICKETS;
         ballsFaced = 0;
         currentOver = 1;
         newBestAchieved = false;
         matchStartHighScore = highScore;
-        variationNoticeShown = false;
+        lastDifficultyTierShown = 0;
+        variationBannerText = "";
         lastMilestoneCelebrated = 0;
         isPaused = false;
         statsSixes = 0;
@@ -2302,9 +2371,10 @@
         deliveryParams = createDeliveryParams(score);
         trajectory = solveDeliveryTrajectory(deliveryParams);
 
-        if (deliveryParams.variationActive && !variationNoticeShown) {
-          variationNoticeShown = true;
-          variationBannerTimer = 2.1;
+        if (deliveryParams.tierId > lastDifficultyTierShown && deliveryParams.tierBanner) {
+          lastDifficultyTierShown = deliveryParams.tierId;
+          variationBannerText = deliveryParams.tierBanner;
+          variationBannerTimer = 2.4;
         }
 
         phase = DELIVERY_PHASE.RUNUP;
@@ -2383,6 +2453,10 @@
 
       function openGameOver() {
         newBestBadge.classList.toggle("hidden", !newBestAchieved);
+
+        if (newBestAchieved && window.RageQuitArcade) {
+          window.RageQuitArcade.submitScore("cricket_sapiens", highScore);
+        }
 
         const runRankInfo = getRankForRuns(score);
         const startRankInfo = getRankForRuns(matchStartHighScore);
@@ -2917,24 +2991,26 @@
             startNextDelivery();
           }
         } else if (phase === DELIVERY_PHASE.RUNUP) {
+          const runupDur = deliveryParams ? deliveryParams.runupDuration : RUNUP_DURATION;
           phaseTimer += dt;
-          const p = clamp(phaseTimer / RUNUP_DURATION, 0, 1);
+          const p = clamp(phaseTimer / runupDur, 0, 1);
           const eased = p * p * (3 - 2 * p);
           creatureX = lerp(BOWLER_RUNUP_START_X, BOWLER_BASE_X + 16, eased);
           if (p > 0.55 && batter.swingState === "idle") {
             batter.swingState = "backlift";
           }
-          if (phaseTimer >= RUNUP_DURATION) {
+          if (phaseTimer >= runupDur) {
             phase = DELIVERY_PHASE.WINDUP;
             phaseTimer = 0;
             creatureState = "windup";
             creatureStateTime = 0;
           }
         } else if (phase === DELIVERY_PHASE.WINDUP) {
+          const windupDur = deliveryParams ? deliveryParams.windupDuration : WINDUP_DURATION;
           phaseTimer += dt;
-          const p = clamp(phaseTimer / WINDUP_DURATION, 0, 1);
+          const p = clamp(phaseTimer / windupDur, 0, 1);
           creatureX = lerp(BOWLER_BASE_X + 16, BOWLER_BASE_X, p);
-          if (phaseTimer >= WINDUP_DURATION) {
+          if (phaseTimer >= windupDur) {
             releaseBall();
           }
         } else if (phase === DELIVERY_PHASE.IN_FLIGHT) {
@@ -3693,7 +3769,8 @@
       // ============================================================
       function getCreatureHandProgress() {
         if (creatureState === "runup") return { phase: "runup", t: creatureStateTime };
-        if (creatureState === "windup") return { phase: "windup", t: clamp(phaseTimer / WINDUP_DURATION, 0, 1) };
+        const windupDur = deliveryParams ? deliveryParams.windupDuration : WINDUP_DURATION;
+        if (creatureState === "windup") return { phase: "windup", t: clamp(phaseTimer / windupDur, 0, 1) };
         if (creatureState === "release") return { phase: "release", t: clamp(creatureStateTime / 0.34, 0, 1) };
         if (creatureState === "celebrate") return { phase: "celebrate", t: creatureStateTime };
         if (creatureState === "disappointed") return { phase: "disappointed", t: creatureStateTime };
@@ -4705,7 +4782,7 @@
           ctx.restore();
         }
 
-        if (variationBannerTimer > 0) {
+        if (variationBannerTimer > 0 && variationBannerText) {
           const vy = Math.min(anchor.skyBot - 22, anchor.y + (feedbackCard ? 74 : 52) * anchor.scale);
           ctx.save();
           ctx.globalAlpha = clamp(variationBannerTimer, 0, 1);
@@ -4715,23 +4792,23 @@
           ctx.strokeStyle = "#4d2700";
           ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.roundRect(-156, -17, 312, 34, 999);
+          ctx.roundRect(-162, -17, 324, 34, 999);
           ctx.fill();
           ctx.stroke();
-          ctx.font = "900 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.font = "900 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillStyle = "#1f1400";
-          ctx.fillText("30+ RUNS: PACE & BOUNCE VARIED!", 0, 0);
+          ctx.fillText(variationBannerText, 0, 0);
           ctx.restore();
         }
 
-        // Desktop-only subtle swing prompt (portrait mobile shows the rich bottom dock instead)
+        // Desktop-only subtle swing prompt (placed cleanly above the per-ball over strip)
         if (!isPortraitView && ballsFaced < 2 && phase === DELIVERY_PHASE.IN_FLIGHT && !hasSwungThisBall) {
           const pulse = 0.78 + Math.sin(ambientTime * 9) * 0.22;
           ctx.save();
           ctx.globalAlpha = pulse;
-          ctx.translate(cssWidth * 0.5, cssHeight - 36);
+          ctx.translate(cssWidth * 0.5, cssHeight - 82);
           ctx.fillStyle = "rgba(15, 29, 46, 0.84)";
           ctx.strokeStyle = "#ffd43b";
           ctx.lineWidth = 2;
@@ -4748,56 +4825,68 @@
         }
       }
 
+      function drawOverStrip(cx, cy, stripWidth) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = "rgba(12, 26, 40, 0.72)";
+        ctx.strokeStyle = "rgba(255, 248, 225, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(-stripWidth * 0.5, -20, stripWidth, 40, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = "800 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "rgba(214, 228, 242, 0.9)";
+        ctx.fillText(`OVER ${currentOver}`, -stripWidth * 0.5 + 14, 0.5);
+
+        const slotGap = 32;
+        const startX = stripWidth * 0.5 - 24 - (BALLS_PER_OVER - 1) * slotGap;
+        for (let i = 0; i < BALLS_PER_OVER; i++) {
+          const sx = startX + i * slotGap;
+          const entry = currentOverResults[i];
+          ctx.beginPath();
+          ctx.arc(sx, 0, 12, 0, Math.PI * 2);
+          if (entry) {
+            ctx.fillStyle = entry.bg;
+            ctx.fill();
+            ctx.font = "900 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillStyle = entry.fg;
+            ctx.fillText(entry.text, sx, 0.5);
+          } else {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
       function drawMobileBottomDock() {
-        if (!isPortraitView || mode !== GAME_MODE.PLAYING) return;
+        if (mode !== GAME_MODE.PLAYING) return;
+
+        const cx = cssWidth * 0.5;
+
+        // Desktop / landscape: show the compact per-ball OVER tracker centered at the bottom
+        if (!isPortraitView) {
+          const stripWidth = Math.min(312, cssWidth - 32);
+          drawOverStrip(cx, cssHeight - 36, stripWidth);
+          return;
+        }
 
         const groundCssY = offsetY + GROUND_Y * viewScale;
         const dockTop = Math.max(groundCssY + 34, cssHeight - 168);
         const dockWidth = Math.min(cssWidth - 28, 396);
-        const cx = cssWidth * 0.5;
 
         // 1. THIS OVER circular ball badges (like a real cricket TV broadcast strip)
         const overStripY = dockTop + 26;
         if (overStripY < cssHeight - 104) {
-          ctx.save();
-          ctx.translate(cx, overStripY);
-          ctx.fillStyle = "rgba(12, 26, 40, 0.62)";
-          ctx.strokeStyle = "rgba(255, 248, 225, 0.22)";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.roundRect(-dockWidth * 0.5, -20, dockWidth, 40, 12);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.font = "800 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-          ctx.textAlign = "left";
-          ctx.textBaseline = "middle";
-          ctx.fillStyle = "rgba(214, 228, 242, 0.85)";
-          ctx.fillText(`OVER ${currentOver}`, -dockWidth * 0.5 + 14, 0);
-
-          const slotGap = 32;
-          const startX = dockWidth * 0.5 - 24 - (BALLS_PER_OVER - 1) * slotGap;
-          for (let i = 0; i < BALLS_PER_OVER; i++) {
-            const sx = startX + i * slotGap;
-            const entry = currentOverResults[i];
-            ctx.beginPath();
-            ctx.arc(sx, 0, 12, 0, Math.PI * 2);
-            if (entry) {
-              ctx.fillStyle = entry.bg;
-              ctx.fill();
-              ctx.font = "900 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-              ctx.textAlign = "center";
-              ctx.fillStyle = entry.fg;
-              ctx.fillText(entry.text, sx, 0.5);
-            } else {
-              ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-              ctx.fill();
-              ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
-              ctx.lineWidth = 1.2;
-              ctx.stroke();
-            }
-          }
-          ctx.restore();
+          drawOverStrip(cx, overStripY, dockWidth);
         }
 
         // 2. Thumb-friendly TAP ANYWHERE TO SWING visual bar (canvas click passes straight through!)
@@ -5034,6 +5123,13 @@
         requestAnimationFrame(frameLoop);
       }
 
+      // Save new high score to cloud if player leaves mid-innings
+      window.addEventListener("pagehide", () => {
+        if (newBestAchieved && window.RageQuitArcade) {
+          window.RageQuitArcade.submitScore("cricket_sapiens", highScore);
+        }
+      });
+
       // Initialize layout & start loop
       window.addEventListener("resize", resizeCanvas);
       window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 80));
@@ -5041,6 +5137,16 @@
       trajectory = solveDeliveryTrajectory(deliveryParams);
       syncHUD();
       resizeCanvas();
+      if (window.RageQuitArcade) {
+        window.RageQuitArcade.syncSession().then(({ scores }) => {
+          const remoteBest = Number(scores?.cricket_sapiens || 0);
+          if (remoteBest > highScore) {
+            highScore = remoteBest;
+            saveStorage(STORAGE_HIGH_SCORE_KEY, highScore);
+            syncHUD();
+          }
+        });
+      }
       requestAnimationFrame((t) => {
         lastRafPerfMs = t;
         frameLoop(t);
