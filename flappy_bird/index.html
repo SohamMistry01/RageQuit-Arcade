@@ -31,6 +31,10 @@
       touch-action: none;
     }
 
+    body.night-mode {
+      background: radial-gradient(circle at 50% 25%, #1d2650 0%, #0d132b 65%, #060914 100%);
+    }
+
     .stage {
       position: fixed;
       inset: 0;
@@ -50,6 +54,12 @@
       border-radius: 18px;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
       background: #4ec0ca;
+      transition: background-color 0.28s ease;
+    }
+
+    body.night-mode .game-shell {
+      background: #0b1026;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(177, 151, 252, 0.24);
     }
 
     @media (max-width: 560px), (max-height: 700px) {
@@ -70,7 +80,8 @@
     }
 
     .mute-btn,
-    .home-btn {
+    .home-btn,
+    .theme-btn {
       position: absolute;
       top: max(12px, env(safe-area-inset-top));
       width: 40px;
@@ -86,7 +97,7 @@
       justify-content: center;
       cursor: pointer;
       text-decoration: none;
-      transition: transform 0.12s ease, background-color 0.15s ease;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.18s ease, box-shadow 0.18s ease;
       z-index: 10;
     }
 
@@ -94,22 +105,40 @@
       right: 12px;
     }
 
+    .theme-btn {
+      right: 60px;
+    }
+
+    body.night-mode .theme-btn {
+      border-color: rgba(255, 224, 102, 0.78);
+      background: rgba(24, 20, 58, 0.62);
+      color: #ffe066;
+      box-shadow: 0 0 12px rgba(177, 151, 252, 0.35);
+    }
+
     .home-btn {
       left: 12px;
     }
 
     .mute-btn:hover,
-    .home-btn:hover {
+    .home-btn:hover,
+    .theme-btn:hover {
       background: rgba(15, 32, 48, 0.62);
     }
 
+    body.night-mode .theme-btn:hover {
+      background: rgba(38, 30, 82, 0.8);
+    }
+
     .mute-btn:active,
-    .home-btn:active {
+    .home-btn:active,
+    .theme-btn:active {
       transform: scale(0.92);
     }
 
     .mute-btn svg,
-    .home-btn svg {
+    .home-btn svg,
+    .theme-btn svg {
       width: 20px;
       height: 20px;
       display: block;
@@ -164,8 +193,8 @@
       transform: translate(-50%, -50%) scale(calc(var(--picker-scale, 1) * 0.95));
       display: flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 6px;
+      gap: 4px;
+      padding: 4px 5px;
       border-radius: 999px;
       border: 2px solid rgba(255, 255, 255, 0.78);
       background: rgba(15, 32, 48, 0.56);
@@ -189,15 +218,15 @@
       appearance: none;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 5px 9px 5px 5px;
+      gap: 3px;
+      padding: 4px 6px 4px 4px;
       border-radius: 999px;
       border: 2px solid rgba(255, 255, 255, 0.25);
       background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 800;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
       cursor: pointer;
       transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
@@ -238,6 +267,11 @@
       background: linear-gradient(135deg, rgba(112, 72, 232, 0.72) 0%, rgba(214, 51, 108, 0.62) 55%, rgba(21, 170, 191, 0.7) 100%);
     }
 
+    body.night-mode .skin-btn[data-skin="galaxy"]:not(.locked) {
+      border-color: rgba(229, 153, 247, 0.92);
+      box-shadow: 0 0 14px rgba(151, 117, 250, 0.58);
+    }
+
     .skin-btn[data-skin="galaxy"].active {
       background: linear-gradient(135deg, #fff3bf 0%, #f3d9fa 52%, #c5f6fa 100%);
       border-color: #3b1d8f;
@@ -254,6 +288,37 @@
     .skin-btn[data-skin="galaxy"]:not(.locked) .skin-swatch,
     .skin-btn[data-skin="galaxy"].previewing .skin-swatch {
       animation: galaxyShimmer 3s ease-in-out infinite;
+    }
+
+    .skin-btn[data-skin="phoenix"] {
+      border-color: rgba(255, 196, 84, 0.7);
+      background: linear-gradient(135deg, rgba(168, 22, 22, 0.68) 0%, rgba(232, 89, 12, 0.62) 55%, rgba(245, 159, 0, 0.64) 100%);
+    }
+
+    .skin-btn[data-skin="phoenix"]:hover {
+      background: linear-gradient(135deg, rgba(196, 32, 24, 0.8) 0%, rgba(247, 103, 7, 0.76) 55%, rgba(250, 176, 5, 0.78) 100%);
+    }
+
+    body:not(.night-mode) .skin-btn[data-skin="phoenix"]:not(.locked) {
+      border-color: rgba(255, 224, 102, 0.96);
+      box-shadow: 0 0 14px rgba(255, 107, 0, 0.6);
+    }
+
+    .skin-btn[data-skin="phoenix"].active {
+      background: linear-gradient(135deg, #fff9db 0%, #ffd43b 48%, #ff922b 100%);
+      border-color: #7f1d1d;
+      color: #5c1010;
+      box-shadow: 0 2px 0 #7f1d1d, 0 0 14px rgba(255, 107, 0, 0.58);
+    }
+
+    @keyframes phoenixPulse {
+      0%, 100% { filter: brightness(1.04) saturate(1.08); }
+      50% { filter: brightness(1.24) saturate(1.22); }
+    }
+
+    .skin-btn[data-skin="phoenix"]:not(.locked) .skin-swatch,
+    .skin-btn[data-skin="phoenix"].previewing .skin-swatch {
+      animation: phoenixPulse 1.8s ease-in-out infinite;
     }
 
     .skin-swatch {
@@ -375,6 +440,14 @@
       </a>
 
       <button
+        id="themeBtn"
+        class="theme-btn"
+        type="button"
+        aria-label="Toggle night mode"
+        title="Toggle night mode (N)"
+      ></button>
+
+      <button
         id="muteBtn"
         class="mute-btn"
         type="button"
@@ -416,6 +489,15 @@
             </svg>
           </span>
           Galaxy
+          <span class="skin-req">50</span>
+        </button>
+        <button class="skin-btn" type="button" data-skin="phoenix" aria-pressed="false">
+          <span class="skin-swatch" style="background: radial-gradient(circle at 32% 26%, #fff9db 0%, #ffd43b 32%, #ff7b00 66%, #b01818 100%);">
+            <svg class="skin-lock-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-2a2 2 0 1 1 4 0v2h-4V7Z"/>
+            </svg>
+          </span>
+          Phoenix
           <span class="skin-req">50</span>
         </button>
       </div>
@@ -473,6 +555,7 @@
       const IDLE_BOB_AMPLITUDE = 9;
       const STORAGE_KEY = "flappy_bird_high_score_v1";
       const SKIN_STORAGE_KEY = "flappy_bird_skin_v1";
+      const THEME_STORAGE_KEY = "flappy_bird_night_mode_v1";
 
       // Per-run rank categories (replaces '?' medal slot)
       const RUN_RANKS = [
@@ -594,6 +677,7 @@
           label: "Galaxy",
           unlockScore: 50,
           isSpecial: true,
+          specialType: "galaxy",
           bodyTop: "#f3d9fa",
           bodyMid: "#7048e8",
           bodyBottom: "#162163",
@@ -607,6 +691,26 @@
           auraColor: "rgba(151, 117, 250, 0.48)",
           flapParticles: ["#fff3bf", "#e599f7", "#66d9e8"],
           crashParticles: ["#ffe066", "#e599f7", "#3bc9db", "#9775fa", "#ffffff"],
+        },
+        phoenix: {
+          id: "phoenix",
+          label: "Phoenix",
+          unlockScore: 50,
+          isSpecial: true,
+          specialType: "phoenix",
+          bodyTop: "#fff3bf",
+          bodyMid: "#ff7b00",
+          bodyBottom: "#9e1414",
+          belly: "rgba(255, 232, 128, 0.9)",
+          tail: "#d92626",
+          wing: "#ffb703",
+          cheek: "rgba(255, 212, 59, 0.65)",
+          outline: "#4a1208",
+          beakTop: "#ffe066",
+          beakBottom: "#e8590c",
+          auraColor: "rgba(255, 123, 0, 0.52)",
+          flapParticles: ["#fff9db", "#ffe066", "#ff922b", "#ff4d29", "#c92a2a"],
+          crashParticles: ["#fff9db", "#ffd43b", "#ff7b00", "#e03131", "#9e1414"],
         },
       };
 
@@ -623,6 +727,7 @@
       const shell = document.getElementById("gameShell");
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
+      const themeBtn = document.getElementById("themeBtn");
       const muteBtn = document.getElementById("muteBtn");
       const restartOverlay = document.getElementById("restartOverlay");
       const restartBtn = document.getElementById("restartBtn");
@@ -649,9 +754,9 @@
         if (state === STATE.READY) toastWorldY = 532;
         else if (state === STATE.GAME_OVER) toastWorldY = 114;
         toastBanner.style.top = `${offsetY + toastWorldY * viewScale}px`;
-        // Gently scale skin bar on very narrow mobile viewports
-        const maxPickerWidth = Math.min(cssWidth - 20, WORLD_WIDTH * viewScale - 14);
-        const pickerScale = Math.min(1, Math.max(0.7, maxPickerWidth / 348));
+        // Gently scale 5-skin pill bar on narrow mobile viewports so it stays on one crisp row
+        const maxPickerWidth = Math.min(cssWidth - 14, WORLD_WIDTH * viewScale - 8);
+        const pickerScale = Math.min(1, Math.max(0.68, maxPickerWidth / 392));
         skinPicker.style.setProperty("--picker-scale", String(pickerScale));
       }
 
@@ -710,6 +815,22 @@
       function saveSelectedSkin(skinId) {
         try {
           localStorage.setItem(SKIN_STORAGE_KEY, skinId);
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      function loadNightMode() {
+        try {
+          return localStorage.getItem(THEME_STORAGE_KEY) === "1";
+        } catch {
+          return false;
+        }
+      }
+
+      function saveNightMode(enabled) {
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, enabled ? "1" : "0");
         } catch {
           // Ignore storage errors
         }
@@ -820,6 +941,7 @@
 
       let score = 0;
       let highScore = loadHighScore();
+      let isNightMode = loadNightMode();
       let selectedSkin = loadSelectedSkin(highScore);
       let previewSkin = null;
       let previewSparkleTimer = 0;
@@ -855,6 +977,70 @@
         { x: 350, y: 146, scale: 1.15, speed: 0.3 },
         { x: 510, y: 92, scale: 0.88, speed: 0.22 },
       ];
+
+      // Deterministic night starfield decorations
+      const nightStars = [];
+      for (let i = 0; i < 48; i++) {
+        // Pseudo-random deterministic distribution across upper sky
+        const s1 = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+        const s2 = Math.sin(i * 269.5 + 183.3) * 43758.5453;
+        const s3 = Math.sin(i * 419.2 + 74.7) * 43758.5453;
+        const fx = s1 - Math.floor(s1);
+        const fy = s2 - Math.floor(s2);
+        const fz = s3 - Math.floor(s3);
+        nightStars.push({
+          x: fx * (WORLD_WIDTH + 240),
+          y: 18 + fy * (GROUND_Y - 145),
+          r: 0.9 + fz * 1.65,
+          phase: fz * Math.PI * 2,
+          speed: 1.8 + fx * 2.8,
+          tint: i % 5 === 0 ? "#fff3bf" : i % 3 === 0 ? "#c5f6fa" : "#ffffff",
+        });
+      }
+
+      function updateThemeUI() {
+        document.body.classList.toggle("night-mode", isNightMode);
+        if (!themeBtn) return;
+        if (isNightMode) {
+          // Sun icon when in night mode (click to switch to day)
+          themeBtn.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+            '<circle cx="12" cy="12" r="4"></circle>' +
+            '<line x1="12" y1="2.5" x2="12" y2="5"></line>' +
+            '<line x1="12" y1="19" x2="12" y2="21.5"></line>' +
+            '<line x1="4.9" y1="4.9" x2="6.7" y2="6.7"></line>' +
+            '<line x1="17.3" y1="17.3" x2="19.1" y2="19.1"></line>' +
+            '<line x1="2.5" y1="12" x2="5" y2="12"></line>' +
+            '<line x1="19" y1="12" x2="21.5" y2="12"></line>' +
+            '<line x1="4.9" y1="19.1" x2="6.7" y2="17.3"></line>' +
+            '<line x1="17.3" y1="6.7" x2="19.1" y2="4.9"></line>' +
+            "</svg>";
+          themeBtn.setAttribute("aria-label", "Switch to day mode");
+          themeBtn.setAttribute("aria-pressed", "true");
+          themeBtn.title = "Switch to day mode (N)";
+        } else {
+          // Crescent moon icon when in day mode (click to switch to night)
+          themeBtn.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>' +
+            "</svg>";
+          themeBtn.setAttribute("aria-label", "Switch to night mode");
+          themeBtn.setAttribute("aria-pressed", "false");
+          themeBtn.title = "Switch to night mode (N)";
+        }
+      }
+
+      function toggleNightMode() {
+        isNightMode = !isNightMode;
+        saveNightMode(isNightMode);
+        updateThemeUI();
+        sfx.select();
+        if (isNightMode && selectedSkin === "galaxy") {
+          showToast("NIGHT GLOW ACTIVE!");
+        } else if (!isNightMode && selectedSkin === "phoenix") {
+          showToast("PHOENIX BLAZE ACTIVE!");
+        }
+      }
 
       // Deterministic skyline building pattern
       const buildings = [
@@ -1028,6 +1214,31 @@
 
       function spawnFlapParticles() {
         const skin = BIRD_SKINS[selectedSkin] || BIRD_SKINS.yellow;
+        if (skin.specialType === "phoenix") {
+          const dayBlaze = !isNightMode;
+          const count = dayBlaze ? 11 : 6;
+          for (let i = 0; i < count; i++) {
+            const isEmber = dayBlaze && i >= 4;
+            particles.push({
+              x: bird.x - 10 + (Math.random() - 0.5) * 14,
+              y: bird.y + (isEmber ? (Math.random() - 0.4) * 14 : 5 + (Math.random() - 0.5) * 8),
+              vx: isEmber ? -55 - Math.random() * 115 : -75 - Math.random() * 75,
+              vy: isEmber ? -45 - Math.random() * 85 : 10 + Math.random() * 52,
+              life: (isEmber ? 0.52 : 0.34) + Math.random() * 0.24,
+              maxLife: isEmber ? 0.76 : 0.58,
+              size: isEmber ? 2.2 + Math.random() * 2.2 : 3.6 + Math.random() * 2.8,
+              color: skin.flapParticles[i % skin.flapParticles.length],
+              glow: dayBlaze,
+              ember: isEmber,
+              flame: dayBlaze && !isEmber,
+              gravity: isEmber ? -95 : -40,
+              sway: isEmber ? (Math.random() - 0.5) * 3.5 : 0,
+              phase: Math.random() * Math.PI * 2,
+            });
+          }
+          return;
+        }
+        const glow = Boolean(isNightMode && skin.specialType === "galaxy");
         for (let i = 0; i < 6; i++) {
           particles.push({
             x: bird.x - 10 + (Math.random() - 0.5) * 8,
@@ -1036,8 +1247,9 @@
             vy: 35 + Math.random() * 55,
             life: 0.34 + Math.random() * 0.16,
             maxLife: 0.5,
-            size: 2.5 + Math.random() * 2.5,
+            size: (glow ? 3.1 : 2.5) + Math.random() * 2.5,
             color: skin.flapParticles[i % skin.flapParticles.length],
+            glow,
           });
         }
       }
@@ -1133,10 +1345,26 @@
             if (e.repeat) return;
             e.preventDefault();
             handlePrimaryAction();
+          } else if (e.code === "KeyN") {
+            if (e.repeat) return;
+            e.preventDefault();
+            ensureAudio();
+            toggleNightMode();
           }
         },
         { passive: false }
       );
+
+      if (themeBtn) {
+        themeBtn.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+        });
+        themeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          ensureAudio();
+          toggleNightMode();
+        });
+      }
 
       const homeBtn = document.getElementById("homeBtn");
       if (homeBtn) {
@@ -1270,21 +1498,47 @@
         if (scorePop > 0) scorePop = Math.max(0, scorePop - dt * 4.5);
         if (bird.flapPulse > 0) bird.flapPulse = Math.max(0, bird.flapPulse - dt * 5.2);
 
-        // Subtle starlight shimmer trail for the special Galaxy skin
+        // Special trails: Galaxy sparkles brightest at night; Phoenix blazes fire & embers in daytime!
         if (selectedSkin === "galaxy" && bird.alive && previewSkin === null) {
           previewSparkleTimer -= dt;
           if (previewSparkleTimer <= 0) {
-            previewSparkleTimer = state === STATE.PLAYING ? 0.06 : 0.16;
+            const nightGlow = isNightMode;
+            previewSparkleTimer = state === STATE.PLAYING ? (nightGlow ? 0.045 : 0.06) : (nightGlow ? 0.12 : 0.16);
             const palette = BIRD_SKINS.galaxy.flapParticles;
             particles.push({
               x: bird.x - 16 + (Math.random() - 0.5) * 6,
               y: bird.y + (Math.random() - 0.5) * 14,
               vx: state === STATE.PLAYING ? -75 - Math.random() * 45 : -24 - Math.random() * 18,
               vy: (Math.random() - 0.5) * 28,
-              life: 0.36 + Math.random() * 0.2,
-              maxLife: 0.56,
-              size: 1.8 + Math.random() * 2.2,
+              life: (nightGlow ? 0.48 : 0.36) + Math.random() * 0.22,
+              maxLife: nightGlow ? 0.7 : 0.56,
+              size: (nightGlow ? 2.4 : 1.8) + Math.random() * 2.4,
               color: palette[Math.floor(Math.random() * palette.length)],
+              glow: nightGlow,
+            });
+          }
+        } else if (selectedSkin === "phoenix" && bird.alive && previewSkin === null) {
+          previewSparkleTimer -= dt;
+          if (previewSparkleTimer <= 0) {
+            const dayBlaze = !isNightMode;
+            previewSparkleTimer = state === STATE.PLAYING ? (dayBlaze ? 0.036 : 0.08) : (dayBlaze ? 0.095 : 0.18);
+            const palette = BIRD_SKINS.phoenix.flapParticles;
+            const isEmber = dayBlaze && Math.random() < 0.42;
+            particles.push({
+              x: bird.x - 17 + (Math.random() - 0.5) * 8,
+              y: bird.y + (Math.random() - 0.5) * 14,
+              vx: state === STATE.PLAYING ? -88 - Math.random() * 62 : -28 - Math.random() * 22,
+              vy: isEmber ? -34 - Math.random() * 48 : -18 - Math.random() * 28,
+              life: (dayBlaze ? (isEmber ? 0.54 : 0.36) : 0.3) + Math.random() * 0.2,
+              maxLife: dayBlaze ? (isEmber ? 0.74 : 0.56) : 0.5,
+              size: isEmber ? 1.9 + Math.random() * 1.9 : (dayBlaze ? 3.5 : 2.1) + Math.random() * 2.4,
+              color: palette[isEmber ? (Math.random() < 0.5 ? 1 : 3) : Math.floor(Math.random() * palette.length)],
+              glow: dayBlaze,
+              ember: isEmber,
+              flame: dayBlaze && !isEmber,
+              gravity: dayBlaze ? (isEmber ? -85 : -42) : -18,
+              sway: isEmber ? (Math.random() - 0.5) * 3 : 0,
+              phase: Math.random() * Math.PI * 2,
             });
           }
         }
@@ -1300,6 +1554,9 @@
           if (p.gravity) p.vy += p.gravity * dt;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
+          if (p.sway) {
+            p.y += Math.sin(elapsedTime * 12 + p.phase) * p.sway * dt * 10;
+          }
         }
 
         // Update score popups
@@ -1375,14 +1632,24 @@
               }
               // Check for newly unlocked skins right as the player crosses 10, 20, or 50
               const skinKeys = Object.keys(BIRD_SKINS);
+              const newlyUnlocked = [];
               for (let s = 0; s < skinKeys.length; s++) {
                 const skin = BIRD_SKINS[skinKeys[s]];
                 if (skin.unlockScore > 0 && prevHigh < skin.unlockScore && highScore >= skin.unlockScore) {
-                  updateSkinUI();
+                  newlyUnlocked.push(skin);
                   spawnUnlockParticles(skin.id);
-                  showToast(`${skin.label.toUpperCase()} SKIN UNLOCKED!`, true);
-                  sfx.unlock();
                 }
+              }
+              if (newlyUnlocked.length > 0) {
+                updateSkinUI();
+                const labels = newlyUnlocked.map((sk) => sk.label.toUpperCase()).join(" & ");
+                showToast(
+                  newlyUnlocked.length > 1
+                    ? `${labels} UNLOCKED!`
+                    : `${labels} SKIN UNLOCKED!`,
+                  true
+                );
+                sfx.unlock();
               }
               scorePop = 1;
               scorePopups.push({
@@ -1463,7 +1730,7 @@
         ctx.translate(x, y);
         ctx.scale(scale, scale);
 
-        ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+        ctx.fillStyle = isNightMode ? "rgba(72, 92, 138, 0.48)" : "rgba(255, 255, 255, 0.9)";
         ctx.beginPath();
         ctx.arc(-20, 4, 15, 0, Math.PI * 2);
         ctx.arc(-2, -6, 20, 0, Math.PI * 2);
@@ -1473,7 +1740,7 @@
         ctx.fill();
 
         // Subtle cool underside tint
-        ctx.fillStyle = "rgba(204, 236, 245, 0.55)";
+        ctx.fillStyle = isNightMode ? "rgba(32, 44, 84, 0.42)" : "rgba(204, 236, 245, 0.55)";
         drawRoundedRect(-34, 8, 70, 10, 5);
         ctx.fill();
 
@@ -1481,30 +1748,103 @@
       }
 
       function drawBackground(leftEdge, rightEdge, topEdge, bottomEdge) {
-        // Sky gradient across full visible canvas
+        // Sky gradient across full visible canvas (Day or Night!)
         const skyGrad = ctx.createLinearGradient(0, topEdge, 0, GROUND_Y);
-        skyGrad.addColorStop(0, "#3aa6d6");
-        skyGrad.addColorStop(0.58, "#7cd3e6");
-        skyGrad.addColorStop(1, "#daf5df");
+        if (isNightMode) {
+          skyGrad.addColorStop(0, "#090e24");
+          skyGrad.addColorStop(0.56, "#141f46");
+          skyGrad.addColorStop(1, "#26315d");
+        } else {
+          skyGrad.addColorStop(0, "#3aa6d6");
+          skyGrad.addColorStop(0.58, "#7cd3e6");
+          skyGrad.addColorStop(1, "#daf5df");
+        }
         ctx.fillStyle = skyGrad;
         ctx.fillRect(leftEdge, topEdge, rightEdge - leftEdge, bottomEdge - topEdge);
 
-        // Warm sun with soft halo
-        const sunX = WORLD_WIDTH * 0.78;
-        const sunY = 120;
-        const halo = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 95);
-        halo.addColorStop(0, "rgba(255, 248, 196, 0.95)");
-        halo.addColorStop(0.35, "rgba(255, 236, 153, 0.42)");
-        halo.addColorStop(1, "rgba(255, 236, 153, 0)");
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
-        ctx.fill();
+        if (isNightMode) {
+          // Twinkling starfield evenly spread across any screen ratio
+          const starWrap = WORLD_WIDTH + 240;
+          for (let i = 0; i < nightStars.length; i++) {
+            const st = nightStars[i];
+            const sx = (((st.x - cloudScroll * 0.03) % starWrap) + starWrap) % starWrap - 120;
+            if (sx < leftEdge - 8 || sx > rightEdge + 8) continue;
+            const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsedTime * st.speed + st.phase));
+            ctx.save();
+            ctx.globalAlpha = twinkle;
+            ctx.fillStyle = st.tint;
+            if (st.r > 2.05) {
+              drawSparkleStar(sx, st.y, st.r * 1.45, st.tint);
+            } else {
+              ctx.beginPath();
+              ctx.arc(sx, st.y, st.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
 
-        ctx.fillStyle = "#fff3b0";
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 26, 0, Math.PI * 2);
-        ctx.fill();
+          // Occasional subtle shooting star across the upper sky
+          const shootCycle = elapsedTime % 9.5;
+          if (shootCycle < 0.75) {
+            const p = shootCycle / 0.75;
+            const sx = WORLD_WIDTH * 0.92 - p * 310;
+            const sy = 52 + p * 118;
+            ctx.save();
+            ctx.globalAlpha = Math.sin(p * Math.PI) * 0.75;
+            const tailGrad = ctx.createLinearGradient(sx, sy, sx + 54, sy - 20);
+            tailGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+            tailGrad.addColorStop(1, "rgba(197, 246, 250, 0)");
+            ctx.strokeStyle = tailGrad;
+            ctx.lineWidth = 2;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + 54, sy - 20);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Luminous full moon with soft craters & halo
+          const moonX = WORLD_WIDTH * 0.78;
+          const moonY = 120;
+          const halo = ctx.createRadialGradient(moonX, moonY, 14, moonX, moonY, 102);
+          halo.addColorStop(0, "rgba(220, 232, 255, 0.42)");
+          halo.addColorStop(0.38, "rgba(151, 178, 250, 0.16)");
+          halo.addColorStop(1, "rgba(112, 132, 224, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 102, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#eef2ff";
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 26, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(170, 186, 220, 0.42)";
+          ctx.beginPath();
+          ctx.arc(moonX - 8, moonY - 5, 5.5, 0, Math.PI * 2);
+          ctx.arc(moonX + 9, moonY + 6, 6.5, 0, Math.PI * 2);
+          ctx.arc(moonX + 3, moonY - 11, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Warm sun with soft halo
+          const sunX = WORLD_WIDTH * 0.78;
+          const sunY = 120;
+          const halo = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 95);
+          halo.addColorStop(0, "rgba(255, 248, 196, 0.95)");
+          halo.addColorStop(0.35, "rgba(255, 236, 153, 0.42)");
+          halo.addColorStop(1, "rgba(255, 236, 153, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#fff3b0";
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 26, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         // Parallax clouds
         const cloudWrap = WORLD_WIDTH + 220;
@@ -1514,8 +1854,9 @@
           drawCloud(cx, c.y, c.scale);
         }
 
-        // Distant city skyline silhouette
-        ctx.fillStyle = "#8bc9b8";
+        // Distant city skyline silhouette (lit warm windows at night!)
+        const cityColor = isNightMode ? "#1b2542" : "#8bc9b8";
+        ctx.fillStyle = cityColor;
         let startX = -cityScroll - buildingsTotalW;
         while (startX < rightEdge + buildingsTotalW) {
           let cursor = startX;
@@ -1523,22 +1864,32 @@
             const b = buildings[i];
             if (cursor + b.w > leftEdge && cursor < rightEdge) {
               ctx.fillRect(cursor, GROUND_Y - 26 - b.h, b.w, b.h + 26);
-              // Tiny subtle windows
-              ctx.fillStyle = "rgba(255, 255, 240, 0.25)";
+              let row = 0;
               for (let wy = GROUND_Y - 18 - b.h; wy < GROUND_Y - 36; wy += 12) {
+                let col = 0;
                 for (let wx = cursor + 4; wx < cursor + b.w - 6; wx += 8) {
+                  if (isNightMode) {
+                    const lit = (i * 7 + row * 5 + col * 3) % 3 !== 0;
+                    ctx.fillStyle = lit
+                      ? ((i + row + col) % 4 === 0 ? "rgba(255, 212, 138, 0.72)" : "rgba(255, 232, 128, 0.62)")
+                      : "rgba(92, 118, 178, 0.22)";
+                  } else {
+                    ctx.fillStyle = "rgba(255, 255, 240, 0.25)";
+                  }
                   ctx.fillRect(wx, wy, 4, 6);
+                  col++;
                 }
+                row++;
               }
-              ctx.fillStyle = "#8bc9b8";
+              ctx.fillStyle = cityColor;
             }
             cursor += b.w + 4;
           }
           startX += buildingsTotalW;
         }
 
-        // Rolling distant green hills
-        ctx.fillStyle = "#6cc26f";
+        // Rolling distant hills
+        ctx.fillStyle = isNightMode ? "#173a34" : "#6cc26f";
         const hillStep = 240;
         let hx = Math.floor(leftEdge / hillStep) * hillStep - hillScroll - hillStep;
         ctx.beginPath();
@@ -1553,7 +1904,7 @@
         ctx.fill();
 
         // Foreground bush mound highlight
-        ctx.fillStyle = "#53ab58";
+        ctx.fillStyle = isNightMode ? "#112e29" : "#53ab58";
         let bx = Math.floor(leftEdge / 90) * 90 - (hillScroll % 90) - 90;
         ctx.beginPath();
         ctx.moveTo(leftEdge - 10, GROUND_Y);
@@ -1570,48 +1921,64 @@
       function drawPipeShaft(x, y, w, h) {
         if (h <= 0) return;
         const grad = ctx.createLinearGradient(x, 0, x + w, 0);
-        grad.addColorStop(0, "#4e9a1f");
-        grad.addColorStop(0.22, "#9de843");
-        grad.addColorStop(0.42, "#76cb2b");
-        grad.addColorStop(0.78, "#4c991c");
-        grad.addColorStop(1, "#2f6610");
+        if (isNightMode) {
+          grad.addColorStop(0, "#245420");
+          grad.addColorStop(0.22, "#5ba846");
+          grad.addColorStop(0.42, "#3f822f");
+          grad.addColorStop(0.78, "#23521c");
+          grad.addColorStop(1, "#143011");
+        } else {
+          grad.addColorStop(0, "#4e9a1f");
+          grad.addColorStop(0.22, "#9de843");
+          grad.addColorStop(0.42, "#76cb2b");
+          grad.addColorStop(0.78, "#4c991c");
+          grad.addColorStop(1, "#2f6610");
+        }
 
         ctx.fillStyle = grad;
         ctx.fillRect(x, y, w, h);
 
         // Glossy vertical highlight strip
-        ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+        ctx.fillStyle = isNightMode ? "rgba(210, 235, 255, 0.16)" : "rgba(255, 255, 255, 0.24)";
         ctx.fillRect(x + 11, y, 8, h);
 
         // Crisp dark outline
         ctx.lineWidth = 2.5;
-        ctx.strokeStyle = "#223b10";
+        ctx.strokeStyle = isNightMode ? "#0d1d0c" : "#223b10";
         ctx.strokeRect(x, y, w, h);
       }
 
       function drawPipeCap(x, y, w, h) {
         const grad = ctx.createLinearGradient(x, 0, x + w, 0);
-        grad.addColorStop(0, "#488f1b");
-        grad.addColorStop(0.2, "#a7f04d");
-        grad.addColorStop(0.44, "#79cf2c");
-        grad.addColorStop(0.8, "#4a961b");
-        grad.addColorStop(1, "#2b5f0e");
+        if (isNightMode) {
+          grad.addColorStop(0, "#224e1e");
+          grad.addColorStop(0.2, "#63b34c");
+          grad.addColorStop(0.44, "#428831");
+          grad.addColorStop(0.8, "#224e1b");
+          grad.addColorStop(1, "#122c0f");
+        } else {
+          grad.addColorStop(0, "#488f1b");
+          grad.addColorStop(0.2, "#a7f04d");
+          grad.addColorStop(0.44, "#79cf2c");
+          grad.addColorStop(0.8, "#4a961b");
+          grad.addColorStop(1, "#2b5f0e");
+        }
 
         drawRoundedRect(x, y, w, h, 4);
         ctx.fillStyle = grad;
         ctx.fill();
 
         // Top rim highlight
-        ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+        ctx.fillStyle = isNightMode ? "rgba(210, 235, 255, 0.2)" : "rgba(255, 255, 255, 0.28)";
         ctx.fillRect(x + 4, y + 3, w - 8, 4);
 
         // Specular vertical bar
-        ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.fillStyle = isNightMode ? "rgba(210, 235, 255, 0.14)" : "rgba(255, 255, 255, 0.22)";
         ctx.fillRect(x + 13, y + 2, 9, h - 4);
 
         drawRoundedRect(x, y, w, h, 4);
         ctx.lineWidth = 2.5;
-        ctx.strokeStyle = "#223b10";
+        ctx.strokeStyle = isNightMode ? "#0d1d0c" : "#223b10";
         ctx.stroke();
       }
 
@@ -1645,14 +2012,20 @@
       function drawGround(leftEdge, rightEdge, bottomEdge) {
         // Dirt base extending below WORLD_HEIGHT on tall phones
         const dirtGrad = ctx.createLinearGradient(0, GROUND_Y + 20, 0, Math.max(WORLD_HEIGHT, bottomEdge));
-        dirtGrad.addColorStop(0, "#ded093");
-        dirtGrad.addColorStop(0.55, "#c9b26a");
-        dirtGrad.addColorStop(1, "#a78c49");
+        if (isNightMode) {
+          dirtGrad.addColorStop(0, "#665b41");
+          dirtGrad.addColorStop(0.55, "#4c432f");
+          dirtGrad.addColorStop(1, "#322b1e");
+        } else {
+          dirtGrad.addColorStop(0, "#ded093");
+          dirtGrad.addColorStop(0.55, "#c9b26a");
+          dirtGrad.addColorStop(1, "#a78c49");
+        }
         ctx.fillStyle = dirtGrad;
         ctx.fillRect(leftEdge, GROUND_Y + 18, rightEdge - leftEdge, bottomEdge - (GROUND_Y + 18));
 
         // Subtle dirt pebbles
-        ctx.fillStyle = "rgba(130, 102, 48, 0.28)";
+        ctx.fillStyle = isNightMode ? "rgba(32, 26, 16, 0.36)" : "rgba(130, 102, 48, 0.28)";
         const pebbleSpan = 64;
         let px = Math.floor(leftEdge / pebbleSpan) * pebbleSpan - (groundScroll % pebbleSpan) - pebbleSpan;
         while (px < rightEdge + pebbleSpan) {
@@ -1666,11 +2039,11 @@
         }
 
         // Crisp grass top band
-        ctx.fillStyle = "#73bf2e";
+        ctx.fillStyle = isNightMode ? "#377328" : "#73bf2e";
         ctx.fillRect(leftEdge, GROUND_Y, rightEdge - leftEdge, 18);
 
         // Moving diagonal stripes on grass
-        ctx.fillStyle = "#599b1e";
+        ctx.fillStyle = isNightMode ? "#25521b" : "#599b1e";
         const stripeW = 32;
         let sx = Math.floor(leftEdge / stripeW) * stripeW - groundScroll - stripeW;
         while (sx < rightEdge + stripeW) {
@@ -1685,10 +2058,10 @@
         }
 
         // Top grass highlight & crisp dark outline
-        ctx.fillStyle = "#a3e653";
+        ctx.fillStyle = isNightMode ? "#5aa643" : "#a3e653";
         ctx.fillRect(leftEdge, GROUND_Y + 2, rightEdge - leftEdge, 3);
 
-        ctx.strokeStyle = "#3e2b15";
+        ctx.strokeStyle = isNightMode ? "#17140b" : "#3e2b15";
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(leftEdge, GROUND_Y);
@@ -1711,30 +2084,137 @@
       }
 
       function drawBirdShape(skin, wingPhase, isAlive, flapPulse) {
-        const outlineColor = skin.outline || "#2b1d0e";
+        const isGalaxy = skin.specialType === "galaxy";
+        const isPhoenix = skin.specialType === "phoenix";
+        const galaxyNightGlow = Boolean(isGalaxy && isNightMode);
+        const phoenixDayGlow = Boolean(isPhoenix && !isNightMode);
+        const outlineColor = galaxyNightGlow
+          ? "#e5dbff"
+          : phoenixDayGlow
+          ? "#fff3bf"
+          : (skin.outline || "#2b1d0e");
 
         // Subtle squash/stretch on flap
         const stretchX = 1 - flapPulse * 0.08;
         const stretchY = 1 + flapPulse * 0.09;
         ctx.scale(stretchX, stretchY);
 
-        // Special shimmering aura for Galaxy skin
-        if (skin.isSpecial) {
-          const pulse = 1 + Math.sin(elapsedTime * 5.2) * 0.1;
-          const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, 32 * pulse);
-          aura.addColorStop(0, "rgba(229, 153, 247, 0.45)");
-          aura.addColorStop(0.55, "rgba(112, 72, 232, 0.25)");
-          aura.addColorStop(1, "rgba(59, 201, 219, 0)");
-          ctx.fillStyle = aura;
-          ctx.beginPath();
-          ctx.arc(0, 0, 32 * pulse, 0, Math.PI * 2);
-          ctx.fill();
+        // Special shimmering auras: Galaxy glows brightest at night; Phoenix blazes in daytime!
+        if (isGalaxy) {
+          const pulse = 1 + Math.sin(elapsedTime * 5.2) * 0.12;
+          if (galaxyNightGlow) {
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+
+            // Wide cosmic bloom lighting up the night sky
+            const outerBloom = ctx.createRadialGradient(-2, 0, 8, -2, 0, 62 * pulse);
+            outerBloom.addColorStop(0, "rgba(180, 140, 255, 0.48)");
+            outerBloom.addColorStop(0.45, "rgba(112, 72, 232, 0.24)");
+            outerBloom.addColorStop(0.75, "rgba(59, 201, 219, 0.12)");
+            outerBloom.addColorStop(1, "rgba(59, 201, 219, 0)");
+            ctx.fillStyle = outerBloom;
+            ctx.beginPath();
+            ctx.arc(-2, 0, 62 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Intense inner nebula core glow
+            const innerGlow = ctx.createRadialGradient(0, -1, 6, 0, -1, 35 * pulse);
+            innerGlow.addColorStop(0, "rgba(255, 243, 191, 0.55)");
+            innerGlow.addColorStop(0.42, "rgba(229, 153, 247, 0.45)");
+            innerGlow.addColorStop(0.8, "rgba(112, 72, 232, 0.2)");
+            innerGlow.addColorStop(1, "rgba(112, 72, 232, 0)");
+            ctx.fillStyle = innerGlow;
+            ctx.beginPath();
+            ctx.arc(0, -1, 35 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Soft comet-tail radiance behind bird
+            const tailGlow = ctx.createRadialGradient(-22, 0, 2, -22, 0, 22);
+            tailGlow.addColorStop(0, "rgba(255, 224, 102, 0.48)");
+            tailGlow.addColorStop(0.5, "rgba(230, 73, 128, 0.24)");
+            tailGlow.addColorStop(1, "rgba(230, 73, 128, 0)");
+            ctx.fillStyle = tailGlow;
+            ctx.beginPath();
+            ctx.arc(-22, 0, 22, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+          } else {
+            const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, 32 * pulse);
+            aura.addColorStop(0, "rgba(229, 153, 247, 0.45)");
+            aura.addColorStop(0.55, "rgba(112, 72, 232, 0.25)");
+            aura.addColorStop(1, "rgba(59, 201, 219, 0)");
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(0, 0, 32 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (isPhoenix) {
+          const pulse = 1 + Math.sin(elapsedTime * 8.5) * 0.1;
+          if (phoenixDayGlow) {
+            ctx.save();
+            // High-contrast sunlit solar halo designed to pop vividly against daytime blue sky
+            const outerFire = ctx.createRadialGradient(-3, 0, 8, -3, 0, 56 * pulse);
+            outerFire.addColorStop(0, "rgba(255, 107, 0, 0.56)");
+            outerFire.addColorStop(0.42, "rgba(255, 183, 3, 0.34)");
+            outerFire.addColorStop(0.75, "rgba(224, 49, 49, 0.16)");
+            outerFire.addColorStop(1, "rgba(224, 49, 49, 0)");
+            ctx.fillStyle = outerFire;
+            ctx.beginPath();
+            ctx.arc(-3, 0, 56 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Live flickering flames licking backward behind Phoenix's royal body
+            for (let f = 0; f < 3; f++) {
+              const fy = -8 + f * 8;
+              const wave = Math.sin(elapsedTime * 16 + f * 2.2) * 3.8;
+              const reach = 26 + f % 2 * 7 + Math.sin(elapsedTime * 13 + f) * 4;
+              const fGrad = ctx.createLinearGradient(0, fy, -reach, fy + wave);
+              fGrad.addColorStop(0, "rgba(255, 243, 191, 0.92)");
+              fGrad.addColorStop(0.42, "rgba(255, 146, 43, 0.78)");
+              fGrad.addColorStop(0.78, "rgba(224, 49, 49, 0.55)");
+              fGrad.addColorStop(1, "rgba(180, 20, 20, 0)");
+              ctx.fillStyle = fGrad;
+              ctx.beginPath();
+              ctx.moveTo(4, fy - 4.5);
+              ctx.quadraticCurveTo(-reach * 0.45, fy - 9 + wave * 0.4, -reach, fy + wave);
+              ctx.quadraticCurveTo(-reach * 0.42, fy + 9 + wave * 0.6, 4, fy + 4.5);
+              ctx.closePath();
+              ctx.fill();
+            }
+
+            // Crisp molten inner radiance
+            ctx.globalCompositeOperation = "lighter";
+            const coreFire = ctx.createRadialGradient(-2, -1, 5, -2, -1, 31 * pulse);
+            coreFire.addColorStop(0, "rgba(255, 249, 219, 0.58)");
+            coreFire.addColorStop(0.5, "rgba(255, 146, 43, 0.34)");
+            coreFire.addColorStop(1, "rgba(255, 69, 0, 0)");
+            ctx.fillStyle = coreFire;
+            ctx.beginPath();
+            ctx.arc(-2, -1, 31 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            const emberAura = ctx.createRadialGradient(-2, 0, 8, -2, 0, 30 * pulse);
+            emberAura.addColorStop(0, "rgba(255, 146, 43, 0.38)");
+            emberAura.addColorStop(0.55, "rgba(201, 42, 42, 0.2)");
+            emberAura.addColorStop(1, "rgba(201, 42, 42, 0)");
+            ctx.fillStyle = emberAura;
+            ctx.beginPath();
+            ctx.arc(-2, 0, 30 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
         // Tail feathers
         ctx.strokeStyle = outlineColor;
         ctx.lineWidth = 2.2;
-        if (skin.isSpecial) {
+        if (isGalaxy) {
+          ctx.save();
+          if (galaxyNightGlow) {
+            ctx.shadowColor = "#e599f7";
+            ctx.shadowBlur = 14;
+          }
           // Graceful 3-plume comet tail
           const tailGrad = ctx.createLinearGradient(-12, 0, -29, 0);
           tailGrad.addColorStop(0, "#7048e8");
@@ -1752,6 +2232,37 @@
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
+          ctx.restore();
+        } else if (isPhoenix) {
+          ctx.save();
+          if (phoenixDayGlow) {
+            ctx.shadowColor = "rgba(255, 98, 0, 0.92)";
+            ctx.shadowBlur = 14;
+          }
+          const sway1 = Math.sin(elapsedTime * 11) * (phoenixDayGlow ? 2.8 : 1.2);
+          const sway2 = Math.sin(elapsedTime * 13 + 1.8) * (phoenixDayGlow ? 3.2 : 1.4);
+          const tailGrad = ctx.createLinearGradient(-11, 0, -35, 0);
+          tailGrad.addColorStop(0, "#9e1414");
+          tailGrad.addColorStop(0.36, "#e03131");
+          tailGrad.addColorStop(0.7, "#ff7b00");
+          tailGrad.addColorStop(1, "#fff3bf");
+          ctx.fillStyle = tailGrad;
+          ctx.strokeStyle = phoenixDayGlow ? "#fff3bf" : "#4a1208";
+          ctx.lineWidth = phoenixDayGlow ? 1.5 : 1.9;
+          ctx.lineJoin = "round";
+          // Sweeping regal 3-ribbon Phoenix tail
+          ctx.beginPath();
+          ctx.moveTo(-12, -4);
+          ctx.quadraticCurveTo(-22, -13 + sway1 * 0.5, -32, -12 + sway1);
+          ctx.quadraticCurveTo(-25, -5, -22, -2);
+          ctx.quadraticCurveTo(-29, -1 + sway2 * 0.4, -36, 1 + sway2);
+          ctx.quadraticCurveTo(-28, 5, -22, 4);
+          ctx.quadraticCurveTo(-25, 9, -31, 12 - sway1 * 0.7);
+          ctx.quadraticCurveTo(-20, 12, -12, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
         } else {
           ctx.fillStyle = skin.tail;
           ctx.beginPath();
@@ -1767,17 +2278,33 @@
 
         // Body gradient
         const bodyGrad = ctx.createRadialGradient(-4, -6, 2, 0, 2, BIRD_RADIUS_X + 4);
-        bodyGrad.addColorStop(0, skin.bodyTop);
-        bodyGrad.addColorStop(0.52, skin.bodyMid);
-        bodyGrad.addColorStop(1, skin.bodyBottom);
+        if (isPhoenix) {
+          bodyGrad.addColorStop(0, phoenixDayGlow ? "#fff9db" : "#ffe066");
+          bodyGrad.addColorStop(0.45, "#ff922b");
+          bodyGrad.addColorStop(0.78, "#e03131");
+          bodyGrad.addColorStop(1, "#8c0f15");
+        } else {
+          bodyGrad.addColorStop(0, galaxyNightGlow ? "#ffffff" : skin.bodyTop);
+          bodyGrad.addColorStop(0.52, galaxyNightGlow ? "#9775fa" : skin.bodyMid);
+          bodyGrad.addColorStop(1, skin.bodyBottom);
+        }
 
+        ctx.save();
+        if (galaxyNightGlow) {
+          ctx.shadowColor = "rgba(195, 160, 255, 0.95)";
+          ctx.shadowBlur = 18;
+        } else if (phoenixDayGlow) {
+          ctx.shadowColor = "rgba(255, 107, 0, 0.95)";
+          ctx.shadowBlur = 16;
+        }
         ctx.fillStyle = bodyGrad;
         ctx.beginPath();
         ctx.ellipse(0, 0, BIRD_RADIUS_X, BIRD_RADIUS_Y, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
 
-        // Extra starfield shimmer clipped to body for Galaxy skin
-        if (skin.isSpecial) {
+        // Extra interior plumage shimmer clipped to body for special skins
+        if (isGalaxy) {
           ctx.save();
           ctx.beginPath();
           ctx.ellipse(0, 0, BIRD_RADIUS_X - 1, BIRD_RADIUS_Y - 1, 0, 0, Math.PI * 2);
@@ -1785,9 +2312,9 @@
 
           // Cyan nebula band across lower flank
           const nebGrad = ctx.createLinearGradient(-18, 2, 16, 12);
-          nebGrad.addColorStop(0, "rgba(59, 201, 219, 0.55)");
-          nebGrad.addColorStop(0.5, "rgba(229, 153, 247, 0.35)");
-          nebGrad.addColorStop(1, "rgba(255, 224, 102, 0.48)");
+          nebGrad.addColorStop(0, galaxyNightGlow ? "rgba(102, 217, 232, 0.78)" : "rgba(59, 201, 219, 0.55)");
+          nebGrad.addColorStop(0.5, galaxyNightGlow ? "rgba(243, 217, 250, 0.58)" : "rgba(229, 153, 247, 0.35)");
+          nebGrad.addColorStop(1, galaxyNightGlow ? "rgba(255, 243, 191, 0.72)" : "rgba(255, 224, 102, 0.48)");
           ctx.fillStyle = nebGrad;
           ctx.fillRect(-20, 1, 40, 16);
 
@@ -1800,6 +2327,29 @@
           drawSparkleStar(-11, 2, 2.0 * twinkle3 + 0.6, "#ffffff");
           drawSparkleStar(3, 6, 1.9 * twinkle1 + 0.5, "#ffe066");
           ctx.restore();
+        } else if (isPhoenix) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(0, 0, BIRD_RADIUS_X - 1, BIRD_RADIUS_Y - 1, 0, 0, Math.PI * 2);
+          ctx.clip();
+
+          // Molten golden breastband & crimson feather shimmer
+          const bellyGrad = ctx.createLinearGradient(-16, 1, 14, 13);
+          bellyGrad.addColorStop(0, "rgba(255, 243, 191, 0.85)");
+          bellyGrad.addColorStop(0.55, "rgba(255, 196, 61, 0.65)");
+          bellyGrad.addColorStop(1, "rgba(224, 49, 49, 0.45)");
+          ctx.fillStyle = bellyGrad;
+          ctx.beginPath();
+          ctx.ellipse(1, 8, 15, 7, -0.08, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Flickering internal gold sparks along plumage
+          const sp1 = 0.55 + Math.sin(elapsedTime * 11) * 0.45;
+          const sp2 = 0.55 + Math.sin(elapsedTime * 9 + 2.4) * 0.45;
+          drawSparkleStar(-8, -5, 2.3 * sp1 + 0.5, "#fff9db");
+          drawSparkleStar(0, -1, 1.9 * sp2 + 0.4, "#ffe066");
+          drawSparkleStar(-10, 4, 1.8 * sp1 + 0.4, "#ffd43b");
+          ctx.restore();
         } else {
           // Warm belly highlight
           ctx.fillStyle = skin.belly;
@@ -1809,11 +2359,20 @@
         }
 
         // Body outline
-        ctx.lineWidth = 2.4;
+        ctx.save();
+        if (galaxyNightGlow) {
+          ctx.shadowColor = "#99e9f2";
+          ctx.shadowBlur = 10;
+        } else if (phoenixDayGlow) {
+          ctx.shadowColor = "#ff4d29";
+          ctx.shadowBlur = 10;
+        }
+        ctx.lineWidth = (galaxyNightGlow || phoenixDayGlow) ? 2.1 : 2.4;
         ctx.strokeStyle = outlineColor;
         ctx.beginPath();
         ctx.ellipse(0, 0, BIRD_RADIUS_X, BIRD_RADIUS_Y, 0, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.restore();
 
         // Rosy cheek
         ctx.fillStyle = skin.cheek;
@@ -1826,36 +2385,55 @@
         ctx.save();
         ctx.translate(-5, 1);
         ctx.rotate(isAlive ? wingSwing : 0.4);
-        if (skin.isSpecial) {
+        if (isGalaxy) {
+          if (galaxyNightGlow) {
+            ctx.shadowColor = "#66d9e8";
+            ctx.shadowBlur = 14;
+          }
           const wingGrad = ctx.createLinearGradient(-12, -4, 8, 6);
           wingGrad.addColorStop(0, "#ffffff");
           wingGrad.addColorStop(0.5, "#66d9e8");
           wingGrad.addColorStop(1, "#9775fa");
           ctx.fillStyle = wingGrad;
+        } else if (isPhoenix) {
+          if (phoenixDayGlow) {
+            ctx.shadowColor = "#ffd43b";
+            ctx.shadowBlur = 12;
+          }
+          const wingGrad = ctx.createLinearGradient(-12, -4, 9, 7);
+          wingGrad.addColorStop(0, "#fff9db");
+          wingGrad.addColorStop(0.38, "#ffd43b");
+          wingGrad.addColorStop(0.72, "#ff7b00");
+          wingGrad.addColorStop(1, "#c92a2a");
+          ctx.fillStyle = wingGrad;
         } else {
           ctx.fillStyle = skin.wing;
         }
         ctx.strokeStyle = outlineColor;
-        ctx.lineWidth = 2.1;
+        ctx.lineWidth = (galaxyNightGlow || phoenixDayGlow) ? 1.8 : 2.1;
         ctx.beginPath();
-        ctx.ellipse(-2, 1, 9.5, 5.8, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(-2, 1, isPhoenix ? 10.5 : 9.5, isPhoenix ? 6.2 : 5.8, -0.15, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.restore();
 
-        // Floating golden crown for Galaxy skin
-        if (skin.isSpecial) {
+        // Special head ornaments: floating golden crown (Galaxy) or regal flaming crest (Phoenix)
+        if (isGalaxy) {
           const crownBob = Math.sin(elapsedTime * 6) * 0.9;
           ctx.save();
           ctx.translate(-1, -13.5 + crownBob);
           ctx.rotate(-0.14);
+          if (galaxyNightGlow) {
+            ctx.shadowColor = "#ffe066";
+            ctx.shadowBlur = 14;
+          }
           const crownGrad = ctx.createLinearGradient(0, -8, 0, 4);
           crownGrad.addColorStop(0, "#fff3bf");
           crownGrad.addColorStop(0.6, "#ffd43b");
           crownGrad.addColorStop(1, "#e8920c");
           ctx.fillStyle = crownGrad;
-          ctx.strokeStyle = outlineColor;
-          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = galaxyNightGlow ? "#fff3bf" : outlineColor;
+          ctx.lineWidth = 1.6;
           ctx.lineJoin = "round";
           ctx.beginPath();
           ctx.moveTo(-7.5, 3);
@@ -1870,16 +2448,49 @@
           ctx.stroke();
 
           // Tiny glowing crown gem
-          ctx.fillStyle = "#3bc9db";
+          ctx.shadowBlur = galaxyNightGlow ? 10 : 0;
+          ctx.shadowColor = "#66d9e8";
+          ctx.fillStyle = galaxyNightGlow ? "#99e9f2" : "#3bc9db";
           ctx.beginPath();
           ctx.arc(0, -0.4, 1.8, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
+        } else if (isPhoenix) {
+          const flicker = Math.sin(elapsedTime * 14) * (phoenixDayGlow ? 1.8 : 0.7);
+          ctx.save();
+          ctx.translate(1, -11.5);
+          ctx.rotate(-0.18);
+          if (phoenixDayGlow) {
+            ctx.shadowColor = "#ff7b00";
+            ctx.shadowBlur = 14;
+          }
+          const crestGrad = ctx.createLinearGradient(0, 3, -6, -12);
+          crestGrad.addColorStop(0, "#c92a2a");
+          crestGrad.addColorStop(0.45, "#ff7b00");
+          crestGrad.addColorStop(0.82, "#ffd43b");
+          crestGrad.addColorStop(1, "#fff9db");
+          ctx.fillStyle = crestGrad;
+          ctx.strokeStyle = phoenixDayGlow ? "#fff3bf" : "#4a1208";
+          ctx.lineWidth = 1.5;
+          ctx.lineJoin = "round";
+          // Swept-back 3-plume royal flame crest
+          ctx.beginPath();
+          ctx.moveTo(-6, 3);
+          ctx.quadraticCurveTo(-13, -3 + flicker * 0.4, -10.5, -8.5 + flicker);
+          ctx.quadraticCurveTo(-5, -3.5, -3.5, -1);
+          ctx.quadraticCurveTo(-6, -8 - flicker * 0.3, -1, -13 - flicker * 0.6);
+          ctx.quadraticCurveTo(2.5, -6, 2.5, -2);
+          ctx.quadraticCurveTo(4.5, -7, 7, -9 + flicker * 0.4);
+          ctx.quadraticCurveTo(7.5, -2, 5, 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
           ctx.restore();
         }
 
         // Eye
         ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = outlineColor;
+        ctx.strokeStyle = galaxyNightGlow ? "#3b1d8f" : (isPhoenix ? "#4a1208" : outlineColor);
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(8, -4.5, 6.2, 0, Math.PI * 2);
@@ -1887,12 +2498,12 @@
         ctx.stroke();
 
         if (isAlive) {
-          ctx.fillStyle = skin.isSpecial ? "#1f1247" : "#1a1a1a";
+          ctx.fillStyle = isGalaxy ? "#1f1247" : (isPhoenix ? "#4a0c06" : "#1a1a1a");
           ctx.beginPath();
           ctx.arc(10, -4.3, 2.8, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = isPhoenix && phoenixDayGlow ? "#fff3bf" : "#ffffff";
           ctx.beginPath();
           ctx.arc(10.8, -5.5, 1.15, 0, Math.PI * 2);
           ctx.fill();
@@ -1909,9 +2520,17 @@
         }
 
         // Beak
+        ctx.save();
+        if (galaxyNightGlow) {
+          ctx.shadowColor = "#ffe066";
+          ctx.shadowBlur = 10;
+        } else if (phoenixDayGlow) {
+          ctx.shadowColor = "#ffd43b";
+          ctx.shadowBlur = 10;
+        }
         ctx.fillStyle = skin.beakTop || "#ff6b2b";
-        ctx.strokeStyle = outlineColor;
-        ctx.lineWidth = 2.1;
+        ctx.strokeStyle = (galaxyNightGlow || phoenixDayGlow) ? "#fff3bf" : outlineColor;
+        ctx.lineWidth = 1.9;
         ctx.beginPath();
         ctx.moveTo(12, -1);
         ctx.lineTo(25, 2.5);
@@ -1929,6 +2548,7 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        ctx.restore();
       }
 
       function drawBird(alpha) {
@@ -1962,12 +2582,16 @@
         ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
         ctx.fill();
 
-        // Card background (rich starry dark theme for Galaxy, warm arcade theme for others)
+        // Card background (rich starry dark for Galaxy, royal crimson-gold for Phoenix)
         const bgGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
-        if (skin.isSpecial) {
+        if (skin.specialType === "galaxy") {
           bgGrad.addColorStop(0, "#231942");
           bgGrad.addColorStop(0.55, "#3b236b");
           bgGrad.addColorStop(1, "#163557");
+        } else if (skin.specialType === "phoenix") {
+          bgGrad.addColorStop(0, "#3d0c14");
+          bgGrad.addColorStop(0.55, "#701a10");
+          bgGrad.addColorStop(1, "#a63a08");
         } else if (skin.id === "red") {
           bgGrad.addColorStop(0, "#4a1c24");
           bgGrad.addColorStop(1, "#2a1218");
@@ -1984,7 +2608,7 @@
         ctx.fill();
 
         ctx.lineWidth = 3.2;
-        ctx.strokeStyle = skin.isSpecial ? "#e599f7" : "#ffe066";
+        ctx.strokeStyle = skin.specialType === "galaxy" ? "#e599f7" : (skin.specialType === "phoenix" ? "#ffd43b" : "#ffe066");
         ctx.stroke();
 
         // Subtle inner rim
@@ -2010,21 +2634,42 @@
         // Live animated bird spotlight glow
         const spotY = cardY + 98;
         const spot = ctx.createRadialGradient(cx, spotY, 8, cx, spotY, 64);
-        spot.addColorStop(0, skin.isSpecial ? "rgba(229, 153, 247, 0.42)" : "rgba(255, 255, 255, 0.22)");
+        spot.addColorStop(
+          0,
+          skin.specialType === "galaxy"
+            ? "rgba(229, 153, 247, 0.42)"
+            : skin.specialType === "phoenix"
+            ? "rgba(255, 169, 43, 0.46)"
+            : "rgba(255, 255, 255, 0.22)"
+        );
         spot.addColorStop(1, "rgba(255, 255, 255, 0)");
         ctx.fillStyle = spot;
         ctx.beginPath();
         ctx.arc(cx, spotY, 64, 0, Math.PI * 2);
         ctx.fill();
 
-        // Orbiting ambient sparkles for Galaxy preview
-        if (skin.isSpecial) {
+        // Orbiting ambient sparkles (Galaxy) or rising floating embers (Phoenix)
+        if (skin.specialType === "galaxy") {
           for (let i = 0; i < 6; i++) {
             const a = elapsedTime * 1.3 + (i * Math.PI * 2) / 6;
             const rx = Math.cos(a) * 58;
             const ry = Math.sin(a) * 32;
             const sr = 2.6 + Math.sin(elapsedTime * 6 + i * 1.7) * 1.4;
             drawSparkleStar(cx + rx, spotY + ry, Math.max(1.2, sr), i % 2 === 0 ? "#fff3bf" : "#c5f6fa");
+          }
+        } else if (skin.specialType === "phoenix") {
+          for (let i = 0; i < 10; i++) {
+            const progress = ((elapsedTime * 0.55 + i * 0.13) % 1);
+            const ex = cx - 72 + ((i * 31) % 144) + Math.sin(elapsedTime * 5 + i * 2.1) * 8;
+            const ey = cardY + 132 - progress * 86;
+            const er = (1 - progress * 0.65) * (2.2 + (i % 3) * 0.9);
+            ctx.save();
+            ctx.globalAlpha = Math.sin(progress * Math.PI) * 0.9;
+            ctx.fillStyle = i % 3 === 0 ? "#fff9db" : i % 2 === 0 ? "#ffd43b" : "#ff6b00";
+            ctx.beginPath();
+            ctx.arc(ex, ey, Math.max(0.8, er), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           }
         }
 
@@ -2065,10 +2710,14 @@
         if (pct > 0) {
           const fillW = Math.max(10, barW * pct);
           const barGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
-          if (skin.isSpecial) {
+          if (skin.specialType === "galaxy") {
             barGrad.addColorStop(0, "#e599f7");
             barGrad.addColorStop(0.5, "#ffe066");
             barGrad.addColorStop(1, "#3bc9db");
+          } else if (skin.specialType === "phoenix") {
+            barGrad.addColorStop(0, "#c92a2a");
+            barGrad.addColorStop(0.5, "#ff7b00");
+            barGrad.addColorStop(1, "#ffe066");
           } else if (skin.id === "red") {
             barGrad.addColorStop(0, "#ff8787");
             barGrad.addColorStop(1, "#fa5252");
@@ -2111,12 +2760,53 @@
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           const t = Math.max(0, p.life / p.maxLife);
+          const pr = p.size * (0.4 + 0.6 * t);
           ctx.save();
-          ctx.globalAlpha = t;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * (0.4 + 0.6 * t), 0, Math.PI * 2);
-          ctx.fill();
+          if (p.flame) {
+            // Warm glowing daytime fire puff cooling from yellow/white -> orange -> crimson
+            const flameColor = t > 0.65 ? "#fff3bf" : t > 0.35 ? "#ff922b" : "#e03131";
+            ctx.globalAlpha = t * 0.42;
+            ctx.fillStyle = "#ff6b00";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, pr * 2.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = t * 0.9;
+            ctx.fillStyle = flameColor;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y, pr * 1.35, pr * 0.92, -0.15, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (p.ember) {
+            // Crisp rising ember spark with fiery halo
+            const emberColor = t > 0.55 ? "#fff9db" : t > 0.25 ? "#ffd43b" : "#ff4d29";
+            ctx.globalAlpha = t * 0.5;
+            ctx.fillStyle = "#ff6b00";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, pr * 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = t;
+            ctx.fillStyle = emberColor;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, pr * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (p.glow) {
+            ctx.globalCompositeOperation = "lighter";
+            ctx.globalAlpha = t * 0.52;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, pr * 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = t;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, pr, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.globalAlpha = t;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, pr, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.restore();
         }
       }
@@ -2650,6 +3340,7 @@
       }
 
       // Initialize & boot
+      updateThemeUI();
       updateMuteIcon();
       updateSkinUI();
       resizeCanvas();
