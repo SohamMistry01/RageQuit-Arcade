@@ -755,7 +755,7 @@
       display: none;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 720px) and (orientation: portrait), (max-width: 560px) {
       .hud-bar {
         display: grid;
         grid-template-columns: auto 1fr;
@@ -866,6 +866,178 @@
       }
     }
 
+    /* Touch-only Fullscreen / Rotate-to-Landscape HUD button & hint */
+    .hud-btn.landscape-btn {
+      display: none;
+    }
+
+    body.is-touch-device .hud-btn.landscape-btn {
+      display: inline-flex;
+    }
+
+    body.is-fullscreen .hud-btn.landscape-btn {
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+
+    .rotate-hint {
+      position: fixed;
+      right: max(10px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 15;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 29, 46, 0.9);
+      border: 1.5px solid rgba(56, 226, 181, 0.55);
+      color: var(--cream);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .rotate-hint.hidden {
+      display: none;
+    }
+
+    .rotate-hint-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--mint);
+      font: inherit;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .rotate-hint-close {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--cream);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 13px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Compact single-row PC-style HUD on short phone landscape screens */
+    @media (orientation: landscape) and (max-height: 520px) {
+      .hud-bar {
+        flex-wrap: nowrap;
+        gap: 6px;
+        padding:
+          max(6px, env(safe-area-inset-top))
+          max(10px, env(safe-area-inset-right))
+          4px
+          max(10px, env(safe-area-inset-left));
+      }
+
+      .hud-left-rail {
+        flex-wrap: nowrap;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .hud-actions {
+        gap: 4px;
+        flex-shrink: 0;
+      }
+
+      .stat-pill {
+        height: 30px;
+        padding: 0 8px;
+        gap: 4px;
+      }
+
+      .stat-label {
+        font-size: 8.5px;
+      }
+
+      .stat-value {
+        font-size: 13.5px;
+      }
+
+      .wicket-pip {
+        width: 7px;
+        height: 14px;
+      }
+
+      .bowler-pill {
+        height: 30px;
+        padding: 0 8px;
+        gap: 5px;
+      }
+
+      .bowler-name {
+        font-size: 9.5px;
+      }
+
+      .over-dot {
+        width: 6px;
+        height: 6px;
+      }
+
+      .hud-btn {
+        height: 30px;
+        padding: 0 8px;
+        font-size: 9.5px;
+        border-radius: 8px;
+      }
+
+      .hud-btn.icon-only {
+        width: 30px;
+        padding: 0;
+      }
+
+      .hud-btn svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .overlay {
+        padding: 10px 16px;
+        padding-top: max(10px, env(safe-area-inset-top));
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+      }
+
+      .modal-card {
+        max-width: 560px;
+        max-height: calc(100dvh - 20px);
+        overflow-y: auto;
+        padding: 14px 18px;
+        border-radius: 16px;
+      }
+
+      .modal-title {
+        font-size: 1.5rem;
+        margin-bottom: 4px;
+      }
+
+      .modal-subtitle {
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+
+      .title-eyebrow {
+        margin-bottom: 6px;
+      }
+    }
+
     @media (max-width: 360px) {
       .hud-btn {
         padding: 0 7px;
@@ -949,6 +1121,19 @@
         <button type="button" class="hud-btn" id="debugBtn" title="Toggle Debug Hitting Point (D)">
           <span>D: Off</span>
         </button>
+        <button type="button" class="hud-btn icon-only landscape-btn" id="landscapeBtn" title="Fullscreen Landscape View" aria-label="Enter fullscreen landscape view">
+          <svg id="fsEnterIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+            <path d="M8 12h8"></path>
+            <path d="M13.5 9.5 16 12l-2.5 2.5"></path>
+          </svg>
+          <svg id="fsExitIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true">
+            <path d="M9 3H5a2 2 0 0 0-2 2v4"></path>
+            <path d="M15 3h4a2 2 0 0 1 2 2v4"></path>
+            <path d="M9 21H5a2 2 0 0 1-2-2v-4"></path>
+            <path d="M15 21h4a2 2 0 0 0 2-2v-4"></path>
+          </svg>
+        </button>
         <button type="button" class="hud-btn icon-only" id="muteBtn" title="Toggle Sound" aria-label="Toggle sound">
           <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
@@ -975,6 +1160,15 @@
         </button>
       </div>
     </header>
+
+    <!-- Non-blocking rotate hint (shown on portrait touch devices during play, e.g. iOS fallback) -->
+    <div class="rotate-hint hidden" id="rotateHint" role="status" aria-live="polite">
+      <button type="button" class="rotate-hint-btn" id="rotateHintBtn">
+        <span>&#8635;</span>
+        <span>Rotate for PC view</span>
+      </button>
+      <button type="button" class="rotate-hint-close" id="rotateHintClose" aria-label="Dismiss rotate hint">&times;</button>
+    </div>
 
     <!-- Start Overlay -->
     <section class="overlay" id="startOverlay" aria-label="Start Cricket Sapiens">
@@ -1773,6 +1967,12 @@
       const hudAvatarBtn = document.getElementById("hudAvatarBtn");
       const hudAvatarLabel = document.getElementById("hudAvatarLabel");
       const debugBtn = document.getElementById("debugBtn");
+      const landscapeBtn = document.getElementById("landscapeBtn");
+      const fsEnterIcon = document.getElementById("fsEnterIcon");
+      const fsExitIcon = document.getElementById("fsExitIcon");
+      const rotateHint = document.getElementById("rotateHint");
+      const rotateHintBtn = document.getElementById("rotateHintBtn");
+      const rotateHintClose = document.getElementById("rotateHintClose");
       const muteBtn = document.getElementById("muteBtn");
       const soundOnIcon = document.getElementById("soundOnIcon");
       const soundOffIcon = document.getElementById("soundOffIcon");
@@ -2001,6 +2201,94 @@
       let isPortraitView = false;
       let hudBottomPx = 64;
       let visualBallScale = 1;
+      let rotateHintDismissed = false;
+
+      function isTouchDevice() {
+        const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        const noHover = window.matchMedia && window.matchMedia("(hover: none)").matches;
+        return Boolean(coarse || noHover);
+      }
+
+      function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      function syncOrientationUI() {
+        const touch = isTouchDevice();
+        const isFs = Boolean(getFullscreenElement());
+        document.body.classList.toggle("is-touch-device", touch);
+        document.body.classList.toggle("is-fullscreen", isFs);
+
+        if (fsEnterIcon && fsExitIcon && landscapeBtn) {
+          fsEnterIcon.style.display = isFs ? "none" : "block";
+          fsExitIcon.style.display = isFs ? "block" : "none";
+          landscapeBtn.setAttribute(
+            "aria-label",
+            isFs ? "Exit fullscreen landscape view" : "Enter fullscreen landscape view"
+          );
+          landscapeBtn.title = isFs ? "Exit Fullscreen" : "Fullscreen Landscape View";
+        }
+
+        if (rotateHint) {
+          const showHint = touch && isPortraitView && !isFs && !rotateHintDismissed && mode === GAME_MODE.PLAYING && !isPaused;
+          rotateHint.classList.toggle("hidden", !showHint);
+        }
+      }
+
+      async function enterLandscapeFullscreen() {
+        if (!isTouchDevice()) return;
+        try {
+          const isFs = Boolean(getFullscreenElement());
+          if (!isFs) {
+            const reqFs = shell.requestFullscreen || shell.webkitRequestFullscreen;
+            if (typeof reqFs === "function") {
+              await Promise.resolve(
+                shell.requestFullscreen
+                  ? shell.requestFullscreen({ navigationUI: "hide" })
+                  : reqFs.call(shell)
+              ).catch(() => {});
+            }
+          }
+          // Lock to landscape (works on Android Chrome/Edge in fullscreen; safely ignored on iOS Safari)
+          if (screen.orientation && typeof screen.orientation.lock === "function") {
+            await screen.orientation.lock("landscape").catch(() => {});
+          }
+        } catch {
+          // Graceful fallback: stays playable and displays rotate hint in portrait
+        } finally {
+          setTimeout(() => {
+            resizeCanvas();
+            syncOrientationUI();
+          }, 90);
+        }
+      }
+
+      async function exitLandscapeFullscreen() {
+        try {
+          if (screen.orientation && typeof screen.orientation.unlock === "function") {
+            screen.orientation.unlock();
+          }
+          const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+          if (getFullscreenElement() && typeof exitFs === "function") {
+            await Promise.resolve(exitFs.call(document)).catch(() => {});
+          }
+        } catch {
+          // Ignore unlock/exit errors
+        } finally {
+          setTimeout(() => {
+            resizeCanvas();
+            syncOrientationUI();
+          }, 90);
+        }
+      }
+
+      function toggleLandscapeFullscreen() {
+        if (getFullscreenElement()) {
+          exitLandscapeFullscreen();
+        } else {
+          enterLandscapeFullscreen();
+        }
+      }
 
       function resizeCanvas() {
         const rect = shell.getBoundingClientRect();
@@ -2030,6 +2318,7 @@
           offsetY = (cssHeight - WORLD_HEIGHT * viewScale) * 0.5;
           visualBallScale = 1;
         }
+        syncOrientationUI();
       }
 
       // ============================================================
@@ -2100,6 +2389,7 @@
         resumeIcon.style.display = isPaused ? "block" : "none";
         pauseBtn.setAttribute("aria-label", isPaused ? "Resume game" : "Pause game");
         pauseBtn.title = isPaused ? "Resume Game (P)" : "Pause Game (P)";
+        syncOrientationUI();
       }
 
       function setPaused(nextPaused) {
@@ -2739,14 +3029,40 @@
       playBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         AudioFX.unlock();
+        enterLandscapeFullscreen();
         resetMatch();
       });
 
       playAgainBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         AudioFX.unlock();
+        enterLandscapeFullscreen();
         resetMatch();
       });
+
+      if (landscapeBtn) {
+        landscapeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          AudioFX.unlock();
+          toggleLandscapeFullscreen();
+        });
+      }
+
+      if (rotateHintBtn) {
+        rotateHintBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          AudioFX.unlock();
+          enterLandscapeFullscreen();
+        });
+      }
+
+      if (rotateHintClose) {
+        rotateHintClose.addEventListener("click", (e) => {
+          e.stopPropagation();
+          rotateHintDismissed = true;
+          syncOrientationUI();
+        });
+      }
 
       hudRestartBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -5123,8 +5439,15 @@
         requestAnimationFrame(frameLoop);
       }
 
-      // Save new high score to cloud if player leaves mid-innings
+      // Save new high score to cloud if player leaves mid-innings & release orientation lock
       window.addEventListener("pagehide", () => {
+        try {
+          if (screen.orientation && typeof screen.orientation.unlock === "function") {
+            screen.orientation.unlock();
+          }
+        } catch {
+          // Ignore unlock errors
+        }
         if (newBestAchieved && window.RageQuitArcade) {
           window.RageQuitArcade.submitScore("cricket_sapiens", highScore);
         }
@@ -5133,6 +5456,11 @@
       // Initialize layout & start loop
       window.addEventListener("resize", resizeCanvas);
       window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 80));
+      document.addEventListener("fullscreenchange", () => setTimeout(resizeCanvas, 60));
+      document.addEventListener("webkitfullscreenchange", () => setTimeout(resizeCanvas, 60));
+      if (screen.orientation && typeof screen.orientation.addEventListener === "function") {
+        screen.orientation.addEventListener("change", () => setTimeout(resizeCanvas, 60));
+      }
       deliveryParams = createDeliveryParams(0);
       trajectory = solveDeliveryTrajectory(deliveryParams);
       syncHUD();
