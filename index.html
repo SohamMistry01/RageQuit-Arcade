@@ -1098,7 +1098,7 @@
     </header>
 
     <section class="status-bar" aria-label="Arcade status">
-      <div class="stat-chip">GAMES: <strong>04</strong></div>
+      <div class="stat-chip">GAMES: <strong>05</strong></div>
       <div class="stat-chip">CREDITS: <strong id="creditCount">00</strong></div>
       <button type="button" class="coin-btn" id="coinBtn">
         <span>+ INSERT COIN</span>
@@ -1653,6 +1653,143 @@
         </div>
       </a>
 
+      <!-- Sharkwake Cartridge -->
+      <a class="game-card" href="./sharkwake/index.html" id="sharkCard">
+        <div class="cart-top" style="background: #38e2ff; color: var(--ink);">
+          <span>CART #005</span>
+          <span class="screws" aria-hidden="true">
+            <span class="screw"></span>
+            <span class="screw"></span>
+          </span>
+        </div>
+
+        <div class="card-art" style="background: #073963;">
+          <svg viewBox="0 0 320 176" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="sSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1c72c4" />
+                <stop offset="60%" stop-color="#67bdf0" />
+                <stop offset="100%" stop-color="#d9f4ff" />
+              </linearGradient>
+              <linearGradient id="sSea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#15a8d4" />
+                <stop offset="32%" stop-color="#0d79b3" />
+                <stop offset="70%" stop-color="#074b7d" />
+                <stop offset="100%" stop-color="#031b33" />
+              </linearGradient>
+              <linearGradient id="sWood" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a86d3b" />
+                <stop offset="100%" stop-color="#5c3416" />
+              </linearGradient>
+            </defs>
+
+            <!-- Sky & Ocean -->
+            <rect width="320" height="62" fill="url(#sSky)" />
+            <rect y="60" width="320" height="116" fill="url(#sSea)" />
+
+            <!-- Sun -->
+            <circle cx="62" cy="28" r="24" fill="#fff7c2" opacity="0.34" />
+            <circle cx="62" cy="28" r="11" fill="#fff3b0" />
+
+            <!-- God rays underwater -->
+            <g opacity="0.14" fill="#c5f6fa">
+              <polygon points="48,60 76,60 40,176 8,176" />
+              <polygon points="122,60 154,60 112,176 74,176" />
+              <polygon points="204,60 232,60 186,176 154,176" />
+            </g>
+
+            <!-- Distant tropical island -->
+            <g transform="translate(264 62)">
+              <path d="M-46 0 Q-18 -36 4 -30 Q26 -38 52 0 Z" fill="#2b8a57" />
+              <ellipse cx="0" cy="1" rx="50" ry="9" fill="#f2d388" />
+              <path d="M-12 -18 Q-10 -34 -4 -40" stroke="#6e4724" stroke-width="3.5" fill="none" />
+              <ellipse cx="-12" cy="-40" rx="11" ry="3.2" fill="#3ca84d" transform="rotate(-18 -12 -40)" />
+              <ellipse cx="2" cy="-40" rx="11" ry="3.2" fill="#3ca84d" transform="rotate(20 2 -40)" />
+            </g>
+
+            <!-- Rolling wave crests -->
+            <path d="M0 60 Q20 55 40 60 T80 60 T120 60 T160 60 T200 60 T240 60 T280 60 T320 60 L320 65 L0 65 Z" fill="rgba(255,255,255,0.58)" />
+
+            <!-- Wooden wreckage hull (shelter!) -->
+            <g transform="translate(116 92)">
+              <path d="M-28 -16 L28 -18 L24 18 L-22 14 Z" fill="url(#sWood)" stroke="#2d190a" stroke-width="2" />
+              <line x1="-25" y1="-6" x2="26" y2="-7" stroke="#3a1e0b" stroke-width="1.5" />
+              <line x1="-24" y1="5" x2="24" y2="4" stroke="#3a1e0b" stroke-width="1.5" />
+              <circle cx="-18" cy="-11" r="1.7" fill="#222a33" />
+              <circle cx="19" cy="-12" r="1.7" fill="#222a33" />
+            </g>
+
+            <!-- Floating wooden raft on surface -->
+            <g transform="translate(200 60)">
+              <rect x="-24" y="-5" width="48" height="10" rx="2" fill="url(#sWood)" stroke="#2d190a" stroke-width="1.8" />
+              <rect x="-26" y="1" width="52" height="3" fill="rgba(255,255,255,0.55)" />
+            </g>
+
+            <!-- Bubbles -->
+            <g fill="none" stroke="#c5f6fa" stroke-width="1.2" opacity="0.72">
+              <circle cx="76" cy="84" r="2.2" />
+              <circle cx="82" cy="74" r="1.7" />
+              <circle cx="68" cy="78" r="1.4" />
+            </g>
+
+            <!-- Stickman swimmer hiding/swimming left -> right -->
+            <g transform="translate(66 96)">
+              <g stroke="#061626" stroke-width="5.2" stroke-linecap="round">
+                <line x1="-12" y1="0" x2="8" y2="-2" />
+                <line x1="-12" y1="0" x2="-22" y2="-6" />
+                <line x1="-12" y1="0" x2="-21" y2="6" />
+                <line x1="6" y1="-1" x2="15" y2="-8" />
+                <line x1="5" y1="0" x2="2" y2="9" />
+              </g>
+              <g stroke="#ffffff" stroke-width="2.6" stroke-linecap="round">
+                <line x1="-12" y1="0" x2="8" y2="-2" />
+                <line x1="-12" y1="0" x2="-22" y2="-6" />
+                <line x1="-12" y1="0" x2="-21" y2="6" />
+                <line x1="6" y1="-1" x2="15" y2="-8" />
+                <line x1="5" y1="0" x2="2" y2="9" />
+              </g>
+              <circle cx="14" cy="-6" r="6" fill="#ffffff" stroke="#061626" stroke-width="1.8" />
+              <rect x="16" y="-8" width="4" height="2.6" fill="#38e2ff" />
+            </g>
+
+            <!-- Shadow shark patrolling right -> left underwater -->
+            <g transform="translate(232 132)">
+              <path d="M36 0 L58 -14 L49 0 L58 14 Z" fill="#04101d" />
+              <path d="M-8 -10 L10 -29 L18 -8 Z" fill="#04101d" />
+              <path d="M-12 7 L4 21 L12 8 Z" fill="#051426" />
+              <path d="M-46 2 Q-18 -17 40 -5 L44 0 L40 6 Q-14 18 -46 2 Z" fill="#04101d" stroke="#2c6fa3" stroke-width="1.2" />
+              <circle cx="-28" cy="-3.5" r="2.2" fill="#ffd447" />
+              <path d="M-38 3 L-26 5 L-29 9 Z" fill="#450a14" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="card-body">
+          <h2 class="card-title">SHARKWAKE</h2>
+          <p class="card-desc">
+            Shipwrecked in the Pacific. Time your 15s dives, dodge wooden debris, and freeze behind wreckage as shadow sharks patrol past!
+          </p>
+          <div class="card-tags" id="sharkTags">
+            <span class="tag mint">PHONE &amp; PC</span>
+            <span class="tag">10 LEVELS</span>
+            <span class="tag">SHARK SURVIVAL</span>
+          </div>
+          <div class="cart-rank-row" id="sharkRankRow">
+            <div class="cart-rank-left">
+              <span class="cart-rank-kicker">YOUR RANK</span>
+              <span class="cart-rank-name" id="sharkRankName">Castaway</span>
+            </div>
+            <span class="cart-rank-best" id="sharkRankBest">LV 1/10</span>
+          </div>
+          <div class="play-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M5 3.5v17l15-8.5L5 3.5Z" />
+            </svg>
+            PLAY NOW
+          </div>
+        </div>
+      </a>
+
       <!-- Mystery Cabinet #2 -->
       <div class="mystery-card" aria-label="Mystery game coming soon">
         <div class="caution-tape">
@@ -1761,6 +1898,20 @@
       ];
       const ZOMBIE_SECRET_RANK = { name: "Immortal Phantom ★", color: "#38e8ff" };
 
+      const SHARK_RANKS = [
+        { minUnlocked: 11, name: "Pacific Legend ★", color: "#ffe066" },
+        { minUnlocked: 10, name: "Shark Tamer",      color: "#f783ac" },
+        { minUnlocked: 9,  name: "Abyss Stalker",    color: "#c084fc" },
+        { minUnlocked: 8,  name: "Deep Survivor",    color: "#ff8787" },
+        { minUnlocked: 7,  name: "Shadow Evader",    color: "#ffa94d" },
+        { minUnlocked: 6,  name: "Tide Hunter",      color: "#ffd447" },
+        { minUnlocked: 5,  name: "Wreck Watcher",    color: "#a9e34b" },
+        { minUnlocked: 4,  name: "Reef Diver",       color: "#4ce0a0" },
+        { minUnlocked: 3,  name: "Wave Dodger",      color: "#38d9a9" },
+        { minUnlocked: 2,  name: "Drifter",          color: "#74c0fc" },
+        { minUnlocked: 1,  name: "Castaway",         color: "#9ec5df" },
+      ];
+
       function readSavedScore(key) {
         try {
           const val = parseInt(localStorage.getItem(key) || "0", 10);
@@ -1804,6 +1955,18 @@
           ? ZOMBIE_SECRET_RANK
           : (ZOMBIE_RANKS.find((r) => zombieWaves >= r.minCleared) || ZOMBIE_RANKS[ZOMBIE_RANKS.length - 1]);
         applyCartRank("zombieRankRow", "zombieRankName", "zombieRankBest", zombieRank, zombieBest, `BEST ${zombieBest}`);
+
+        const sharkUnlocked = Math.max(1, Math.min(11, readSavedScore("sharkwake_max_unlocked_v1") || 1));
+        const sharkRank = SHARK_RANKS.find((r) => sharkUnlocked >= r.minUnlocked) || SHARK_RANKS[SHARK_RANKS.length - 1];
+        const sharkRow = document.getElementById("sharkRankRow");
+        const sharkNameEl = document.getElementById("sharkRankName");
+        const sharkBestEl = document.getElementById("sharkRankBest");
+        if (sharkRow) sharkRow.style.setProperty("--rank-color", sharkRank.color);
+        if (sharkNameEl) sharkNameEl.textContent = sharkRank.name.toUpperCase();
+        if (sharkBestEl) {
+          sharkBestEl.textContent = sharkUnlocked >= 11 ? "10/10 ★" : (sharkUnlocked > 1 ? `LV ${sharkUnlocked}/10 ★` : "LV 1/10");
+          sharkBestEl.classList.toggle("has-score", sharkUnlocked > 1);
+        }
       }
       refreshCartRanks();
 

@@ -5,6 +5,7 @@ export const ALLOWED_GAMES = new Set([
   "cricket_sapiens",
   "mindstorm_math",
   "zombiescape",
+  "sharkwake",
 ]);
 
 export const MAX_VALID_SCORE = 1_000_000;
@@ -46,6 +47,7 @@ export async function getScoresMap(sql, userId) {
     cricket_sapiens: 0,
     mindstorm_math: 0,
     zombiescape: 0,
+    sharkwake: 0,
   };
   for (const row of rows) {
     if (ALLOWED_GAMES.has(row.game_id)) {

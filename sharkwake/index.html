@@ -1,0 +1,2898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Sharkwake</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308203a'/%3E%3Cpath d='M4 42 Q18 35 32 42 T60 42 L60 64 L4 64 Z' fill='%231072a8'/%3E%3Cpath d='M22 42 L34 15 Q38 30 46 42 Z' fill='%23061322' stroke='%2363e6be' stroke-width='2'/%3E%3C/svg%3E"
+  />
+  <style>
+    :root {
+      --bg-deep: #061524;
+      --panel: rgba(6, 22, 39, 0.84);
+      --panel-strong: rgba(7, 24, 42, 0.94);
+      --border: rgba(186, 232, 255, 0.28);
+      --cream: #f4fbff;
+      --muted: #9ec5df;
+      --cyan: #38e2ff;
+      --mint: #4ce0a0;
+      --gold: #ffd447;
+      --amber: #ffa94d;
+      --red: #ff5566;
+      --wood: #b07a49;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--cream);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: none;
+    }
+
+    .game-shell {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a2d4c;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* ============================================================
+       TOP HUD (Left: Health + Timer + Dive | Right: Distance + Pause)
+       ============================================================ */
+    .hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 12;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding:
+        max(8px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        0
+        max(12px, env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 4px 14px rgba(0, 10, 22, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hp-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 126px;
+    }
+
+    .mini-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mini-label-row strong {
+      font-variant-numeric: tabular-nums;
+      color: var(--cream);
+      font-size: 11px;
+    }
+
+    .bar-track {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      transform-origin: left center;
+      transition: width 0.12s linear, background 0.2s ease;
+    }
+
+    .bar-fill.hp {
+      background: linear-gradient(90deg, #27d17f 0%, #5ce8a4 100%);
+    }
+
+    .bar-fill.hp.mid {
+      background: linear-gradient(90deg, #f59f00 0%, #ffd447 100%);
+    }
+
+    .bar-fill.hp.low {
+      background: linear-gradient(90deg, #e03131 0%, #ff6b6b 100%);
+    }
+
+    .bar-fill.dive {
+      background: linear-gradient(90deg, #1aa3e8 0%, #66e6ff 100%);
+    }
+
+    .bar-fill.dive.cooldown {
+      background: linear-gradient(90deg, #d97706 0%, #ffd447 100%);
+    }
+
+    .bar-fill.dive.low {
+      background: linear-gradient(90deg, #e03131 0%, #ff8787 100%);
+    }
+
+    .dive-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dive-wrap {
+      flex: 1;
+      min-width: 118px;
+    }
+
+    .timer-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      padding-left: 8px;
+      border-left: 1px solid rgba(186, 232, 255, 0.18);
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+
+    .timer-pill .lbl {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .timer-pill .val {
+      font-size: 16px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--cream);
+      margin-top: 2px;
+    }
+
+    .dist-card {
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+    }
+
+    .dist-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.05;
+    }
+
+    .dist-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .dist-val {
+      font-size: 17px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .lvl-badge {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(56, 226, 255, 0.15);
+      border: 1px solid rgba(56, 226, 255, 0.45);
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .hud-btn {
+      appearance: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: var(--cream);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(0, 10, 22, 0.34);
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(16, 42, 68, 0.92);
+      border-color: rgba(186, 232, 255, 0.65);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.93);
+    }
+
+    .hud-btn.hidden {
+      display: none;
+    }
+
+    .hud-btn svg {
+      width: 19px;
+      height: 19px;
+      display: block;
+    }
+
+    /* Non-blocking floating alert pill (Shark warning / Hidden / Evaded / Cooldown) */
+    .alert-banner {
+      position: absolute;
+      left: 50%;
+      top: max(68px, calc(env(safe-area-inset-top) + 62px));
+      transform: translateX(-50%);
+      z-index: 13;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(8, 22, 38, 0.92);
+      border: 2px solid var(--cyan);
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+    }
+
+    .alert-banner.hidden {
+      display: none;
+    }
+
+    .alert-banner.danger {
+      border-color: var(--red);
+      background: rgba(84, 10, 22, 0.94);
+      color: #ffccd2;
+      animation: sharkPulse 0.48s ease-in-out infinite alternate;
+    }
+
+    .alert-banner.safe {
+      border-color: var(--mint);
+      color: #c3fae8;
+    }
+
+    .alert-banner.warn {
+      border-color: var(--gold);
+      color: #fff3bf;
+    }
+
+    @keyframes sharkPulse {
+      from { transform: translateX(-50%) scale(0.98); filter: brightness(1); }
+      to { transform: translateX(-50%) scale(1.04); filter: brightness(1.18); }
+    }
+
+    /* ============================================================
+       TRANSPARENT MOBILE CONTROLS (Bottom-Left: UP/DOWN | Bottom-Right: STOP/BOOST)
+       ============================================================ */
+    .touch-controls {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 11;
+    }
+
+    body.is-touch-device .touch-controls:not(.hidden) {
+      display: block;
+    }
+
+    .ctrl-cluster {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      display: flex;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .ctrl-cluster.left {
+      left: max(14px, env(safe-area-inset-left));
+      flex-direction: column;
+    }
+
+    .ctrl-cluster.right {
+      right: max(14px, env(safe-area-inset-right));
+      flex-direction: row;
+      align-items: flex-end;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      pointer-events: auto;
+      width: 64px;
+      height: 58px;
+      border-radius: 16px;
+      border: 2px solid rgba(220, 244, 255, 0.44);
+      background: rgba(8, 28, 48, 0.34);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      color: rgba(244, 251, 255, 0.9);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      transition: transform 0.06s ease, background-color 0.08s ease, border-color 0.08s ease;
+    }
+
+    .ctrl-btn .arrow {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .ctrl-btn.active,
+    .ctrl-btn:active {
+      background: rgba(56, 226, 255, 0.36);
+      border-color: rgba(56, 226, 255, 0.95);
+      color: #ffffff;
+      transform: scale(0.94);
+    }
+
+    .ctrl-btn.stop.active,
+    .ctrl-btn.stop:active {
+      background: rgba(255, 169, 77, 0.38);
+      border-color: #ffd447;
+    }
+
+    .ctrl-btn.boost.active,
+    .ctrl-btn.boost:active {
+      background: rgba(76, 224, 160, 0.38);
+      border-color: #4ce0a0;
+    }
+
+    .ctrl-btn.blocked {
+      opacity: 0.42;
+      border-color: rgba(255, 170, 77, 0.55);
+    }
+
+    /* ============================================================
+       ROTATE PHONE OVERLAY (Mobile Portrait Prompt)
+       ============================================================ */
+    .rotate-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: radial-gradient(circle at 50% 35%, #0e385c 0%, #051320 75%);
+      color: var(--cream);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    body.show-rotate-overlay .rotate-overlay {
+      display: flex;
+    }
+
+    .rotate-phone-icon {
+      width: 68px;
+      height: 68px;
+      border: 3px solid var(--cyan);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: rotateHintAnim 2.2s ease-in-out infinite;
+      box-shadow: 0 0 24px rgba(56, 226, 255, 0.25);
+    }
+
+    @keyframes rotateHintAnim {
+      0%, 20% { transform: rotate(0deg); }
+      50%, 75% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .rotate-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+    }
+
+    .rotate-desc {
+      max-width: 290px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #c8e2f5;
+    }
+
+    /* ============================================================
+       MODALS (START, PAUSE, VICTORY, GAME OVER)
+       ============================================================ */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      background: rgba(3, 14, 26, 0.56);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: var(--panel-strong);
+      border: 2px solid rgba(186, 232, 255, 0.38);
+      border-radius: 20px;
+      padding: 18px 22px;
+      text-align: center;
+      box-shadow: 0 22px 58px rgba(0, 0, 0, 0.62);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .eyebrow {
+      align-self: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 226, 255, 0.14);
+      border: 1px solid rgba(56, 226, 255, 0.45);
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .modal-title {
+      font-size: clamp(1.55rem, 4.4vw, 2.25rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: var(--gold);
+      line-height: 1.05;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-title.danger { color: var(--red); }
+    .modal-title.win { color: var(--mint); }
+
+    .modal-sub {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #cbe3f5;
+    }
+
+    .rank-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid var(--rank-color, var(--cyan));
+    }
+
+    .rank-strip-left {
+      text-align: left;
+    }
+
+    .rank-kicker {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .rank-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--rank-color, var(--gold));
+    }
+
+    .rank-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: #d6ecfb;
+      text-align: right;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .lvl-btn {
+      appearance: none;
+      padding: 6px 4px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(186, 232, 255, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cream);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: transform 0.08s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .lvl-btn .n {
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .lvl-btn .meta {
+      font-size: 8.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .lvl-btn.selected {
+      border-color: var(--gold);
+      background: rgba(255, 212, 71, 0.18);
+      color: var(--gold);
+    }
+
+    .lvl-btn.selected .meta {
+      color: #fff3bf;
+    }
+
+    .lvl-btn.cleared:not(.selected) {
+      border-color: rgba(76, 224, 160, 0.5);
+      background: rgba(76, 224, 160, 0.08);
+    }
+
+    .lvl-btn.locked {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    .rules-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: left;
+      font-size: 10px;
+      line-height: 1.32;
+      color: #cde4f7;
+    }
+
+    .rule-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(186, 232, 255, 0.16);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .rule-box strong {
+      display: block;
+      color: var(--cyan);
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(186, 232, 255, 0.18);
+      border-radius: 11px;
+      padding: 7px 6px;
+    }
+
+    .stat-box .k {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .stat-box .v {
+      font-size: 17px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .stat-box.gold .v { color: var(--gold); }
+    .stat-box.mint .v { color: var(--mint); }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      flex: 1;
+      min-width: 120px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid #04101c;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #ffe066 0%, #f59f00 100%);
+      color: #1f1400;
+      box-shadow: 0 3px 0 #8a4b00;
+    }
+
+    .btn.mint {
+      background: linear-gradient(180deg, #5ce8a4 0%, #1ea870 100%);
+      color: #052619;
+      box-shadow: 0 3px 0 #0d5a3b;
+    }
+
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--cream);
+      border-color: rgba(186, 232, 255, 0.34);
+    }
+
+    .btn:hover { filter: brightness(1.07); }
+    .btn:active { transform: translateY(2px); }
+    .btn.hidden { display: none; }
+
+    @media (max-height: 440px) {
+      .modal-card {
+        padding: 12px 16px;
+        gap: 7px;
+      }
+      .modal-title { font-size: 1.4rem; }
+      .rules-row { display: none; }
+      .hud-card { padding: 4px 8px; }
+      .hp-wrap { min-width: 100px; }
+      .dive-wrap { min-width: 96px; }
+      .hud-btn { width: 34px; height: 34px; }
+      .ctrl-btn { width: 58px; height: 50px; }
+      .timer-pill .val,
+      .dist-val { font-size: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rotate-phone-icon,
+      .alert-banner.danger { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell" id="gameShell">
+    <canvas id="gameCanvas" aria-label="Sharkwake ocean survival canvas"></canvas>
+
+    <!-- Persistent Top HUD -->
+    <header class="hud" id="hud">
+      <!-- Top-Left: Health (100 HP) + Dive/Cooldown + Timer -->
+      <div class="hud-group">
+        <div class="hud-card">
+          <div class="hud-top-row">
+            <div class="hp-wrap">
+              <div class="mini-label-row">
+                <span>Health</span>
+                <strong id="hpText">100 HP</strong>
+              </div>
+              <div class="bar-track" aria-label="Health bar">
+                <div class="bar-fill hp" id="hpBar"></div>
+              </div>
+            </div>
+            <div class="timer-pill">
+              <span class="lbl">Time</span>
+              <span class="val" id="timerVal">0:00</span>
+            </div>
+          </div>
+
+          <div class="dive-row">
+            <div class="dive-wrap">
+              <div class="mini-label-row">
+                <span id="diveLabel">Breath</span>
+                <strong id="diveVal">15.0s</strong>
+              </div>
+              <div class="bar-track" aria-label="Dive breath or cooldown">
+                <div class="bar-fill dive" id="diveBar"></div>
+              </div>
+            </div>
+            <span class="lvl-badge" id="depthBadge" title="Current Depth Level">SURFACE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right: Distance Remaining + Mute + Pause -->
+      <div class="hud-group">
+        <div class="hud-card dist-card">
+          <span class="lvl-badge" id="lvlBadge">LV 1</span>
+          <div class="dist-col">
+            <span class="dist-lbl">To Island</span>
+            <span class="dist-val" id="distVal">1.00 KM</span>
+          </div>
+        </div>
+        <button type="button" class="hud-btn" id="muteBtn" title="Toggle Sound" aria-label="Toggle sound">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"></path>
+          </svg>
+          <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button type="button" class="hud-btn hidden" id="pauseBtn" title="Pause (P / Esc)" aria-label="Pause game">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4.5" height="16" rx="1.2"></rect>
+            <rect x="13.5" y="4" width="4.5" height="16" rx="1.2"></rect>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Non-blocking Alert Banner -->
+    <div class="alert-banner hidden" id="alertBanner" role="status" aria-live="polite"></div>
+
+    <!-- Mobile Transparent Controls -->
+    <div class="touch-controls hidden" id="touchControls" aria-label="Mobile swim controls">
+      <div class="ctrl-cluster left">
+        <button type="button" class="ctrl-btn" id="btnUp" aria-label="Swim up">
+          <span class="arrow">&#9650;</span>
+          <span>UP</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="btnDown" aria-label="Dive down">
+          <span class="arrow">&#9660;</span>
+          <span>DOWN</span>
+        </button>
+      </div>
+      <div class="ctrl-cluster right">
+        <button type="button" class="ctrl-btn stop" id="btnStop" aria-label="Stop swimming to hide">
+          <span class="arrow">&#9632;</span>
+          <span>STOP</span>
+        </button>
+        <button type="button" class="ctrl-btn boost" id="btnBoost" aria-label="Swim faster 1.5x">
+          <span class="arrow">&#9654;&#9654;</span>
+          <span>1.5&times;</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- START OVERLAY -->
+    <section class="overlay" id="startOverlay" aria-label="Start Sharkwake">
+      <div class="modal-card">
+        <span class="eyebrow">Pacific Survival • 10 Levels</span>
+        <h1 class="modal-title">SHARKWAKE</h1>
+        <p class="modal-sub">
+          Your ship sank in the Pacific. Swim to the nearest island, dodge wooden wreckage, time your 15s dives, and hide still behind debris when shadowy sharks patrol!
+        </p>
+
+        <div class="rank-strip" id="startRankStrip">
+          <div class="rank-strip-left">
+            <div class="rank-kicker" id="startRankKicker">Current Rank</div>
+            <div class="rank-name" id="startRankName">Castaway</div>
+          </div>
+          <div class="rank-meta" id="startRankMeta">Unlocked: Lv 1 / 10</div>
+        </div>
+
+        <div class="level-grid" id="levelGrid" role="group" aria-label="Select level"></div>
+
+        <div class="rules-row">
+          <div class="rule-box">
+            <strong>Controls (PC)</strong>
+            <strong>W/S</strong> or <strong>▲/▼</strong> depth<br /><strong>A/◀</strong> stop • <strong>D/▶</strong> 1.5&times;
+          </div>
+          <div class="rule-box">
+            <strong>Diving (15s Max)</strong>
+            Cooldown equals the exact time spent in your last dive.
+          </div>
+          <div class="rule-box">
+            <strong>Wreckage &amp; Sharks</strong>
+            Hit: <strong>-20 HP</strong>. Stop behind wood to stay hidden!
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="playBtn">Swim Level 1</button>
+          <a class="btn secondary" href="../index.html">Home</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <section class="overlay hidden" id="pauseOverlay" aria-label="Paused">
+      <div class="modal-card" style="max-width: 400px;">
+        <span class="eyebrow">Game Paused</span>
+        <h2 class="modal-title">PAUSED</h2>
+        <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="stat-box gold">
+            <div class="k">Level</div>
+            <div class="v" id="pauseLvl">1</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">Health</div>
+            <div class="v" id="pauseHp">100</div>
+          </div>
+          <div class="stat-box mint">
+            <div class="k">Left</div>
+            <div class="v" id="pauseDist">1.00</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn mint" id="resumeBtn">Resume</button>
+          <button type="button" class="btn primary" id="restartBtn">Restart</button>
+          <a class="btn secondary" href="../index.html">Home</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- END OVERLAY (VICTORY / GAME OVER) -->
+    <section class="overlay hidden" id="endOverlay" aria-label="Run Summary">
+      <div class="modal-card" style="max-width: 480px;">
+        <span class="eyebrow" id="endEyebrow">Voyage Complete</span>
+        <h2 class="modal-title win" id="endTitle">LANDFALL!</h2>
+        <p class="modal-sub" id="endSub">You reached the island alive!</p>
+
+        <div class="rank-strip" id="endRankStrip">
+          <div class="rank-strip-left">
+            <div class="rank-kicker" id="endRankKicker">Rank</div>
+            <div class="rank-name" id="endRankName">Castaway</div>
+          </div>
+          <div class="rank-meta" id="endRankMeta">Lv 1 unlocked</div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box gold">
+            <div class="k">Time</div>
+            <div class="v" id="endTime">0:00</div>
+          </div>
+          <div class="stat-box mint">
+            <div class="k">Health</div>
+            <div class="v" id="endHp">100</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">Evaded</div>
+            <div class="v" id="endEvaded">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">Best</div>
+            <div class="v" id="endBest">—</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn mint hidden" id="nextLevelBtn">Next Level</button>
+          <button type="button" class="btn primary" id="endRetryBtn">Play Again</button>
+          <button type="button" class="btn secondary" id="endLevelsBtn">Levels</button>
+          <a class="btn secondary" href="../index.html">Home</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Portrait Rotate Prompt -->
+  <div class="rotate-overlay" role="alert" aria-live="polite">
+    <div class="rotate-phone-icon" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#38e2ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="2" width="12" height="20" rx="2"></rect>
+        <line x1="12" y1="18" x2="12.01" y2="18"></line>
+      </svg>
+    </div>
+    <h2 class="rotate-title">Rotate Your Phone</h2>
+    <p class="rotate-desc">
+      Sharkwake plays in 16:9 landscape so you can spot wreckage and shadowy sharks approaching ahead!
+    </p>
+    <button type="button" class="btn primary" id="rotateFsBtn" style="flex: 0 0 auto; min-width: 210px;">
+      Rotate to Landscape
+    </button>
+    <a class="btn secondary" href="../index.html" style="flex: 0 0 auto; min-width: 210px;">
+      Back to Arcade
+    </a>
+  </div>
+
+  <script src="../js/arcade-auth.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      // ============================================================
+      // 1. CONSTANTS (16:9 WORLD, DEPTHS, DIVING, LEVELS, RANKS)
+      // ============================================================
+      const WORLD_W = 960;
+      const WORLD_H = 540;
+      const SURFACE_Y = 148;           // ocean waterline
+      const FLOOR_BASE_Y = 508;        // deep ocean sandy seabed
+      const MAX_DEPTH_LEVEL = 5;       // 0 = surface, 1..5 = 5 underwater depths
+      const SWIMMER_X = 210;           // fixed horizontal anchor on screen
+
+      const FIXED_DT = 1 / 60;
+      const MAX_FRAME_DT = 0.05;
+
+      // Player physics & mechanics
+      const MAX_HP = 100;
+      const WRECKAGE_DAMAGE = 20;
+      const HIT_INVULN_SEC = 1.25;     // brief grace after hitting a plank
+      const MAX_DIVE_SEC = 15;         // max continuous underwater time per dive
+      const BOOST_MULT = 1.5;          // Right / D / Boost speed multiplier
+      const DEPTH_MOVE_SPEED = 240;    // px/s vertical swim between depth levels
+      const DEPTH_HOLD_REPEAT = 0.23;  // seconds between repeated depth steps while held
+
+      // Shark rules
+      const SHARK_WARNING_SEC = 2.4;   // advance warning before shark enters frame
+      const SHARK_IN_FRAME_SEC = 5.0;  // every shark stays underwater in frame for 5s
+      const SHARK_LENGTH = 118;
+      const SHARK_HEIGHT = 36;
+
+      // World scroll visual speed (px/s) for readable dodging + shelter pacing
+      const SHOAL_FRACTION_MIN_M = 240; // seabed begins sloping up in last 240 m
+
+      // Level table: distance in KM, shark encounter interval drops by 5s every level (L1 45s -> L9 5s, floored at 3s on L10)
+      // paceMps scales displayed KM smoothly and keeps deep-water time long enough for shark encounters before shoaling!
+      const LEVELS = [
+        { level: 1,  km: 1,  sharkInterval: 45, paceMps: 13.2, scrollPx: 148 },
+        { level: 2,  km: 2,  sharkInterval: 40, paceMps: 21.7, scrollPx: 154 },
+        { level: 3,  km: 3,  sharkInterval: 35, paceMps: 25.4, scrollPx: 160 },
+        { level: 4,  km: 4,  sharkInterval: 30, paceMps: 29.4, scrollPx: 166 },
+        { level: 5,  km: 6,  sharkInterval: 25, paceMps: 37.0, scrollPx: 172 },
+        { level: 6,  km: 8,  sharkInterval: 20, paceMps: 44.9, scrollPx: 178 },
+        { level: 7,  km: 10, sharkInterval: 15, paceMps: 52.1, scrollPx: 184 },
+        { level: 8,  km: 13, sharkInterval: 10, paceMps: 61.3, scrollPx: 190 },
+        { level: 9,  km: 16, sharkInterval: 5,  paceMps: 71.1, scrollPx: 196 },
+        { level: 10, km: 20, sharkInterval: 3,  paceMps: 80.6, scrollPx: 202 },
+      ];
+
+      // Ranks awarded based on levels unlocked (+ apex rank for clearing Lv 10!)
+      const RANKS = [
+        { minUnlocked: 1,  name: "Castaway",        color: "#9ec5df" },
+        { minUnlocked: 2,  name: "Drifter",         color: "#74c0fc" },
+        { minUnlocked: 3,  name: "Wave Dodger",     color: "#38d9a9" },
+        { minUnlocked: 4,  name: "Reef Diver",      color: "#4ce0a0" },
+        { minUnlocked: 5,  name: "Wreck Watcher",   color: "#a9e34b" },
+        { minUnlocked: 6,  name: "Tide Hunter",     color: "#ffd447" },
+        { minUnlocked: 7,  name: "Shadow Evader",   color: "#ffa94d" },
+        { minUnlocked: 8,  name: "Deep Survivor",   color: "#ff8787" },
+        { minUnlocked: 9,  name: "Abyss Stalker",   color: "#c084fc" },
+        { minUnlocked: 10, name: "Shark Tamer",     color: "#f783ac" },
+        { minUnlocked: 11, name: "Pacific Legend ★", color: "#ffe066" },
+      ];
+
+      function getRank(unlockedProgress) {
+        let best = RANKS[0];
+        for (let i = 0; i < RANKS.length; i++) {
+          if (unlockedProgress >= RANKS[i].minUnlocked) best = RANKS[i];
+        }
+        return best;
+      }
+
+      // Depth level y coordinates (0 = surface, 1..5 = 5 distinct underwater depths)
+      const DEPTH_Y = [
+        SURFACE_Y + 4,   // 0: Surface (head bobbing in air)
+        214,             // 1: Shallow
+        282,             // 2: Upper Mid
+        350,             // 3: Mid
+        418,             // 4: Deep
+        476,             // 5: Lowest / Abyss
+      ];
+
+      const STORAGE_UNLOCK_KEY = "sharkwake_max_unlocked_v1";
+      const STORAGE_BEST_TIMES_KEY = "sharkwake_best_times_v1";
+      const STORAGE_EVADED_KEY = "sharkwake_sharks_evaded_v1";
+      const STORAGE_MUTE_KEY = "sharkwake_muted_v1";
+
+      // ============================================================
+      // 2. PROCEDURAL WEB AUDIO (ZERO EXTERNAL ASSETS)
+      // ============================================================
+      const AudioFX = (() => {
+        let ac = null;
+        let muted = false;
+
+        function ensure() {
+          if (muted) return null;
+          try {
+            if (!ac) {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (!Ctx) return null;
+              ac = new Ctx();
+            }
+            if (ac.state === "suspended") ac.resume().catch(() => {});
+            return ac;
+          } catch {
+            return null;
+          }
+        }
+
+        function tone(type, f0, f1, dur, vol, delay = 0) {
+          const c = ensure();
+          if (!c) return;
+          try {
+            const t0 = c.currentTime + delay;
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(f0, t0);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t0 + dur);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g);
+            g.connect(c.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
+          } catch {}
+        }
+
+        function noise(dur, vol, freq = 600, delay = 0) {
+          const c = ensure();
+          if (!c) return;
+          try {
+            const len = Math.max(1, Math.floor(c.sampleRate * dur));
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            const src = c.createBufferSource();
+            src.buffer = buf;
+            const flt = c.createBiquadFilter();
+            flt.type = "lowpass";
+            flt.frequency.value = freq;
+            const g = c.createGain();
+            g.gain.value = vol;
+            src.connect(flt);
+            flt.connect(g);
+            g.connect(c.destination);
+            src.start(c.currentTime + delay);
+          } catch {}
+        }
+
+        return {
+          unlock: ensure,
+          setMuted: (m) => { muted = Boolean(m); },
+          isMuted: () => muted,
+          dive() {
+            tone("sine", 320, 140, 0.16, 0.09);
+            noise(0.18, 0.07, 450);
+          },
+          surface() {
+            tone("sine", 180, 420, 0.18, 0.09);
+            noise(0.22, 0.08, 1100);
+          },
+          blocked() {
+            tone("square", 155, 115, 0.09, 0.06);
+          },
+          woodHit() {
+            tone("triangle", 160, 52, 0.2, 0.16);
+            noise(0.14, 0.12, 340);
+          },
+          sharkWarn() {
+            tone("sawtooth", 74, 62, 0.34, 0.11, 0);
+            tone("sawtooth", 78, 60, 0.36, 0.12, 0.42);
+          },
+          evaded() {
+            tone("triangle", 392, 523, 0.14, 0.08, 0);
+            tone("triangle", 523, 659, 0.22, 0.09, 0.11);
+          },
+          eaten() {
+            tone("sawtooth", 140, 42, 0.38, 0.16, 0);
+            noise(0.32, 0.15, 500, 0.04);
+          },
+          victory() {
+            [392, 493.88, 587.33, 783.99, 987.77].forEach((f, i) =>
+              tone("triangle", f, f, i === 4 ? 0.5 : 0.14, 0.11, i * 0.1)
+            );
+          },
+          click() {
+            tone("sine", 520, 680, 0.05, 0.06);
+          },
+        };
+      })();
+
+      // ============================================================
+      // 3. DOM & PERSISTENCE
+      // ============================================================
+      const shell = document.getElementById("gameShell");
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const hpText = document.getElementById("hpText");
+      const hpBar = document.getElementById("hpBar");
+      const timerVal = document.getElementById("timerVal");
+      const diveLabel = document.getElementById("diveLabel");
+      const diveVal = document.getElementById("diveVal");
+      const diveBar = document.getElementById("diveBar");
+      const depthBadge = document.getElementById("depthBadge");
+      const lvlBadge = document.getElementById("lvlBadge");
+      const distVal = document.getElementById("distVal");
+      const alertBanner = document.getElementById("alertBanner");
+      const muteBtn = document.getElementById("muteBtn");
+      const soundOnIcon = document.getElementById("soundOnIcon");
+      const soundOffIcon = document.getElementById("soundOffIcon");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const touchControls = document.getElementById("touchControls");
+
+      const btnUp = document.getElementById("btnUp");
+      const btnDown = document.getElementById("btnDown");
+      const btnStop = document.getElementById("btnStop");
+      const btnBoost = document.getElementById("btnBoost");
+      const rotateFsBtn = document.getElementById("rotateFsBtn");
+
+      const startOverlay = document.getElementById("startOverlay");
+      const startRankStrip = document.getElementById("startRankStrip");
+      const startRankKicker = document.getElementById("startRankKicker");
+      const startRankName = document.getElementById("startRankName");
+      const startRankMeta = document.getElementById("startRankMeta");
+      const levelGrid = document.getElementById("levelGrid");
+      const playBtn = document.getElementById("playBtn");
+
+      const pauseOverlay = document.getElementById("pauseOverlay");
+      const pauseLvl = document.getElementById("pauseLvl");
+      const pauseHp = document.getElementById("pauseHp");
+      const pauseDist = document.getElementById("pauseDist");
+      const resumeBtn = document.getElementById("resumeBtn");
+      const restartBtn = document.getElementById("restartBtn");
+
+      const endOverlay = document.getElementById("endOverlay");
+      const endEyebrow = document.getElementById("endEyebrow");
+      const endTitle = document.getElementById("endTitle");
+      const endSub = document.getElementById("endSub");
+      const endRankStrip = document.getElementById("endRankStrip");
+      const endRankKicker = document.getElementById("endRankKicker");
+      const endRankName = document.getElementById("endRankName");
+      const endRankMeta = document.getElementById("endRankMeta");
+      const endTime = document.getElementById("endTime");
+      const endHp = document.getElementById("endHp");
+      const endEvaded = document.getElementById("endEvaded");
+      const endBest = document.getElementById("endBest");
+      const nextLevelBtn = document.getElementById("nextLevelBtn");
+      const endRetryBtn = document.getElementById("endRetryBtn");
+      const endLevelsBtn = document.getElementById("endLevelsBtn");
+
+      function readInt(key, fallback = 0) {
+        try {
+          const v = parseInt(localStorage.getItem(key) || "", 10);
+          return Number.isFinite(v) && v >= 0 ? v : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeStr(key, val) {
+        try {
+          localStorage.setItem(key, String(val));
+        } catch {}
+      }
+
+      function readBestTimes() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_BEST_TIMES_KEY) || "{}");
+          return raw && typeof raw === "object" ? raw : {};
+        } catch {
+          return {};
+        }
+      }
+
+      let maxUnlockedProgress = Math.max(1, Math.min(11, readInt(STORAGE_UNLOCK_KEY, 1)));
+      let bestTimes = readBestTimes();
+      let totalSharksEvaded = readInt(STORAGE_EVADED_KEY, 0);
+      AudioFX.setMuted(readInt(STORAGE_MUTE_KEY, 0) === 1);
+
+      // ============================================================
+      // 4. RESPONSIVE 16:9 SCALING & MOBILE ROTATION CHECK
+      // ============================================================
+      let viewScale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+      let cssWidth = WORLD_W;
+      let cssHeight = WORLD_H;
+
+      function isTouchDevice() {
+        const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        const noHover = window.matchMedia && window.matchMedia("(hover: none)").matches;
+        return Boolean(coarse || noHover);
+      }
+
+      function resizeCanvas() {
+        const rect = shell.getBoundingClientRect();
+        cssWidth = Math.max(1, rect.width);
+        cssHeight = Math.max(1, rect.height);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(cssWidth * dpr);
+        canvas.height = Math.round(cssHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        viewScale = Math.min(cssWidth / WORLD_W, cssHeight / WORLD_H);
+        offsetX = (cssWidth - WORLD_W * viewScale) * 0.5;
+        offsetY = (cssHeight - WORLD_H * viewScale) * 0.5;
+
+        const touch = isTouchDevice();
+        const portrait = cssHeight > cssWidth * 1.04;
+        document.body.classList.toggle("is-touch-device", touch);
+        document.body.classList.toggle("show-rotate-overlay", touch && portrait);
+      }
+
+      async function tryLandscapeFullscreen() {
+        try {
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            const req = shell.requestFullscreen || shell.webkitRequestFullscreen;
+            if (typeof req === "function") {
+              await Promise.resolve(
+                shell.requestFullscreen ? shell.requestFullscreen({ navigationUI: "hide" }) : req.call(shell)
+              ).catch(() => {});
+            }
+          }
+          if (screen.orientation && typeof screen.orientation.lock === "function") {
+            await screen.orientation.lock("landscape").catch(() => {});
+          }
+        } catch {}
+        setTimeout(resizeCanvas, 80);
+      }
+
+      // ============================================================
+      // 5. GAME STATE
+      // ============================================================
+      const MODE = {
+        TITLE: "title",
+        PLAYING: "playing",
+        PAUSED: "paused",
+        VICTORY: "victory",
+        GAME_OVER: "game_over",
+      };
+
+      let mode = MODE.TITLE;
+      let selectedLevel = Math.min(10, maxUnlockedProgress);
+      let currentCfg = LEVELS[0];
+
+      let animTime = 0;
+      let elapsedSec = 0;
+      let distanceLeftM = 1000;
+      let totalDistanceM = 1000;
+      let scrollOffset = 0;
+      let hp = MAX_HP;
+      let invulnTimer = 0;
+      let screenShake = 0;
+
+      // Player state
+      let playerDepth = 0;            // integer target depth 0..5
+      let playerY = DEPTH_Y[0];
+      let swimCycle = 0;
+      let currentSpeedRatio = 1;      // 0 = stopped, 1 = normal, 1.5 = boost
+      let isHiddenBehindWreck = false;
+
+      // Dive & proportional cooldown state
+      let isDiving = false;
+      let currentDiveElapsed = 0;     // seconds spent underwater in current dive
+      let diveCooldownLeft = 0;       // exact seconds matching recent dive!
+      let diveCooldownTotal = 0;
+
+      // Input state
+      const input = {
+        up: false,
+        down: false,
+        stop: false,
+        boost: false,
+      };
+      let upRepeatTimer = 0;
+      let downRepeatTimer = 0;
+
+      // Entities
+      let wreckages = [];             // stationary in world scroll space
+      let nextWreckGapPx = 180;
+      let shark = null;               // null or { state: 'warn'|'active', timer, x, y, targetY, jawOpen, noticed, speed }
+      let nextSharkTimer = 45;
+      let sharksEvadedRun = 0;
+      let shoalNoticeShown = false;
+      let bubbles = [];
+      let splinters = [];
+      let popups = [];
+      let alertTimer = 0;
+
+      // Decorative clouds & distant seabirds
+      const clouds = [
+        { x: 110, y: 58, s: 1.0, spd: 8 },
+        { x: 370, y: 40, s: 0.78, spd: 6 },
+        { x: 640, y: 66, s: 1.15, spd: 9 },
+        { x: 890, y: 46, s: 0.85, spd: 7 },
+      ];
+      const birds = [
+        { x: 260, y: 52, spd: 18, phase: 0.2 },
+        { x: 520, y: 38, spd: 15, phase: 1.7 },
+        { x: 760, y: 60, spd: 21, phase: 3.1 },
+      ];
+
+      // ============================================================
+      // 6. HELPERS (FORMAT, SHOALING, WRECKAGE GENERATION)
+      // ============================================================
+      function formatClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${String(r).padStart(2, "0")}`;
+      }
+
+      function formatDistance(meters) {
+        const m = Math.max(0, meters);
+        if (m >= 1000) return `${(m / 1000).toFixed(2)} KM`;
+        return `${Math.round(m)} m`;
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function showAlert(text, variant = "", dur = 2.0) {
+        alertTimer = dur;
+        alertBanner.textContent = text;
+        alertBanner.className = variant ? `alert-banner ${variant}` : "alert-banner";
+      }
+
+      function hideAlert() {
+        alertTimer = 0;
+        alertBanner.classList.add("hidden");
+      }
+
+      function spawnPopup(x, y, text, color) {
+        popups.push({ x, y, text, color, life: 1.1, maxLife: 1.1 });
+      }
+
+      function spawnSplinters(x, y, color = "#a66c38", count = 14) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 55 + Math.random() * 145;
+          splinters.push({
+            x,
+            y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 25,
+            size: 3 + Math.random() * 4,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 8,
+            color: i % 3 === 0 ? "#d9a066" : color,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8,
+          });
+        }
+      }
+
+      /**
+       * Returns current rising seabed Y and max navigable depth level (0..5).
+       * Depth reduces quickly as the tropical island draws near!
+       */
+      function getShoalState() {
+        const shoalStartM = Math.max(SHOAL_FRACTION_MIN_M, totalDistanceM * 0.16);
+        if (distanceLeftM >= shoalStartM) {
+          return { progress: 0, seabedY: FLOOR_BASE_Y, maxDepth: MAX_DEPTH_LEVEL };
+        }
+        const p = clamp(1 - distanceLeftM / shoalStartM, 0, 1);
+        const eased = p * p * (3 - 2 * p); // smoothstep shoaling slope
+        const seabedY = FLOOR_BASE_Y - eased * (FLOOR_BASE_Y - (SURFACE_Y + 14));
+        let maxDepth = 0;
+        for (let d = MAX_DEPTH_LEVEL; d >= 1; d--) {
+          if (DEPTH_Y[d] <= seabedY - 22) {
+            maxDepth = d;
+            break;
+          }
+        }
+        return { progress: p, seabedY, maxDepth };
+      }
+
+      function createWreckage(spawnX, forcedDepth = null) {
+        const shoal = getShoalState();
+        const maxD = Math.max(0, shoal.maxDepth);
+        let depthLevel;
+        if (forcedDepth !== null) {
+          depthLevel = clamp(forcedDepth, 0, maxD);
+        } else {
+          // Mix floating surface wreckage (~32%) and submerged debris across all reachable depths
+          const roll = Math.random();
+          if (maxD === 0 || roll < 0.32) depthLevel = 0;
+          else depthLevel = 1 + Math.floor(Math.random() * maxD);
+        }
+
+        const kindPool = depthLevel === 0 ? ["raft", "hull"] : ["crate", "beam", "hullSub"];
+        const kind = kindPool[Math.floor(Math.random() * kindPool.length)];
+        let w = 68;
+        let h = 34;
+        let y = DEPTH_Y[depthLevel];
+
+        if (kind === "raft") {
+          w = 78;
+          h = 26;
+          y = SURFACE_Y + 4;
+        } else if (kind === "hull") {
+          w = 88;
+          h = 68;
+          y = SURFACE_Y + 26;
+        } else if (kind === "crate") {
+          w = 56;
+          h = 46;
+          y = DEPTH_Y[depthLevel];
+        } else if (kind === "beam") {
+          w = 96;
+          h = 34;
+          y = DEPTH_Y[depthLevel];
+        } else {
+          w = 80;
+          h = 66;
+          y = clamp(DEPTH_Y[depthLevel], SURFACE_Y + 44, shoal.seabedY - 38);
+        }
+
+        return {
+          x: spawnX,
+          y,
+          w,
+          h,
+          kind,
+          depthLevel,
+          hitRecently: false,
+          bobSeed: Math.random() * Math.PI * 2,
+          shelterW: 112, // generous hiding zone behind/left of wreckage
+        };
+      }
+
+      function ensureWreckageNearPlayerForShark() {
+        // Guarantee there is a reachable wooden wreckage shelter when a shark warns!
+        const hasNearby = wreckages.some(
+          (wr) => wr.x + wr.w * 0.5 > SWIMMER_X - 95 && wr.x - wr.w * 0.5 < SWIMMER_X + 360
+        );
+        if (!hasNearby) {
+          const targetDepth = clamp(playerDepth, 0, Math.min(getShoalState().maxDepth, 4));
+          const wr = createWreckage(SWIMMER_X + 210, targetDepth);
+          wreckages.push(wr);
+        }
+      }
+
+      // ============================================================
+      // 7. UI & LEVEL SELECTOR
+      // ============================================================
+      function renderLevelGrid() {
+        levelGrid.innerHTML = "";
+        for (let i = 0; i < LEVELS.length; i++) {
+          const cfg = LEVELS[i];
+          const unlocked = cfg.level <= maxUnlockedProgress;
+          const cleared = cfg.level < maxUnlockedProgress;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "lvl-btn";
+          if (!unlocked) btn.classList.add("locked");
+          if (cleared) btn.classList.add("cleared");
+          if (cfg.level === selectedLevel) btn.classList.add("selected");
+          btn.disabled = !unlocked;
+          btn.innerHTML = `<span class="n">${unlocked ? "LV " + cfg.level : "LOCK"}</span><span class="meta">${cfg.km}km • ${cfg.sharkInterval}s</span>`;
+          if (unlocked) {
+            btn.addEventListener("click", () => {
+              AudioFX.unlock();
+              AudioFX.click();
+              selectedLevel = cfg.level;
+              renderLevelGrid();
+              playBtn.textContent = `Swim Level ${selectedLevel}`;
+            });
+          }
+          levelGrid.appendChild(btn);
+        }
+        playBtn.textContent = `Swim Level ${selectedLevel}`;
+      }
+
+      function syncRankStrips() {
+        const rank = getRank(maxUnlockedProgress);
+        startRankStrip.style.setProperty("--rank-color", rank.color);
+        startRankKicker.textContent = maxUnlockedProgress >= 11 ? "Apex Rank Unlocked" : "Current Rank";
+        startRankName.textContent = rank.name;
+        startRankMeta.textContent = maxUnlockedProgress >= 11
+          ? `All 10 Levels Cleared • ${totalSharksEvaded} sharks evaded`
+          : `Unlocked: Lv ${Math.min(10, maxUnlockedProgress)} / 10`;
+      }
+
+      function syncHud() {
+        // HP
+        hpText.textContent = `${Math.max(0, hp)} HP`;
+        hpBar.style.width = `${clamp((hp / MAX_HP) * 100, 0, 100)}%`;
+        hpBar.className = "bar-fill hp";
+        if (hp <= 30) hpBar.classList.add("low");
+        else if (hp <= 60) hpBar.classList.add("mid");
+
+        // Elapsed Timer
+        timerVal.textContent = formatClock(elapsedSec);
+
+        // Dive Breath (15s max) OR Exact Proportional Cooldown
+        if (diveCooldownLeft > 0) {
+          diveLabel.textContent = "Cooldown";
+          diveVal.textContent = `${diveCooldownLeft.toFixed(1)}s`;
+          const pct = diveCooldownTotal > 0 ? clamp((diveCooldownLeft / diveCooldownTotal) * 100, 0, 100) : 0;
+          diveBar.style.width = `${pct}%`;
+          diveBar.className = "bar-fill dive cooldown";
+        } else {
+          const left = Math.max(0, MAX_DIVE_SEC - currentDiveElapsed);
+          diveLabel.textContent = isDiving ? "Diving" : "Breath";
+          diveVal.textContent = `${left.toFixed(1)}s`;
+          diveBar.style.width = `${clamp((left / MAX_DIVE_SEC) * 100, 0, 100)}%`;
+          diveBar.className = "bar-fill dive";
+          if (isDiving && left <= 4) diveBar.classList.add("low");
+        }
+
+        // Depth indicator
+        const maxD = getShoalState().maxDepth;
+        depthBadge.textContent = playerDepth === 0 ? "SURFACE" : `DEPTH ${playerDepth}/${maxD}`;
+
+        // Distance & level
+        lvlBadge.textContent = `LV ${currentCfg.level}`;
+        distVal.textContent = formatDistance(distanceLeftM);
+
+        // Sound icon
+        const muted = AudioFX.isMuted();
+        soundOnIcon.style.display = muted ? "none" : "block";
+        soundOffIcon.style.display = muted ? "block" : "none";
+
+        // Pause & mobile controls
+        pauseBtn.classList.toggle("hidden", !(mode === MODE.PLAYING || mode === MODE.PAUSED));
+        touchControls.classList.toggle("hidden", mode !== MODE.PLAYING);
+        btnDown.classList.toggle("blocked", diveCooldownLeft > 0 || playerDepth >= maxD);
+        btnUp.classList.toggle("blocked", playerDepth <= 0);
+      }
+
+      // ============================================================
+      // 8. LEVEL LIFECYCLE
+      // ============================================================
+      function startLevel(levelNum) {
+        AudioFX.unlock();
+        currentCfg = LEVELS[clamp(levelNum - 1, 0, LEVELS.length - 1)];
+        selectedLevel = currentCfg.level;
+        totalDistanceM = currentCfg.km * 1000;
+        distanceLeftM = totalDistanceM;
+        elapsedSec = 0;
+        scrollOffset = 0;
+        hp = MAX_HP;
+        invulnTimer = 0;
+        screenShake = 0;
+
+        playerDepth = 0;
+        playerY = DEPTH_Y[0];
+        swimCycle = 0;
+        currentSpeedRatio = 1;
+        isHiddenBehindWreck = false;
+
+        isDiving = false;
+        currentDiveElapsed = 0;
+        diveCooldownLeft = 0;
+        diveCooldownTotal = 0;
+
+        clearInputs();
+        wreckages = [];
+        // Seed initial visible wreckage spread ahead across the screen
+        wreckages.push(createWreckage(520, 0));
+        wreckages.push(createWreckage(760, 2));
+        wreckages.push(createWreckage(980, 1));
+        nextWreckGapPx = 220;
+
+        shark = null;
+        nextSharkTimer = currentCfg.sharkInterval;
+        sharksEvadedRun = 0;
+        shoalNoticeShown = false;
+        bubbles = [];
+        splinters = [];
+        popups = [];
+        hideAlert();
+
+        startOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        endOverlay.classList.add("hidden");
+        mode = MODE.PLAYING;
+        showAlert(`LEVEL ${currentCfg.level} — ${currentCfg.km} KM TO ISLAND`, "", 2.1);
+        syncHud();
+      }
+
+      function pauseGame() {
+        if (mode !== MODE.PLAYING) return;
+        mode = MODE.PAUSED;
+        clearInputs();
+        pauseLvl.textContent = String(currentCfg.level);
+        pauseHp.textContent = String(Math.max(0, hp));
+        pauseDist.textContent = formatDistance(distanceLeftM);
+        pauseOverlay.classList.remove("hidden");
+        AudioFX.click();
+        syncHud();
+      }
+
+      function resumeGame() {
+        if (mode !== MODE.PAUSED) return;
+        mode = MODE.PLAYING;
+        pauseOverlay.classList.add("hidden");
+        AudioFX.click();
+        syncHud();
+      }
+
+      function finishLevel(victory, reason = "") {
+        clearInputs();
+        hideAlert();
+
+        const key = String(currentCfg.level);
+        let newBest = false;
+        if (victory) {
+          mode = MODE.VICTORY;
+          AudioFX.victory();
+          const nextUnlock = Math.min(11, currentCfg.level + 1);
+          if (nextUnlock > maxUnlockedProgress) {
+            maxUnlockedProgress = nextUnlock;
+            writeStr(STORAGE_UNLOCK_KEY, maxUnlockedProgress);
+            if (window.RageQuitArcade) {
+              window.RageQuitArcade.submitScore("sharkwake", maxUnlockedProgress);
+            }
+          }
+          totalSharksEvaded += sharksEvadedRun;
+          writeStr(STORAGE_EVADED_KEY, totalSharksEvaded);
+
+          const prev = Number(bestTimes[key] || 0);
+          if (!prev || elapsedSec < prev) {
+            bestTimes[key] = Math.round(elapsedSec);
+            writeStr(STORAGE_BEST_TIMES_KEY, JSON.stringify(bestTimes));
+            newBest = true;
+          }
+        } else {
+          mode = MODE.GAME_OVER;
+          if (reason === "shark") AudioFX.eaten();
+          else AudioFX.woodHit();
+          totalSharksEvaded += sharksEvadedRun;
+          writeStr(STORAGE_EVADED_KEY, totalSharksEvaded);
+        }
+
+        const rank = getRank(maxUnlockedProgress);
+        endRankStrip.style.setProperty("--rank-color", rank.color);
+        endRankKicker.textContent = maxUnlockedProgress >= 11 ? "Apex Rank" : "Current Rank";
+        endRankName.textContent = rank.name;
+        endRankMeta.textContent = maxUnlockedProgress >= 11
+          ? "All 10 islands conquered!"
+          : `Lv ${Math.min(10, maxUnlockedProgress)} / 10 unlocked`;
+
+        endEyebrow.textContent = victory ? `Level ${currentCfg.level} Cleared!` : "Lost at Sea";
+        endTitle.textContent = victory ? (currentCfg.level === 10 ? "LEGEND!" : "LANDFALL!") : (reason === "shark" ? "SHARK ATTACK!" : "SUNKEN!");
+        endTitle.className = victory ? "modal-title win" : "modal-title danger";
+        endSub.textContent = victory
+          ? (newBest ? `You reached the island in ${formatClock(elapsedSec)} — NEW BEST!` : `Safe on shore! ${currentCfg.km} KM conquered.`)
+          : reason === "shark"
+          ? "The shark spotted you out in the open. Stop behind wooden wreckage to hide!"
+          : "Your health hit 0 HP from crashing into wreckage.";
+
+        endTime.textContent = formatClock(elapsedSec);
+        endHp.textContent = `${Math.max(0, hp)}`;
+        endEvaded.textContent = String(sharksEvadedRun);
+        endBest.textContent = bestTimes[key] ? formatClock(bestTimes[key]) : "—";
+
+        nextLevelBtn.classList.toggle("hidden", !(victory && currentCfg.level < 10));
+        endRetryBtn.textContent = victory ? "Replay" : "Retry Level";
+        endOverlay.classList.remove("hidden");
+        renderLevelGrid();
+        syncRankStrips();
+        syncHud();
+      }
+
+      // ============================================================
+      // 9. DEPTH & INPUT CONTROLS
+      // ============================================================
+      function stepDepthUp() {
+        if (mode !== MODE.PLAYING) return;
+        if (playerDepth <= 0) return; // UP has no effect at surface!
+        playerDepth -= 1;
+        if (playerDepth === 0 && isDiving) {
+          finishDiveAndStartCooldown(false);
+        }
+        syncHud();
+      }
+
+      function stepDepthDown(isRepeat = false) {
+        if (mode !== MODE.PLAYING) return;
+        const maxD = getShoalState().maxDepth;
+        if (playerDepth >= maxD) return; // DOWN has no effect at lowest depth!
+        if (playerDepth === 0 && diveCooldownLeft > 0) {
+          if (!isRepeat) {
+            AudioFX.blocked();
+            showAlert(`COOLDOWN: ${diveCooldownLeft.toFixed(1)}s LEFT`, "warn", 1.1);
+          }
+          return;
+        }
+        const wasSurface = playerDepth === 0;
+        playerDepth += 1;
+        if (wasSurface) {
+          isDiving = true;
+          currentDiveElapsed = 0;
+          AudioFX.dive();
+        }
+        syncHud();
+      }
+
+      function finishDiveAndStartCooldown(forcedByBreath) {
+        const diveDuration = Math.min(MAX_DIVE_SEC, Math.max(0, currentDiveElapsed));
+        isDiving = false;
+        currentDiveElapsed = 0;
+        if (diveDuration > 0.05) {
+          diveCooldownTotal = diveDuration;
+          diveCooldownLeft = diveDuration;
+        }
+        AudioFX.surface();
+        if (forcedByBreath) {
+          showAlert(`OUT OF BREATH! ${diveDuration.toFixed(0)}s COOLDOWN`, "warn", 1.9);
+          spawnPopup(SWIMMER_X, SURFACE_Y - 18, "GASP!", "#ffe066");
+        }
+      }
+
+      function clearInputs() {
+        input.up = false;
+        input.down = false;
+        input.stop = false;
+        input.boost = false;
+        upRepeatTimer = 0;
+        downRepeatTimer = 0;
+        [btnUp, btnDown, btnStop, btnBoost].forEach((b) => b && b.classList.remove("active"));
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "KeyP" || e.code === "Escape") {
+          if (mode === MODE.PLAYING) {
+            e.preventDefault();
+            pauseGame();
+          } else if (mode === MODE.PAUSED) {
+            e.preventDefault();
+            resumeGame();
+          }
+          return;
+        }
+        if (mode !== MODE.PLAYING) {
+          if ((e.code === "Enter" || e.code === "Space") && mode === MODE.TITLE && !e.repeat) {
+            e.preventDefault();
+            startLevel(selectedLevel);
+          }
+          return;
+        }
+
+        if (e.code === "ArrowUp" || e.code === "KeyW") {
+          e.preventDefault();
+          if (!input.up) {
+            AudioFX.unlock();
+            input.up = true;
+            stepDepthUp();
+            upRepeatTimer = DEPTH_HOLD_REPEAT;
+          }
+        } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+          e.preventDefault();
+          if (!input.down) {
+            AudioFX.unlock();
+            input.down = true;
+            stepDepthDown();
+            downRepeatTimer = DEPTH_HOLD_REPEAT;
+          }
+        } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
+          e.preventDefault();
+          input.stop = true;
+        } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+          e.preventDefault();
+          input.boost = true;
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.code === "ArrowUp" || e.code === "KeyW") input.up = false;
+        else if (e.code === "ArrowDown" || e.code === "KeyS") input.down = false;
+        else if (e.code === "ArrowLeft" || e.code === "KeyA") input.stop = false;
+        else if (e.code === "ArrowRight" || e.code === "KeyD") input.boost = false;
+      });
+
+      window.addEventListener("blur", clearInputs);
+
+      function bindTouchBtn(btn, key, onPress) {
+        const ptrIds = new Set();
+        btn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          AudioFX.unlock();
+          if (mode !== MODE.PLAYING) return;
+          ptrIds.add(e.pointerId);
+          btn.classList.add("active");
+          try { btn.setPointerCapture(e.pointerId); } catch {}
+          if (!input[key]) {
+            input[key] = true;
+            if (onPress) onPress();
+          }
+        });
+        const release = (e) => {
+          ptrIds.delete(e.pointerId);
+          if (ptrIds.size === 0) {
+            input[key] = false;
+            btn.classList.remove("active");
+          }
+        };
+        btn.addEventListener("pointerup", release);
+        btn.addEventListener("pointercancel", release);
+        btn.addEventListener("lostpointercapture", release);
+      }
+
+      bindTouchBtn(btnUp, "up", () => {
+        stepDepthUp();
+        upRepeatTimer = DEPTH_HOLD_REPEAT;
+      });
+      bindTouchBtn(btnDown, "down", () => {
+        stepDepthDown();
+        downRepeatTimer = DEPTH_HOLD_REPEAT;
+      });
+      bindTouchBtn(btnStop, "stop");
+      bindTouchBtn(btnBoost, "boost");
+
+      playBtn.addEventListener("click", () => {
+        if (isTouchDevice()) tryLandscapeFullscreen();
+        startLevel(selectedLevel);
+      });
+      rotateFsBtn.addEventListener("click", () => tryLandscapeFullscreen());
+      pauseBtn.addEventListener("click", () => (mode === MODE.PLAYING ? pauseGame() : resumeGame()));
+      resumeBtn.addEventListener("click", resumeGame);
+      restartBtn.addEventListener("click", () => startLevel(currentCfg.level));
+      nextLevelBtn.addEventListener("click", () => {
+        const nextLvl = currentCfg.level + 1;
+        if (nextLvl <= 10 && nextLvl <= maxUnlockedProgress) {
+          startLevel(nextLvl);
+        }
+      });
+      endRetryBtn.addEventListener("click", () => startLevel(currentCfg.level));
+      endLevelsBtn.addEventListener("click", () => {
+        endOverlay.classList.add("hidden");
+        startOverlay.classList.remove("hidden");
+        mode = MODE.TITLE;
+        renderLevelGrid();
+        syncRankStrips();
+        syncHud();
+      });
+      muteBtn.addEventListener("click", () => {
+        const next = !AudioFX.isMuted();
+        AudioFX.setMuted(next);
+        writeStr(STORAGE_MUTE_KEY, next ? 1 : 0);
+        if (!next) AudioFX.click();
+        syncHud();
+      });
+
+      // ============================================================
+      // 10. SIMULATION UPDATE (FIXED 60 HZ)
+      // ============================================================
+      function updateBackground(dt, scrollPx) {
+        for (let i = 0; i < clouds.length; i++) {
+          const c = clouds[i];
+          c.x -= (c.spd + scrollPx * 0.04) * dt;
+          if (c.x < -120) c.x = WORLD_W + 120;
+        }
+        for (let i = 0; i < birds.length; i++) {
+          const b = birds[i];
+          b.x -= b.spd * dt;
+          b.phase += dt * 7;
+          if (b.x < -40) b.x = WORLD_W + 60 + Math.random() * 140;
+        }
+      }
+
+      function stepSimulation(dt) {
+        animTime += dt;
+        screenShake = Math.max(0, screenShake - dt * 16);
+
+        if (alertTimer > 0) {
+          alertTimer -= dt;
+          if (alertTimer <= 0) hideAlert();
+        }
+
+        // Decay particles & popups even on end screens
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          b.y -= b.vy * dt;
+          b.x += Math.sin(animTime * 6 + b.seed) * 14 * dt;
+          b.life -= dt;
+          if (b.life <= 0 || b.y <= SURFACE_Y) bubbles.splice(i, 1);
+        }
+        for (let i = splinters.length - 1; i >= 0; i--) {
+          const sp = splinters[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy += 120 * dt;
+          sp.rot += sp.vr * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) splinters.splice(i, 1);
+        }
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const p = popups[i];
+          p.y -= 30 * dt;
+          p.life -= dt;
+          if (p.life <= 0) popups.splice(i, 1);
+        }
+
+        if (mode !== MODE.PLAYING) {
+          updateBackground(dt, 24);
+          return;
+        }
+
+        elapsedSec += dt;
+        if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
+
+        // Held UP / DOWN repeat cleanly across discrete depths
+        if (input.up) {
+          upRepeatTimer -= dt;
+          if (upRepeatTimer <= 0) {
+            stepDepthUp();
+            upRepeatTimer = DEPTH_HOLD_REPEAT;
+          }
+        }
+        if (input.down) {
+          downRepeatTimer -= dt;
+          if (downRepeatTimer <= 0) {
+            stepDepthDown(true);
+            downRepeatTimer = DEPTH_HOLD_REPEAT;
+          }
+        }
+
+        // Ocean shoaling reduces depth quickly as island gets close!
+        const shoal = getShoalState();
+        if (playerDepth > shoal.maxDepth) {
+          playerDepth = shoal.maxDepth;
+          if (playerDepth === 0 && isDiving) {
+            finishDiveAndStartCooldown(false);
+          }
+        }
+
+        // Smooth vertical interpolation toward current depth level
+        const targetY = DEPTH_Y[playerDepth];
+        const dy = targetY - playerY;
+        const maxMoveY = DEPTH_MOVE_SPEED * dt;
+        if (Math.abs(dy) <= maxMoveY) playerY = targetY;
+        else playerY += Math.sign(dy) * maxMoveY;
+
+        // Dive timer (15s max) & exact proportional cooldown
+        if (isDiving) {
+          currentDiveElapsed += dt;
+          if (currentDiveElapsed >= MAX_DIVE_SEC) {
+            playerDepth = 0;
+            finishDiveAndStartCooldown(true);
+          }
+        } else if (diveCooldownLeft > 0) {
+          diveCooldownLeft = Math.max(0, diveCooldownLeft - dt);
+        }
+
+        // Horizontal auto-swim / STOP / BOOST (1.5×)
+        if (input.stop) currentSpeedRatio = 0;
+        else if (input.boost) currentSpeedRatio = BOOST_MULT;
+        else currentSpeedRatio = 1;
+
+        const scrollPx = currentCfg.scrollPx * currentSpeedRatio;
+        scrollOffset += scrollPx * dt;
+        distanceLeftM = Math.max(0, distanceLeftM - currentCfg.paceMps * currentSpeedRatio * dt);
+        updateBackground(dt, scrollPx);
+
+        swimCycle += dt * (currentSpeedRatio === 0 ? 1.5 : 7.5 * currentSpeedRatio);
+
+        // Ambient underwater bubbles from stickman
+        if (playerY > SURFACE_Y + 14 && Math.random() < (currentSpeedRatio > 0 ? 0.35 : 0.14)) {
+          bubbles.push({
+            x: SWIMMER_X + 12 + (Math.random() - 0.5) * 8,
+            y: playerY - 6,
+            r: 1.8 + Math.random() * 2.8,
+            vy: 42 + Math.random() * 34,
+            seed: Math.random() * Math.PI * 2,
+            life: 1.6,
+          });
+        }
+
+        // Scroll stationary wooden wreckage leftwards & spawn frequent new pieces
+        let rightmostX = 0;
+        for (let i = wreckages.length - 1; i >= 0; i--) {
+          const wr = wreckages[i];
+          wr.x -= scrollPx * dt;
+          // Lift submerged debris safely above rising sandy seabed near island
+          if (wr.depthLevel > 0 && wr.y + wr.h * 0.5 > shoal.seabedY - 6) {
+            wr.y = Math.max(SURFACE_Y + 34, shoal.seabedY - wr.h * 0.5 - 6);
+          }
+          rightmostX = Math.max(rightmostX, wr.x + wr.w * 0.5);
+          if (wr.x + wr.w < -140) {
+            wreckages.splice(i, 1);
+          }
+        }
+
+        if (distanceLeftM > 140 && rightmostX < WORLD_W + 120) {
+          const spawnX = Math.max(WORLD_W + 90, rightmostX + nextWreckGapPx);
+          wreckages.push(createWreckage(spawnX));
+          nextWreckGapPx = 190 + Math.random() * 145; // frequent wreckage everywhere!
+        }
+
+        // Evaluate wreckage shelter (hiding behind wood while STOPPED!) & collision (-20 HP!)
+        isHiddenBehindWreck = false;
+        const px = SWIMMER_X;
+        const py = playerY;
+        const pHalfW = 16;
+        const pHalfH = 12;
+
+        for (let i = 0; i < wreckages.length; i++) {
+          const wr = wreckages[i];
+          const left = wr.x - wr.w * 0.5;
+          const right = wr.x + wr.w * 0.5;
+          const top = wr.y - wr.h * 0.5;
+          const bottom = wr.y + wr.h * 0.5;
+
+          // Generous shelter zone behind/beside wooden wreckage when player holds STOP
+          const inShelterX = px <= right + 28 && px >= left - wr.shelterW;
+          const inShelterY = Math.abs(py - wr.y) <= wr.h * 0.68 + 26;
+          if (input.stop && inShelterX && inShelterY) {
+            isHiddenBehindWreck = true;
+          }
+
+          // Damage (-20 HP) ONLY on active collision into wood while moving (never while parked safely!)
+          const overlapX = px + pHalfW > left + 5 && px - pHalfW < right - 5;
+          const overlapY = py + pHalfH > top + 5 && py - pHalfH < bottom - 5;
+          if (overlapX && overlapY && !wr.hitRecently && invulnTimer <= 0 && currentSpeedRatio > 0) {
+            wr.hitRecently = true;
+            hp = Math.max(0, hp - WRECKAGE_DAMAGE);
+            invulnTimer = HIT_INVULN_SEC;
+            screenShake = 8;
+            spawnSplinters(px + 12, py, "#9e6430", 14);
+            spawnPopup(px, py - 24, `-${WRECKAGE_DAMAGE} HP`, "#ff6b6b");
+            AudioFX.woodHit();
+            syncHud();
+
+            if (hp <= 0) {
+              finishLevel(false, "wreckage");
+              return;
+            }
+          }
+        }
+
+        // Stop shark encounters as soon as water depth begins decreasing near the island!
+        const inShallows = shoal.progress > 0;
+        if (inShallows && !shoalNoticeShown) {
+          shoalNoticeShown = true;
+          if (shark && shark.state === "warn") {
+            shark = null;
+          }
+          showAlert("SHALLOW WATER — SHARKS TURNED BACK!", "safe", 2.2);
+        }
+
+        // Shark spawn interval & 5-second underwater attack/patrol cycle (deep water only)
+        if (!shark) {
+          if (!inShallows) {
+            nextSharkTimer -= dt;
+            if (nextSharkTimer <= 0) {
+              ensureWreckageNearPlayerForShark();
+              shark = {
+                state: "warn",
+                timer: SHARK_WARNING_SEC,
+                x: WORLD_W + 90,
+                y: Math.max(SURFACE_Y + 46, Math.min(shoal.seabedY - 36, playerY + 34)),
+                jawOpen: 0,
+                noticed: false,
+              };
+              AudioFX.sharkWarn();
+              showAlert("⚠ SHARK APPROACHING — STOP BEHIND WRECKAGE!", "danger", SHARK_WARNING_SEC);
+            }
+          }
+        } else if (shark.state === "warn") {
+          if (inShallows) {
+            shark = null;
+          } else {
+            shark.timer -= dt;
+            if (shark.timer <= 0) {
+              shark.state = "active";
+              shark.timer = SHARK_IN_FRAME_SEC; // exactly 5 seconds underwater in frame!
+              shark.x = WORLD_W + SHARK_LENGTH * 0.6;
+              shark.y = Math.max(SURFACE_Y + 42, Math.min(shoal.seabedY - 36, playerY + 26));
+            }
+          }
+        } else {
+          shark.timer -= dt;
+          const speedBase = (WORLD_W + SHARK_LENGTH * 1.4) / SHARK_IN_FRAME_SEC;
+
+          if (inShallows) {
+            // Water is shallowing near the island — shark disengages and leaves swiftly!
+            shark.noticed = false;
+            shark.jawOpen = Math.max(0, shark.jawOpen - dt * 6);
+            shark.x -= speedBase * 1.45 * dt;
+          } else if (!isHiddenBehindWreck) {
+            // Exposed! Immediately chases player right -> left to end the game!
+            shark.noticed = true;
+            shark.jawOpen = Math.min(1, shark.jawOpen + dt * 5);
+            const targetY = Math.max(SURFACE_Y + 26, Math.min(shoal.seabedY - 26, py));
+            const dx = px - shark.x;
+            const dyShark = targetY - shark.y;
+            const dist = Math.hypot(dx, dyShark);
+            const chaseSpeed = Math.max(speedBase * 1.18, 285);
+            if (dist > 1) {
+              // Moves relentlessly right -> left toward swimmer (never turns back off right edge)
+              shark.x += Math.min(-speedBase * 0.85, (dx / dist) * chaseSpeed) * dt;
+              shark.y += (dyShark / dist) * chaseSpeed * 0.82 * dt;
+            } else {
+              shark.x -= chaseSpeed * dt;
+            }
+          } else {
+            // Hidden behind wooden wreckage while stopped — shark patrols calmly past unnoticed!
+            shark.noticed = false;
+            shark.jawOpen = Math.max(0, shark.jawOpen - dt * 5);
+            shark.x -= speedBase * dt;
+          }
+
+          // Keep strictly underwater (never above waterline!)
+          shark.y = Math.max(SURFACE_Y + 24, Math.min(shoal.seabedY - 22, shark.y));
+
+          // Check lethal bite right at the shark's jaws against unhidden swimmer (deep water only)
+          if (!inShallows && !isHiddenBehindWreck) {
+            const distBite = Math.hypot((shark.x - 36) - px, shark.y - py);
+            if (distBite < 34) {
+              finishLevel(false, "shark");
+              return;
+            }
+          }
+
+          if (shark.timer <= 0 || shark.x < -SHARK_LENGTH) {
+            shark = null;
+            nextSharkTimer = currentCfg.sharkInterval;
+            sharksEvadedRun += 1;
+            AudioFX.evaded();
+            if (!inShallows) {
+              showAlert("SHARK PASSED — KEEP SWIMMING!", "safe", 1.8);
+              spawnPopup(SWIMMER_X, py - 24, "EVADED!", "#4ce0a0");
+            }
+          }
+        }
+
+        // Check victory: reached the tropical island!
+        if (distanceLeftM <= 0) {
+          finishLevel(true);
+          return;
+        }
+
+        // Smooth periodic HUD update (~12 Hz)
+        if (Math.floor((animTime - dt) * 12) !== Math.floor(animTime * 12)) {
+          syncHud();
+        }
+      }
+
+      // ============================================================
+      // 11. RENDERING (PACIFIC SKY, DEPTH OCEAN, WRECKAGE, STICKMAN, SHARK)
+      // ============================================================
+      function drawSkyAndIsland() {
+        const sky = ctx.createLinearGradient(0, 0, 0, SURFACE_Y);
+        sky.addColorStop(0, "#1c72c4");
+        sky.addColorStop(0.55, "#67bdf0");
+        sky.addColorStop(1, "#d9f4ff");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, WORLD_W, SURFACE_Y + 14);
+
+        // Warm Pacific Sun & halo
+        const sunX = 760;
+        const sunY = 66;
+        const halo = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 84);
+        halo.addColorStop(0, "rgba(255, 250, 200, 0.92)");
+        halo.addColorStop(0.4, "rgba(255, 232, 138, 0.36)");
+        halo.addColorStop(1, "rgba(255, 232, 138, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 84, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff3b0";
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Clouds
+        for (let i = 0; i < clouds.length; i++) {
+          const c = clouds[i];
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.s, c.s);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+          ctx.beginPath();
+          ctx.arc(-18, 4, 13, 0, Math.PI * 2);
+          ctx.arc(0, -4, 17, 0, Math.PI * 2);
+          ctx.arc(18, 4, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Tiny distant seabirds
+        ctx.strokeStyle = "rgba(20, 52, 82, 0.55)";
+        ctx.lineWidth = 2;
+        for (let i = 0; i < birds.length; i++) {
+          const b = birds[i];
+          const flap = Math.sin(b.phase) * 4;
+          ctx.beginPath();
+          ctx.moveTo(b.x - 9, b.y + flap);
+          ctx.quadraticCurveTo(b.x - 4, b.y - 4, b.x, b.y);
+          ctx.quadraticCurveTo(b.x + 4, b.y - 4, b.x + 9, b.y + flap);
+          ctx.stroke();
+        }
+
+        // Approaching Tropical Island on the right horizon!
+        const frac = clamp(1 - distanceLeftM / totalDistanceM, 0, 1);
+        const shoal = getShoalState();
+        const islandScale = 0.25 + Math.pow(frac, 1.55) * 1.15;
+        const islandX = WORLD_W + 170 - Math.pow(frac, 2.1) * 290 - shoal.progress * 110;
+        if (frac > 0.08 || mode === MODE.TITLE) {
+          ctx.save();
+          ctx.translate(mode === MODE.TITLE ? 850 : islandX, SURFACE_Y + 4);
+          const sc = mode === MODE.TITLE ? 0.72 : islandScale;
+          ctx.scale(sc, sc);
+
+          // Lush green mountain silhouette
+          ctx.fillStyle = "#2b8a57";
+          ctx.beginPath();
+          ctx.moveTo(-125, 0);
+          ctx.quadraticCurveTo(-55, -88, 12, -74);
+          ctx.quadraticCurveTo(75, -96, 145, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // Warm sunlit beach mound
+          ctx.fillStyle = "#f2d388";
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 138, 22, 0, Math.PI, 0, false);
+          ctx.fill();
+
+          // Swaying palm trees
+          const sway = Math.sin(animTime * 2.1) * 5;
+          [[-32, -48], [26, -54]].forEach(([px, py]) => {
+            ctx.strokeStyle = "#6e4724";
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(px, -4);
+            ctx.quadraticCurveTo(px + sway * 0.4, py * 0.5, px + sway, py);
+            ctx.stroke();
+            ctx.fillStyle = "#3ca84d";
+            for (let f = 0; f < 5; f++) {
+              const ang = -Math.PI + (f * Math.PI) / 4;
+              ctx.beginPath();
+              ctx.ellipse(px + sway + Math.cos(ang) * 16, py + Math.sin(ang) * 6, 18, 5, ang * 0.45, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+          ctx.restore();
+        }
+      }
+
+      function drawOcean(shoal) {
+        // Rich Pacific depth gradient (bright turquoise -> royal cobalt -> abyssal navy)
+        const sea = ctx.createLinearGradient(0, SURFACE_Y, 0, WORLD_H);
+        sea.addColorStop(0, "#15a8d4");
+        sea.addColorStop(0.24, "#0d79b3");
+        sea.addColorStop(0.55, "#074b7d");
+        sea.addColorStop(0.84, "#04294a");
+        sea.addColorStop(1, "#021528");
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, SURFACE_Y, WORLD_W, WORLD_H - SURFACE_Y);
+
+        // Angled underwater sunbeams / god rays
+        ctx.save();
+        for (let i = 0; i < 6; i++) {
+          const rx = (((i * 190 - scrollOffset * 0.25) % (WORLD_W + 220)) + (WORLD_W + 220)) % (WORLD_W + 220) - 110;
+          const beam = ctx.createLinearGradient(rx, SURFACE_Y, rx - 80, WORLD_H);
+          beam.addColorStop(0, "rgba(180, 244, 255, 0.16)");
+          beam.addColorStop(0.6, "rgba(120, 214, 255, 0.04)");
+          beam.addColorStop(1, "rgba(120, 214, 255, 0)");
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(rx, SURFACE_Y);
+          ctx.lineTo(rx + 62, SURFACE_Y);
+          ctx.lineTo(rx - 44, WORLD_H);
+          ctx.lineTo(rx - 110, WORLD_H);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Subtle underwater depth level bands (D1..D5)
+        ctx.save();
+        ctx.font = "800 9px -apple-system, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        for (let d = 1; d <= MAX_DEPTH_LEVEL; d++) {
+          if (DEPTH_Y[d] > shoal.seabedY - 12) continue;
+          ctx.strokeStyle = "rgba(186, 232, 255, 0.09)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([6, 10]);
+          ctx.beginPath();
+          ctx.moveTo(0, DEPTH_Y[d]);
+          ctx.lineTo(WORLD_W, DEPTH_Y[d]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(186, 232, 255, 0.26)";
+          ctx.fillText(`D${d}`, 10, DEPTH_Y[d] - 9);
+        }
+        ctx.restore();
+
+        // Sandy rising seabed (slopes quickly upward near the island!)
+        const sandGrad = ctx.createLinearGradient(0, shoal.seabedY - 8, 0, WORLD_H);
+        sandGrad.addColorStop(0, "#d9b772");
+        sandGrad.addColorStop(0.35, "#b38d4c");
+        sandGrad.addColorStop(1, "#6f5327");
+        ctx.fillStyle = sandGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, WORLD_H);
+        for (let x = 0; x <= WORLD_W; x += 40) {
+          const slopeRight = shoal.progress * (x / WORLD_W) * 18;
+          const ripple = Math.sin((x + scrollOffset * 0.65) * 0.03) * 4;
+          ctx.lineTo(x, shoal.seabedY + ripple - slopeRight);
+        }
+        ctx.lineTo(WORLD_W, WORLD_H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Rolling surface wave crests & foam line
+        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+        ctx.beginPath();
+        ctx.moveTo(0, SURFACE_Y + 6);
+        for (let x = 0; x <= WORLD_W; x += 18) {
+          const wy = SURFACE_Y + Math.sin((x + scrollOffset * 0.9) * 0.045 + animTime * 2.5) * 4.5;
+          ctx.lineTo(x, wy - 3);
+        }
+        for (let x = WORLD_W; x >= 0; x -= 18) {
+          const wy = SURFACE_Y + Math.sin((x + scrollOffset * 0.9) * 0.045 + animTime * 2.5) * 4.5;
+          ctx.lineTo(x, wy + 4);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawWreckage(wr) {
+        const bob = Math.sin(animTime * 2.2 + wr.bobSeed) * (wr.depthLevel === 0 ? 2.5 : 1.1);
+        const x = wr.x;
+        const y = wr.y + bob;
+        const halfW = wr.w * 0.5;
+        const halfH = wr.h * 0.5;
+
+        ctx.save();
+
+        // Subtle shelter-zone cue behind wreckage when shark warns or patrols!
+        if (shark) {
+          ctx.fillStyle = isHiddenBehindWreck
+            ? "rgba(76, 224, 160, 0.14)"
+            : "rgba(56, 226, 255, 0.09)";
+          ctx.strokeStyle = "rgba(76, 224, 160, 0.35)";
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 5]);
+          ctx.fillRect(x - halfW - wr.shelterW, y - halfH - 12, wr.shelterW + 10, wr.h + 24);
+          ctx.strokeRect(x - halfW - wr.shelterW, y - halfH - 12, wr.shelterW + 10, wr.h + 24);
+          ctx.setLineDash([]);
+        }
+
+        // Drop shadow underwater for readability
+        ctx.fillStyle = "rgba(0, 12, 26, 0.38)";
+        ctx.fillRect(x - halfW + 4, y - halfH + 6, wr.w, wr.h);
+
+        // Rich brown wooden shipwreck planks
+        const woodGrad = ctx.createLinearGradient(x - halfW, y - halfH, x - halfW, y + halfH);
+        woodGrad.addColorStop(0, "#a86d3b");
+        woodGrad.addColorStop(0.5, "#7d4a22");
+        woodGrad.addColorStop(1, "#4e2d13");
+
+        ctx.fillStyle = woodGrad;
+        ctx.strokeStyle = "#2d190a";
+        ctx.lineWidth = 2.5;
+
+        if (wr.kind === "hull" || wr.kind === "hullSub") {
+          ctx.beginPath();
+          ctx.moveTo(x - halfW, y - halfH + 6);
+          ctx.lineTo(x + halfW, y - halfH + 2);
+          ctx.quadraticCurveTo(x + halfW - 6, y + halfH, x + 6, y + halfH);
+          ctx.lineTo(x - halfW + 8, y + halfH - 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillRect(x - halfW, y - halfH, wr.w, wr.h);
+          ctx.strokeRect(x - halfW, y - halfH, wr.w, wr.h);
+        }
+
+        // Horizontal plank grain lines
+        ctx.strokeStyle = "rgba(45, 25, 10, 0.55)";
+        ctx.lineWidth = 1.6;
+        for (let py = y - halfH + 11; py < y + halfH - 4; py += 11) {
+          ctx.beginPath();
+          ctx.moveTo(x - halfW + 4, py);
+          ctx.lineTo(x + halfW - 6, py);
+          ctx.stroke();
+        }
+
+        // Iron rivet nails
+        ctx.fillStyle = "#2a3038";
+        ctx.beginPath();
+        ctx.arc(x - halfW + 10, y - halfH + 9, 2.2, 0, Math.PI * 2);
+        ctx.arc(x + halfW - 10, y - halfH + 9, 2.2, 0, Math.PI * 2);
+        ctx.arc(x - halfW + 10, y + halfH - 9, 2.2, 0, Math.PI * 2);
+        ctx.arc(x + halfW - 10, y + halfH - 9, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cross brace on crates
+        if (wr.kind === "crate") {
+          ctx.strokeStyle = "#4e2d13";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(x - halfW + 5, y - halfH + 5);
+          ctx.lineTo(x + halfW - 5, y + halfH - 5);
+          ctx.stroke();
+        }
+
+        // Foam lapping along waterline for floating wreckage
+        if (wr.depthLevel === 0) {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.fillRect(x - halfW - 4, SURFACE_Y - 1, wr.w + 8, 4);
+        }
+
+        ctx.restore();
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        const rad = Math.min(r, w * 0.5, h * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      function drawStickman() {
+        const px = SWIMMER_X;
+        const py = playerY;
+        const hurtBlink = invulnTimer > 0 && Math.floor(invulnTimer * 14) % 2 === 0;
+        if (hurtBlink) return;
+
+        ctx.save();
+        ctx.translate(px, py);
+
+        // Stealth glow + HIDDEN label when parked still behind wreckage!
+        if (isHiddenBehindWreck) {
+          ctx.globalAlpha = 0.62;
+          ctx.fillStyle = "rgba(76, 224, 160, 0.2)";
+          ctx.beginPath();
+          ctx.arc(0, 0, 28, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Speed streaks when boosting (1.5x)
+        if (currentSpeedRatio > 1.1 && mode === MODE.PLAYING) {
+          ctx.strokeStyle = "rgba(220, 250, 255, 0.68)";
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 3; i++) {
+            const sy = -10 + i * 10;
+            const len = 18 + Math.sin(animTime * 18 + i) * 7;
+            ctx.beginPath();
+            ctx.moveTo(-22 - i * 4, sy);
+            ctx.lineTo(-22 - i * 4 - len, sy);
+            ctx.stroke();
+          }
+        }
+
+        const isStopped = currentSpeedRatio === 0;
+        const kick = isStopped ? 0 : Math.sin(swimCycle) * 7;
+        const armReach = isStopped ? 3 : Math.sin(swimCycle + Math.PI * 0.5) * 10;
+        const strokeColor = isHiddenBehindWreck ? "#c3fae8" : "#ffffff";
+
+        // Slight forward horizontal posture while swimming left -> right
+        ctx.rotate(isStopped ? -0.3 : (playerDepth === 0 ? -0.14 : 0.04));
+
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // Dark contrast halo so white stickman pops cleanly on both bright sky and deep navy
+        const drawSkeleton = (color, width) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          // Torso
+          ctx.moveTo(-14, 0);
+          ctx.lineTo(10, -2);
+          // Legs (scissor kick)
+          ctx.moveTo(-14, 0);
+          ctx.lineTo(-26, -3 + kick);
+          ctx.moveTo(-14, 0);
+          ctx.lineTo(-26, 4 - kick);
+          // Front reaching stroke arm
+          ctx.moveTo(7, -1);
+          ctx.lineTo(18 + armReach * 0.4, -7 - Math.abs(armReach) * 0.3);
+          // Trailing arm
+          ctx.moveTo(6, 0);
+          ctx.lineTo(4 - armReach * 0.6, 9);
+          ctx.stroke();
+
+          // Head
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(17, -6, 7.2, 0, Math.PI * 2);
+          ctx.fill();
+        };
+
+        drawSkeleton("#061626", 6.5);
+        drawSkeleton(strokeColor, 3.4);
+
+        // Swim goggles hint
+        ctx.fillStyle = "#38e2ff";
+        ctx.fillRect(19, -8.5, 4.5, 3);
+
+        ctx.restore();
+
+        // Crisp stealth badge right above hidden stickman
+        if (isHiddenBehindWreck && mode === MODE.PLAYING) {
+          ctx.save();
+          ctx.fillStyle = "rgba(6, 38, 28, 0.9)";
+          ctx.strokeStyle = "#4ce0a0";
+          ctx.lineWidth = 1.5;
+          drawRoundedRect(px - 28, py - 38, 56, 17, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#c3fae8";
+          ctx.font = "900 9px -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("HIDDEN", px, py - 29.5);
+          ctx.restore();
+        }
+      }
+
+      function drawShark() {
+        if (!shark) return;
+
+        // Ominous pulsing edge indicator during advance warning
+        if (shark.state === "warn") {
+          const pulse = 0.55 + Math.sin(animTime * 14) * 0.35;
+          ctx.save();
+          ctx.globalAlpha = pulse;
+          ctx.fillStyle = "#ff5566";
+          ctx.beginPath();
+          ctx.moveTo(WORLD_W - 14, shark.y);
+          ctx.lineTo(WORLD_W - 38, shark.y - 16);
+          ctx.lineTo(WORLD_W - 38, shark.y + 16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.font = "900 13px -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("!", WORLD_W - 30, shark.y + 1);
+          ctx.restore();
+          return;
+        }
+
+        // Sleek dark blue / black shadow shark moving right -> left underwater!
+        const sx = shark.x;
+        const sy = shark.y;
+        const wag = Math.sin(animTime * (shark.noticed ? 16 : 9)) * 7;
+
+        ctx.save();
+        ctx.translate(sx, sy);
+
+        // Subtle menacing dark water aura when chasing
+        if (shark.noticed) {
+          ctx.fillStyle = "rgba(255, 65, 85, 0.16)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 74, 30, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Shadow body (facing LEFT!)
+        const bodyGrad = ctx.createLinearGradient(0, -18, 0, 18);
+        bodyGrad.addColorStop(0, "#030b14");
+        bodyGrad.addColorStop(0.55, "#071a30");
+        bodyGrad.addColorStop(1, "#133252");
+
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = shark.noticed ? "#ff5566" : "rgba(110, 175, 225, 0.32)";
+        ctx.lineWidth = shark.noticed ? 2 : 1.4;
+
+        // Sweeping tail fin (right side)
+        ctx.beginPath();
+        ctx.moveTo(46, 0);
+        ctx.lineTo(74, -18 + wag);
+        ctx.lineTo(62, 0 + wag * 0.4);
+        ctx.lineTo(74, 18 + wag);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Tall dorsal fin
+        ctx.beginPath();
+        ctx.moveTo(-6, -12);
+        ctx.lineTo(14, -34);
+        ctx.lineTo(22, -10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Pectoral fin
+        ctx.beginPath();
+        ctx.moveTo(-12, 8);
+        ctx.lineTo(6, 26);
+        ctx.lineTo(16, 10);
+        ctx.closePath();
+        ctx.fill();
+
+        // Main streamlined torpedo body
+        ctx.beginPath();
+        ctx.moveTo(-58, 2);
+        ctx.quadraticCurveTo(-24, -20, 50, -6);
+        ctx.lineTo(54, 0);
+        ctx.lineTo(50, 7);
+        ctx.quadraticCurveTo(-18, 22, -58, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Jaw opening when locking onto exposed swimmer
+        if (shark.jawOpen > 0.05) {
+          ctx.fillStyle = "#450a14";
+          ctx.beginPath();
+          ctx.moveTo(-52, 2);
+          ctx.lineTo(-32, 2 + shark.jawOpen * 8);
+          ctx.lineTo(-36, 12 + shark.jawOpen * 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          for (let t = 0; t < 3; t++) {
+            ctx.beginPath();
+            ctx.moveTo(-48 + t * 5, 3);
+            ctx.lineTo(-46 + t * 5, 7 + shark.jawOpen * 2);
+            ctx.lineTo(-44 + t * 5, 3);
+            ctx.fill();
+          }
+        }
+
+        // Gills
+        ctx.strokeStyle = "rgba(180, 220, 250, 0.25)";
+        ctx.lineWidth = 1.5;
+        for (let g = 0; g < 3; g++) {
+          ctx.beginPath();
+          ctx.moveTo(-18 + g * 6, -5);
+          ctx.lineTo(-16 + g * 6, 6);
+          ctx.stroke();
+        }
+
+        // Menacing eye
+        ctx.fillStyle = shark.noticed ? "#ff6b6b" : "#ffd447";
+        ctx.beginPath();
+        ctx.arc(-36, -4, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawParticlesAndPopups() {
+        // Underwater bubbles
+        for (let i = 0; i < bubbles.length; i++) {
+          const b = bubbles[i];
+          ctx.strokeStyle = "rgba(220, 250, 255, 0.72)";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Wood splinters
+        for (let i = 0; i < splinters.length; i++) {
+          const sp = splinters[i];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate(sp.rot);
+          ctx.fillStyle = sp.color;
+          ctx.fillRect(-sp.size, -1.8, sp.size * 2, 3.6);
+          ctx.restore();
+        }
+
+        // Floating popups
+        ctx.font = "900 14px -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < popups.length; i++) {
+          const p = popups[i];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.strokeStyle = "#04101c";
+          ctx.lineWidth = 3.5;
+          ctx.strokeText(p.text, p.x, p.y);
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.save();
+        ctx.fillStyle = "#031222";
+        ctx.fillRect(0, 0, cssWidth, cssHeight);
+
+        const shakeX = screenShake > 0.1 ? (Math.random() * 2 - 1) * screenShake : 0;
+        const shakeY = screenShake > 0.1 ? (Math.random() * 2 - 1) * screenShake : 0;
+
+        ctx.translate(offsetX + shakeX * viewScale, offsetY + shakeY * viewScale);
+        ctx.scale(viewScale, viewScale);
+
+        // Clip cleanly to 16:9 viewport
+        ctx.beginPath();
+        ctx.rect(0, 0, WORLD_W, WORLD_H);
+        ctx.clip();
+
+        const shoal = getShoalState();
+        drawSkyAndIsland();
+        drawOcean(shoal);
+        for (let i = 0; i < wreckages.length; i++) drawWreckage(wreckages[i]);
+        drawShark();
+        drawStickman();
+        drawParticlesAndPopups();
+
+        // Subtle crimson edge pulse when shark is actively hunting!
+        if (shark && shark.state === "active" && !isHiddenBehindWreck && mode === MODE.PLAYING) {
+          ctx.strokeStyle = `rgba(255, 70, 90, ${0.28 + Math.sin(animTime * 11) * 0.16})`;
+          ctx.lineWidth = 7;
+          ctx.strokeRect(3.5, 3.5, WORLD_W - 7, WORLD_H - 7);
+        }
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 12. MAIN LOOP
+      // ============================================================
+      let lastPerf = 0;
+      let accumulator = 0;
+
+      function loop(now) {
+        if (lastPerf === 0) lastPerf = now;
+        let dt = (now - lastPerf) / 1000;
+        lastPerf = now;
+        if (dt > MAX_FRAME_DT) dt = MAX_FRAME_DT;
+        if (dt < 0) dt = 0;
+
+        accumulator += dt;
+        while (accumulator >= FIXED_DT) {
+          stepSimulation(FIXED_DT);
+          accumulator -= FIXED_DT;
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // Boot
+      window.addEventListener("pagehide", () => {
+        try {
+          if (screen.orientation && typeof screen.orientation.unlock === "function") {
+            screen.orientation.unlock();
+          }
+        } catch {}
+      });
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 80));
+      document.addEventListener("fullscreenchange", () => setTimeout(resizeCanvas, 60));
+      document.addEventListener("webkitfullscreenchange", () => setTimeout(resizeCanvas, 60));
+      renderLevelGrid();
+      syncRankStrips();
+      syncHud();
+      resizeCanvas();
+      if (window.RageQuitArcade) {
+        window.RageQuitArcade.syncSession().then(({ scores }) => {
+          const remoteUnlock = Math.min(11, Number(scores?.sharkwake || 0));
+          if (remoteUnlock > maxUnlockedProgress) {
+            maxUnlockedProgress = remoteUnlock;
+            selectedLevel = Math.min(10, maxUnlockedProgress);
+            writeStr(STORAGE_UNLOCK_KEY, maxUnlockedProgress);
+            renderLevelGrid();
+            syncRankStrips();
+            syncHud();
+          }
+        });
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -7,13 +7,14 @@ A collection of fast, lightweight, single-file browser mini games built with **v
 - **Cricket Sapiens:** https://ragequit-arcade.vercel.app/cricket_sapiens/
 - **MindStorm Math:** https://ragequit-arcade.vercel.app/mindstorm_math/
 - **Zombiescape:** https://ragequit-arcade.vercel.app/zombiescape/
+- **Sharkwake:** https://ragequit-arcade.vercel.app/sharkwake/
 
 ---
 
 ## 🎮 Games
 
 ### 1. Flappy Bird (`flappy_bird/index.html`)
-A polished, shape-rendered Flappy Bird clone with smooth physics, progressive ranks, unlockable bird skins, and procedural sound effects.
+A polished, shape-rendered Flappy Bird clone with **Day / Night Mode**, smooth physics, progressive ranks, **5 unlockable bird skins** (including dual royal 50-score skins), and procedural sound effects.
 
 #### Controls
 | Action | Desktop | Mobile |
@@ -21,7 +22,13 @@ A polished, shape-rendered Flappy Bird clone with smooth physics, progressive ra
 | Flap / Start | `Click` or `Space` | Tap screen |
 | Quick Restart (after crash cooldown) | `Click`, `Space`, or **Play Again** button | Tap screen or **Play Again** button |
 | Preview / Equip Skin | Click skin pill | Tap skin pill |
+| Toggle Day / Night Mode | `N` key or moon/sun button | Top-right moon/sun button |
 | Toggle Sound | Corner speaker button | Corner speaker button |
+
+#### Night Mode
+Toggle between sunlit sky and a **midnight starry sky** (`N` key or the top-right moon/sun button, saved in `localStorage`):
+- Twinkling `48`-star parallax sky, cratered full moon with radial halo, occasional shooting star, dimmed indigo clouds, warm-lit city skyline windows, and harmonized moonlit pipes & ground.
+- Unlocks a radiant **Night Glow** aura, additive cosmic bloom, and glowing stardust trail on the **Galaxy** skin.
 
 #### Unlockable Bird Skins
 | Skin | Unlock Requirement | Highlights |
@@ -29,9 +36,10 @@ A polished, shape-rendered Flappy Bird clone with smooth physics, progressive ra
 | **Yellow** | Unlocked by default | Classic sunny bird |
 | **Red** | Score / Best **10** | Crimson plumage & warm particles |
 | **Blue** | Score / Best **20** | Cobalt-sky plumage & ice particles |
-| **Galaxy** ★ | Score / Best **50** | Iridescent nebula body, twinkling starfield, 3-plume comet tail, floating golden crown, gold beak, trailing sparkles |
+| **Galaxy** ★ | Score / Best **50** | Iridescent nebula body, twinkling starfield, 3-plume comet tail, floating golden crown, gold beak — **glows radiantly in Night Mode** |
+| **Phoenix** ★ | Score / Best **50** | Royal gold/orange/crimson plumage, sweeping 3-ribbon flame tail, flickering 3-plume fire crest — **blazes fire & rising embers while flapping in Daytime** |
 
-> **Live Skin Preview:** Tap any locked skin on the Ready or Game Over screen to open a **2.15× animated preview card** showing the live flapping bird and your unlock progress (`Best X / Y`).
+> **Live Skin Preview:** Tap any locked skin on the Ready or Game Over screen to open a **2.15× animated preview card** showing the live flapping bird (including Galaxy's night glow & Phoenix's rising embers) and your unlock progress (`Best X / Y`). Crossing score **50** unlocks both **Galaxy** and **Phoenix** together (`GALAXY & PHOENIX UNLOCKED!`).
 
 #### Run Ranks
 Every run is ranked on the Game Over card, and your **best score rank** is displayed on both the Flappy Bird title screen and inside its cartridge on the RAGEQUIT ARCADE hub.
@@ -57,6 +65,7 @@ A side-view cricket batting game where a human batter (**Boy** or **Girl**) face
 | Toggle Debug Hitting Point | `D` or **D: Off/On** button | **D** button |
 | Pause / Resume | `P`, `Esc`, or **Pause** button | **Pause** button |
 | Switch Batter Avatar | **Boy / Girl** button | **Boy / Girl** button |
+| Fullscreen Landscape View | — (PC wide view by default) | Auto on **Play Match** / **Landscape** button (Android lock + iOS rotate hint) |
 | Toggle Sound | Speaker button | Speaker button |
 | Restart Match | **Restart** button | **Restart** button |
 | Return to Arcade Hub | **Home** button (Launch / HUD / Pause / Game Over) | **Home** button (Launch / HUD / Pause / Game Over) |
@@ -160,15 +169,20 @@ Your **best rank** is shown on the MindStorm Math launch screen (with emblem, pr
 ---
 
 ### 4. Zombiescape (`zombiescape/index.html`)
-A 9:16 pixel-art maze escape game with **10 escalating waves** of chasing zombies, a risky blue diamond sword, hidden heart lifelines, and wave escape timers. Built in a single self-contained HTML file with zero external assets or libraries.
+A 9:16 pixel-art maze escape game with **10 escalating waves** of chasing zombies, a **5-second pre-wave countdown**, a risky blue diamond sword, hidden heart lifelines, and wave escape timers. On mobile, a **dedicated bottom joystick** pairs with a **zoomed scrolling camera** so fingers never block the character.
 
 #### Controls
 | Action | Desktop | Mobile |
 |---|---|---|
-| Move Survivor (4-way) | `Arrow keys` or `WASD` | Transparent on-screen D-pad (`▲ ◀ ▼ ▶`) |
+| Move Survivor (4-way) | `Arrow keys` or `WASD` | Dedicated bottom **slide joystick** (hidden on PC, zero screen occlusion) |
 | Pause / Resume | `P`, `Esc`, or **Pause** button | **Pause** button |
 | Toggle Sound | Speaker button | Speaker button |
 | Return to Arcade Hub | **Home** button (Launch / HUD / Pause / End) | **Home** button (Launch / HUD / Pause / End) |
+
+#### Pre-Wave Countdown & Mobile Scrolling Camera
+- **5-second countdown before every wave (PC & mobile):** Freezes movement, zombie spawning, wave escape timer, and heart spawns (`WAVE X — GO!` when it hits `0`, with tick chimes). Pause/Resume preserves remaining countdown time.
+- **Mobile full-maze preview → zoomed follow camera:** During the `5s` countdown, mobile shows the **entire `15 × 27` maze** from **EXIT** (top) to **ENTRY** (bottom) so you can memorize routes & sword placement. When play begins, the camera smoothly zooms in (`~33–41 px` crisp tiles, `1.6×+` larger!) and automatically scrolls as you move while keeping the top HUD and status strip static.
+- **PC mode:** Remains fitted cleanly in one full `15 × 27` screen with **no joystick displayed**.
 
 #### Waves, Zombies & Escape Timers
 Every wave spawns you at the bottom **ENTRY**, pours zombies from the top **EXIT** (`Wave w` spawns `w + 1` zombies), and gives you a countdown clock (`TIME: Xs`) to escape. Alerts fire once per wave at **`60s`** (amber), **`30s`** (orange), and **`10s`** (pulsing red with border pulse & shake); running out of time ends the run.
@@ -206,14 +220,71 @@ Your best rank appears on the Zombiescape launch screen and inside its cartridge
 
 ---
 
+### 5. Sharkwake (`sharkwake/index.html`)
+A **16:9 Pacific Ocean survival game** where a shipwrecked stickman swims left → right toward the nearest tropical island, dodging stationary wooden wreckage, timing breath-limited dives, and hiding still behind debris as shadowy sharks patrol past underwater. Built in a single self-contained HTML file with zero external assets or libraries.
+
+#### Controls
+| Action | Desktop | Mobile |
+|---|---|---|
+| Swim Up (surfaceward) | `W` or `↑` *(no effect at surface)* | Bottom-left transparent **UP** button |
+| Dive Deeper | `S` or `↓` *(no effect at depth `5` or during cooldown)* | Bottom-left transparent **DOWN** button |
+| Stop & Hide | `A` or `←` | Bottom-right transparent **STOP** button |
+| Boost (`1.5×` speed) | `D` or `→` | Bottom-right transparent **1.5×** button |
+| Pause / Resume | `P`, `Esc`, or **Pause** button | **Pause** button (`Resume`, `Restart`, `Home`) |
+| Toggle Sound | Speaker button | Speaker button |
+
+> **Landscape on Mobile:** Portrait touch devices display a **Rotate Your Phone** prompt with a **Rotate to Landscape** button that requests fullscreen + `screen.orientation.lock("landscape")` on Android (safe prompt fallback on iOS Safari).
+
+#### Gameplay Rules
+- **Auto-swim & 5 Underwater Depths:** The stickman automatically swims right toward the island. Switch smoothly between **Surface (`0`)** and **5 underwater depth levels (`D1`–`D5`)**. Near the island (last `240 m` or `16%` of the voyage), the sandy seabed rises rapidly (**shoaling**), reducing max depth back to the surface.
+- **Time-Limited Diving (`15s` max) & Exact Cooldown:** Each dive lasts up to **`15.0s`**. Returning to the surface (voluntarily, at `15s` out of breath, or via shoaling) starts a cooldown equal to the **exact duration spent in your last dive** (e.g., `10s` dive → `10s` cooldown).
+- **Wreckage (`-20 HP` & Shelter):** Stationary brown wooden wreckage (floating rafts/hulls and submerged crates/beams/hulls) spawns frequently throughout the voyage. Active collision deals **`-20 HP`** (with `1.25s` grace). Stopping behind or right beside wreckage hides you (`HIDDEN` badge) so sharks pass harmlessly.
+- **Shadow Sharks (`5.0s` underwater):** Dark navy/black shadow sharks swim right → left strictly underwater for **`5.0s`** after a `2.4s` warning (guaranteed reachable wreckage nearby). Exposed swimmers — even at the surface — are chased and eaten for Game Over; **once water depth starts decreasing near the island, shark encounters stop** and active sharks turn back cleanly.
+- **Progression:** The **Next Level** button only appears on victory after clearing the current level.
+
+#### 10-Level Difficulty Table
+Shark encounter intervals drop by **`5s` every level** from Level 1 (`45s`) down to Level 9 (`5s`), floored at **`3s`** on Level 10 so players still get a brief breather after each `5s` shark passes:
+
+| Level | Distance to Island | Shark Interval |
+|---|---|---|
+| **Lv 1** | `1 KM` | `45s` |
+| **Lv 2** | `2 KM` | `40s` |
+| **Lv 3** | `3 KM` | `35s` |
+| **Lv 4** | `4 KM` | `30s` |
+| **Lv 5** | `6 KM` | `25s` |
+| **Lv 6** | `8 KM` | `20s` |
+| **Lv 7** | `10 KM` | `15s` |
+| **Lv 8** | `13 KM` | `10s` |
+| **Lv 9** | `16 KM` | `5s` |
+| **Lv 10** | `20 KM` | `3s` |
+
+#### Ranks (By Levels Unlocked)
+Your current rank and unlocked level are displayed inside Sharkwake and on its `CART #005` hub cartridge:
+
+| Progress | Rank |
+|---|---|
+| `Lv 1` | **Castaway** |
+| `Lv 2` | **Drifter** |
+| `Lv 3` | **Wave Dodger** |
+| `Lv 4` | **Reef Diver** |
+| `Lv 5` | **Wreck Watcher** |
+| `Lv 6` | **Tide Hunter** |
+| `Lv 7` | **Shadow Evader** |
+| `Lv 8` | **Deep Survivor** |
+| `Lv 9` | **Abyss Stalker** |
+| `Lv 10` (unlocked) | **Shark Tamer** |
+| **`Lv 10` cleared** | **Pacific Legend ★** |
+
+---
+
 ## 🌐 Landing Page Hub (`index.html`)
 - Retro **RAGEQUIT ARCADE** aesthetic featuring a deep plum palette with acid lime, bubblegum pink, electric mint, and butterscotch gold accents.
 - Fonts: **Press Start 2P**, **VT323**, and **Chakra Petch** (loaded via Google Fonts with safe monospace/system fallbacks).
 - Perspective horizon grid, subtle CRT scanlines, scrolling marquee ticker, and floating geometric doodles (with `prefers-reduced-motion` support).
 - Interactive **`+ INSERT COIN`** button with a synthesized Web Audio coin chime, floating popups, and rotating quips.
-- Live **Cabinet Status Bar** showing `GAMES: 04`, `CREDITS: 00`, `+ INSERT COIN`, and a **`LOG IN` / `@username • OUT`** account button powered by a retro **Log In / Sign Up** modal (username, password, optional email) that syncs high scores across devices.
+- Live **Cabinet Status Bar** showing `GAMES: 05`, `CREDITS: 00`, `+ INSERT COIN`, and a **`LOG IN` / `@username • OUT`** account button powered by a retro **Log In / Sign Up** modal (username, password, optional email) that syncs high scores across devices.
 - **Sign-up reminder for guests:** Signed-out visitors see a dismissible **Sign Up** hint banner (*"Sign up now and save your progress & ranks across devices!"*, dismissed per session in `sessionStorage` key `rq_signup_hint_dismissed`) paired with a pulsing **`LOG IN`** button.
-- **Clean game cartridges** (`CART #001` Flappy Bird, `CART #002` Cricket Sapiens, `CART #003` MindStorm Math, `CART #004` Zombiescape), each displaying its own **individual color-coded Rank & Best strip** fetched from `localStorage` (`Newbie` / `Gully Rookie` / `Spark Starter` / `Unranked Rookie` before your first score).
+- **Clean game cartridges** (`CART #001` Flappy Bird, `CART #002` Cricket Sapiens, `CART #003` MindStorm Math, `CART #004` Zombiescape, `CART #005` Sharkwake), each displaying its own **individual color-coded Rank & Best strip** fetched from `localStorage` (`Newbie` / `Gully Rookie` / `Spark Starter` / `Unranked Rookie` / `Castaway` before your first win).
 - Includes a **Mystery Cabinet** teaser card ready to be replaced as new games are added.
 
 ---
@@ -245,8 +316,10 @@ Vibe-Coded Games/
 │   └── index.html          # Single-file Cricket Sapiens game (Canvas + vanilla JS)
 ├── mindstorm_math/
 │   └── index.html          # Single-file MindStorm Math game (DOM + CSS + vanilla JS)
-└── zombiescape/
-    └── index.html          # Single-file Zombiescape pixel maze game (Canvas + vanilla JS)
+├── zombiescape/
+│   └── index.html          # Single-file Zombiescape pixel maze game (Canvas + vanilla JS)
+└── sharkwake/
+    └── index.html          # Single-file Sharkwake ocean survival game (Canvas + vanilla JS)
 ```
 
 ---
@@ -267,7 +340,7 @@ Vibe-Coded Games/
 - **`120 Hz` fixed-timestep physics & exact timing solver** — `advanceBowledBallStep()` (`FIXED_DT = 1 / 120`, clamped `MAX_FRAME_DT = 0.05`) handles gravity and exact sub-step single pitch bounces, and is shared directly with `solveDeliveryTrajectory()` so predicted arrival time matches live simulation with zero drift. Sub-frame input interpolation avoids tick quantization inside the `20 ms` window for a `6`.
 - **Top-level tunable constants** — timing windows, speeds, gravity, restitution, pitch geometry, post-30 variation ranges, hit-flight profiles, and milestone steps (`MILESTONE_STEP = 50`, `CENTURY_STEP = 100`) live at the top of the `<script>` block.
 - **Debug overlay (`D` key)** — shows the exact hitting-point crosshair, dashed predicted trajectory, bounce marker, stump hit/over zone, and live telemetry readout (speed, length, restitution, arrival ms, remaining ms, timing delta, variation state, and timestep).
-- **Responsive desktop & mobile portrait layout** — DPR-aware `960 × 540` side view on desktop/landscape; tighter `860 px` active playfield framing on portrait phones with a 2-tier broadcast HUD scoreboard, crisp screen-space feedback/milestone banners, visual ball boost (`1.28×` on narrow screens), stylized floodlights, dashed 30-yard oval, and a canvas-rendered bottom dock showing per-ball over badges, a pulsing `TAP ANYWHERE TO SWING` cue, and timing legend.
+- **Responsive desktop & mobile portrait layout** — DPR-aware `960 × 540` side view on desktop/landscape; tighter `860 px` active playfield framing on portrait phones with a 2-tier broadcast HUD scoreboard, crisp screen-space feedback/milestone banners, visual ball boost (`1.28×` on narrow screens), stylized floodlights, dashed 30-yard oval, and a canvas-rendered bottom dock showing per-ball over badges, a pulsing `TAP ANYWHERE TO SWING` cue, and timing legend. On touch devices, **Play Match**, **Play Again**, and the **Landscape** HUD button trigger fullscreen + `screen.orientation.lock("landscape")` on Android (with a dismissible **Rotate for PC view** hint fallback on iOS Safari) and compact single-row PC-style landscape CSS (`@media (orientation: landscape) and (max-height: 520px)`).
 - **Procedural Web Audio** — synthesized swing whoosh, pitch bounce, timing-scaled bat knocks, timber stump rattle, new-over chime, and 50-run / century fanfares, all wrapped in `try/catch`.
 
 ### MindStorm Math Architecture
@@ -280,7 +353,13 @@ Vibe-Coded Games/
 - **100% self-contained single HTML file** — zero external images, fonts, audio files, or libraries; includes an inline SVG data-URI favicon and crisp pixel-art matrices rendered onto a `15 × 27` (`360 × 648`, ≈ `9:16`) logical Canvas with `image-rendering: pixelated`.
 - **Loop-rich maze & BFS AI** — procedural recursive backtracker with braided loops guarantees every maze is solvable while giving multiple escape routes. Zombies pour from the top `EXIT` in staggered bursts and track the survivor via BFS distance fields with subtle flanking biases and separation so waves of up to 11 zombies don't collapse into a single sprite.
 - **Fixed-timestep loop & feel** — `60 Hz` fixed timestep (`FIXED_DT = 1 / 60`, clamped `MAX_FRAME_DT = 0.05`) with corner-assist sliding around wall edges, brief hit-stop and screen shake on strikes, pixel particle bursts, floating score popups, and procedural 8-bit Web Audio (`swordEquip`, `slash`, `heartPickup`, `timeAlert`, `allSlain`, `waveClear`, `victory`).
-- **Dual input** — `Arrow keys` / `WASD` on desktop plus a transparent multi-touch D-pad on mobile portrait & landscape layouts, with wave-start snapshots enabling Pause-only wave retries.
+- **Dual input & mobile camera** — `Arrow keys` / `WASD` on desktop (full `15 × 27` view, no joystick). On mobile, a **dedicated bottom slide-to-turn joystick dock** (`setPointerCapture`, deadzone + anti-flutter hysteresis, zero screen occlusion) pairs with a `5s` full-maze preview that eases smoothly into a zoomed-in player-follow camera (`~10.5` columns visible with slight upward lookahead and anti-seam floor base). Wave-start snapshots enable Pause-only wave retries.
+
+### Sharkwake Architecture
+- **100% self-contained single HTML file** — zero external images, fonts, audio files, or libraries; includes an inline SVG data-URI favicon and pure vector Canvas ocean visuals scaled cleanly to `960 × 540` (`16:9`, DPR-aware).
+- **Fixed-timestep simulation (`60 Hz`)** — manages discrete depth transitions (`0..5`), exact dive/cooldown timing (`MAX_DIVE_SEC = 15`), rising sandy seabed shoaling (suppressing new/warning sharks and turning active sharks away), stationary wooden wreckage pooling & generous shelter detection, guaranteed pre-shark shelter placement (`ensureWreckageNearPlayerForShark`), and cross-browser `drawRoundedRect` rendering.
+- **Procedural Web Audio** — synthesized dive, surface, cooldown block, wood impact, two-note shark warning, evaded chime, bite, and island victory fanfare, wrapped in `try/catch`.
+- **Responsive controls & cloud sync** — keyboard (`W/A/S/D` or Arrows) on PC, transparent multi-touch corner buttons on landscape mobile (with rotate overlay + Android fullscreen lock), and Neon Postgres sync for `sharkwake_max_unlocked_v1` via `../js/arcade-auth.js`.
 
 ### Accounts & Cloud High-Score Sync (Vercel + Neon Postgres)
 - **Optional accounts:** Players can play immediately as guests (`localStorage`-only), or sign up with a **username**, **password**, and **optional email** to sync high scores and ranks across devices.
@@ -297,7 +376,8 @@ Progress is cached locally per browser/origin and synced to Neon Postgres whenev
 | Key | Purpose |
 |---|---|
 | `flappy_bird_high_score_v1` | Flappy Bird saved best score (drives skin unlocks & cartridge rank) |
-| `flappy_bird_skin_v1` | Flappy Bird last equipped unlocked bird skin (`yellow`, `red`, `blue`, `galaxy`) |
+| `flappy_bird_skin_v1` | Flappy Bird last equipped unlocked bird skin (`yellow`, `red`, `blue`, `galaxy`, `phoenix`) |
+| `flappy_bird_night_mode_v1` | Flappy Bird Day / Night Mode preference (`0` / `1`) |
 | `cricket_sapiens_high_score_v1` | Cricket Sapiens saved best score (drives launch & cartridge rank) |
 | `cricket_sapiens_avatar_v1` | Cricket Sapiens selected human batter avatar (`boy`, `girl`) |
 | `cricket_sapiens_muted_v1` | Cricket Sapiens sound mute preference (`0` / `1`) |
@@ -307,8 +387,12 @@ Progress is cached locally per browser/origin and synced to Neon Postgres whenev
 | `zombiescape_best_waves_v1` | Zombiescape highest waves cleared (drives launch & cartridge rank; local to browser) |
 | `zombiescape_secret_unlocked_v1` | Zombiescape **Immortal Phantom ★** secret rank unlock flag (`0` / `1`; local to browser) |
 | `zombiescape_muted_v1` | Zombiescape sound mute preference (`0` / `1`) |
+| `sharkwake_max_unlocked_v1` | Sharkwake highest unlocked level / clear flag (`1..11`; synced to Neon Postgres when logged in) |
+| `sharkwake_best_times_v1` | Sharkwake best completion time per level (`JSON` map; local to browser) |
+| `sharkwake_sharks_evaded_v1` | Sharkwake cumulative sharks evaded counter (local to browser) |
+| `sharkwake_muted_v1` | Sharkwake sound mute preference (`0` / `1`) |
 
-> **Note:** Guest progress stays on the current browser and origin. Log in via the **RAGEQUIT ARCADE** hub to carry high scores across phones, tablets, and desktops (`zombiescape` best score syncs to Neon; its wave-count rank and secret flag are currently stored per browser in `localStorage`).
+> **Note:** Guest progress stays on the current browser and origin. Log in via the **RAGEQUIT ARCADE** hub to carry high scores across phones, tablets, and desktops (`zombiescape` best score and `sharkwake` unlocked level progress sync to Neon; secondary flags such as wave-count ranks, secrets, and best times stay local per browser in `localStorage`).
 
 ---
 
@@ -328,6 +412,7 @@ The arcade is deployed on **Vercel** with **Neon Serverless Postgres** (both fre
 - **Cricket Sapiens:** https://ragequit-arcade.vercel.app/cricket_sapiens/
 - **MindStorm Math:** https://ragequit-arcade.vercel.app/mindstorm_math/
 - **Zombiescape:** https://ragequit-arcade.vercel.app/zombiescape/
+- **Sharkwake:** https://ragequit-arcade.vercel.app/sharkwake/
 
 ### Environment Variables
 | Variable | Purpose |
