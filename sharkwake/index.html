@@ -1042,6 +1042,9 @@
 
       // World scroll visual speed (px/s) for readable dodging + shelter pacing
       const SHOAL_FRACTION_MIN_M = 240; // seabed begins sloping up in last 240 m
+      const WRECK_GAP_MIN_PX = 190;
+      const WRECK_GAP_RANGE_PX = 145;
+      const SHALLOW_WRECK_GAP_MULT = 3.0; // ~67% fewer surface wreckage spawns once all depths vanish (50-75% reduction)
 
       // Level table: distance in KM, shark encounter interval drops by 5s every level (L1 45s -> L9 5s, floored at 3s on L10)
       // paceMps scales displayed KM smoothly and keeps deep-water time long enough for shark encounters before shoaling!
@@ -1396,6 +1399,7 @@
       let nextSharkTimer = 45;
       let sharksEvadedRun = 0;
       let shoalNoticeShown = false;
+      let surfaceShallowsThinned = false;
       let bubbles = [];
       let splinters = [];
       let popups = [];
@@ -1488,6 +1492,27 @@
           }
         }
         return { progress: p, seabedY, maxDepth };
+      }
+
+      function thinWreckageForSurfaceShallows() {
+        // Remove underwater wreckage whose depths have vanished and thin remaining ahead surface wreckage by ~67% (1 in 3 kept)
+        let aheadSurfaceIndex = 0;
+        const kept = [];
+        for (let i = 0; i < wreckages.length; i++) {
+          const wr = wreckages[i];
+          if (wr.x + wr.w * 0.5 < SWIMMER_X - 10) {
+            kept.push(wr);
+            continue;
+          }
+          if (wr.depthLevel > 0) {
+            continue;
+          }
+          aheadSurfaceIndex += 1;
+          if (aheadSurfaceIndex % 3 === 1) {
+            kept.push(wr);
+          }
+        }
+        wreckages = kept;
       }
 
       function createWreckage(spawnX, forcedDepth = null) {
@@ -1682,6 +1707,7 @@
         nextSharkTimer = currentCfg.sharkInterval;
         sharksEvadedRun = 0;
         shoalNoticeShown = false;
+        surfaceShallowsThinned = false;
         bubbles = [];
         splinters = [];
         popups = [];
@@ -2084,12 +2110,24 @@
           });
         }
 
-        // Scroll stationary wooden wreckage leftwards & spawn frequent new pieces
+        // When all underwater depths disappear near shore, thin ahead wreckage by ~67% (within 50-75%)
+        // so surface-only swimming isn't cluttered with unavoidable collisions right before finishing!
+        if (shoal.maxDepth === 0 && !surfaceShallowsThinned) {
+          surfaceShallowsThinned = true;
+          thinWreckageForSurfaceShallows();
+          nextWreckGapPx = Math.max(nextWreckGapPx, (WRECK_GAP_MIN_PX + Math.random() * WRECK_GAP_RANGE_PX) * SHALLOW_WRECK_GAP_MULT);
+        }
+
+        // Scroll stationary wooden wreckage leftwards & spawn new pieces
         let rightmostX = 0;
         for (let i = wreckages.length - 1; i >= 0; i--) {
           const wr = wreckages[i];
           wr.x -= scrollPx * dt;
-          // Lift submerged debris safely above rising sandy seabed near island
+          // Drop deeper underwater debris cleanly once its depth disappears instead of piling it onto the surface lane
+          if (shoal.progress > 0 && wr.depthLevel > shoal.maxDepth && wr.x > SWIMMER_X + 60) {
+            wreckages.splice(i, 1);
+            continue;
+          }
           if (wr.depthLevel > 0 && wr.y + wr.h * 0.5 > shoal.seabedY - 6) {
             wr.y = Math.max(SURFACE_Y + 34, shoal.seabedY - wr.h * 0.5 - 6);
           }
@@ -2102,7 +2140,8 @@
         if (distanceLeftM > 140 && rightmostX < WORLD_W + 120) {
           const spawnX = Math.max(WORLD_W + 90, rightmostX + nextWreckGapPx);
           wreckages.push(createWreckage(spawnX));
-          nextWreckGapPx = 190 + Math.random() * 145; // frequent wreckage everywhere!
+          const gapMult = shoal.maxDepth === 0 ? SHALLOW_WRECK_GAP_MULT : 1;
+          nextWreckGapPx = (WRECK_GAP_MIN_PX + Math.random() * WRECK_GAP_RANGE_PX) * gapMult;
         }
 
         // Evaluate wreckage shelter (hiding behind wood while STOPPED!) & collision (-20 HP!)
